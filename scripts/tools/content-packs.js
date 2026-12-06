@@ -531,7 +531,7 @@
     sList.innerHTML =
       '<div class="mm-foot" style="padding:8px 14px; text-align:left">Switch mods on or off. It takes effect straight away.</div>' +
       '<div class="sec">Content Packs</div>' +
-      MODS.map((m) => row(`data-cp="${m.id}" data-mlr="1"`, m, isOn(m))).join("");
+      MODS.filter((m) => m.id !== "femboy").map((m) => row(`data-cp="${m.id}" data-mlr="1"`, m, isOn(m))).join("");
     const click = (el, fn) =>
       (el.onclick = () => {
         typeof play === "function" && play("choice");
