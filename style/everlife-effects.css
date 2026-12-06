@@ -1,0 +1,61 @@
+/* Accent the existing effect surfaces in EverLife's modern themes. */
+html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+  --evl-spark-line: linear-gradient(90deg, transparent, #a359e9 20%, #e7c7ff 50%, #c755cd 80%, transparent);
+  --evl-spark-glow: drop-shadow(0 0 4px #c670ff);
+
+  & .fl-pengwalk,
+  & .fl-loadstep {
+    display: none !important;
+  }
+
+  &.nosnow .ft-head::before,
+  &.nosnow .ft-head::after {
+    display: none !important;
+  }
+
+  &:not(.nosnow) {
+    & .fl-logsnow {
+      filter: none;
+      opacity: .78;
+    }
+
+    /* Menus with a character header clone the main profile inside #sProfile. */
+    & :is(.sec, .ft-head, .notice, .jm:not(.ghostly), .jm-apply, #stats)::before,
+    &:not(.famous, .jailed, .mafia, .musician, .vamp) .profile::before,
+    & #nlm.nl-edit .nl-btn:not(.nl-million)::before,
+    & #lbLoad:not(.death-load) div::before,
+    & :is(#commLink, #redditLink)::after {
+      position: absolute;
+      pointer-events: none;
+      inset: 0 5% auto !important;
+      height: 1px !important;
+      border-radius: 100%;
+      background: var(--evl-spark-line) !important;
+      filter: var(--evl-spark-glow) !important;
+      opacity: .85;
+    }
+
+    & :is(.notice, .jm:not(.ghostly))::before,
+    & #stats::before {
+      content: "";
+      display: block;
+    }
+
+    & :is(.sec, .ft-head, .notice, .jm:not(.ghostly))::after,
+    &:not(.famous, .jailed, .mafia, .musician, .vamp) .profile::after {
+      content: none !important;
+    }
+
+    & :is(#commLink, #redditLink) {
+      background: linear-gradient(180deg, #37204d, #201329) !important;
+      border-color: #79539a !important;
+      box-shadow: 0 0 9px #a952d04a !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & :is(.fl-hsnow, .fl-logsnow) {
+      display: none !important;
+    }
+  }
+}

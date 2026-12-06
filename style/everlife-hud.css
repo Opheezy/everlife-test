@@ -1,0 +1,400 @@
+/* Shared HUD layout for EverLife themes. Era artwork is styled separately. */
+.evl-time-controls { display: contents; }
+.evl-life-strip { display: none; }
+
+/* Use the same sepia-to-charcoal balance as the existing era theme. */
+html.era1800:not(.everlife-modern) {
+  --evl-era-base: color-mix(in srgb, #21170f calc(100% - var(--egp, 0%)), #151617);
+  --evl-era-panel: color-mix(in srgb, #38291d calc(100% - var(--egp, 0%)), #262729);
+  --evl-era-accent: color-mix(in srgb, #795437 calc(100% - var(--egp, 0%)), #56585c);
+  --evl-era-edge: color-mix(in srgb, #926c49 calc(100% - var(--egp, 0%)), #6d7075);
+  --evl-era-ink: color-mix(in srgb, #fff2dc calc(100% - var(--egp, 0%)), #eeeef0);
+  --evl-era-muted: color-mix(in srgb, #decbaf calc(100% - var(--egp, 0%)), #c0c2c5);
+  --evl-era-wash: color-mix(in srgb, var(--evl-era-accent) 34%, transparent);
+  --evl-era-highlight: color-mix(in srgb, var(--evl-era-ink) 48%, var(--evl-era-edge));
+  --evl-era-metal: linear-gradient(145deg, var(--evl-era-accent), var(--evl-era-panel) 50%, var(--evl-era-base));
+}
+
+html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+  --evl-bg: #0c0917;
+  --evl-panel: #1c142c;
+  --evl-edge: #51396b;
+  --evl-silver: #eadfff;
+  --evl-text: #f5f3ff;
+  --evl-muted: #c8bad9;
+  --evl-metal: linear-gradient(145deg, #503864 0%, #24172f 45%, #110b1c 100%);
+  --evl-glow: 0 6px 25px #05030bbf, 0 0 22px #a935ec38;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 0 54%, var(--evl-era-panel, #231539), transparent 39%),
+    radial-gradient(ellipse at 100% 68%, var(--evl-era-panel, #25133c), transparent 40%),
+    var(--evl-era-base, var(--evl-bg)) !important;
+
+  &:not(.dark) {
+    --evl-panel: #291a3b;
+    --evl-edge: #775893;
+    --evl-metal: linear-gradient(145deg, #68527d, #39254c 44%, #1b1028);
+  }
+  &.dark { background-color: var(--evl-era-base, var(--evl-bg)) !important; }
+
+  & > .topbar .menu-btn { box-shadow: 0 0 10px var(--evl-era-wash, #210d35a0); }
+
+  & #flTicker {
+    flex: none;
+    background: linear-gradient(90deg, var(--evl-era-panel, #321747), var(--evl-era-base, #170f22) 68%) !important;
+    border-color: var(--evl-era-edge, #5c3f75) !important;
+    color: var(--evl-text) !important;
+  }
+  & #flTicker .tk-tag { background: var(--evl-era-accent, #723ab3); }
+  & #flTicker .tk-track span::before { color: var(--evl-era-highlight, #df9cff); }
+
+  &:not(.famous, .jailed, .mafia, .musician, .vamp) > .profile {
+    background: linear-gradient(100deg, var(--evl-era-panel, #2b1c3d), var(--evl-era-base, #171021) 65%) !important;
+    border-color: var(--evl-edge) !important;
+    box-shadow: inset 0 1px var(--evl-era-wash, #e9ccff20) !important;
+  }
+  & > .profile {
+    column-gap: 8px;
+    padding-inline: max(12px, var(--pccol, 0px));
+  }
+  & > .profile :is(.name, .sub, .lbl) { color: var(--evl-silver) !important; }
+  & > .profile .money { gap: clamp(5px, 1.3cqw, 16px); }
+  & > .profile .amt { font-variant-numeric: tabular-nums; }
+  & > .profile::before { filter: grayscale(1); opacity: .34; }
+  & .fl-logsnow { filter: grayscale(1); opacity: .25; }
+
+  & > #log {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 13px max(12px, var(--pccol, 0px)) 14px;
+    scroll-padding-bottom: 14px;
+  }
+  & > #log .year {
+    margin: 0 auto 12px;
+    max-width: 860px;
+    padding: 10px 14px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--evl-era-wash, #694a853f);
+    border-left-color: var(--evl-era-edge, #8e59ac);
+    background: linear-gradient(120deg, var(--evl-era-panel, #261934b8), var(--evl-era-base, #140e20cd));
+  }
+  & > #log .year h3 { margin: 0 0 6px; font-size: clamp(13px, 1.55cqw, 17px); color: var(--evl-era-ink, #ead3ff) !important; }
+  & > #log .year p { line-height: 1.5; margin-block: 2px; color: var(--evl-era-muted, #e3dbea) !important; }
+  & > #log .year p.none { color: var(--evl-muted) !important; }
+
+  & > .dock {
+    --evl-orb: 72px;
+    --evl-small-orb: 52px;
+    box-sizing: border-box;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "extras" "time" "nav" "stats" "details";
+    align-items: center;
+    gap: 6px 12px;
+    width: calc(100% - 16px);
+    max-width: 1296px;
+    margin: 0 auto;
+    padding: 6px 9px 0;
+    border: 1px solid var(--evl-era-edge, #73528e);
+    border-radius: 18px 18px 10px 10px;
+    background: linear-gradient(125deg, var(--evl-era-wash, #4c286149), transparent 25%, transparent 76%, var(--evl-era-wash, #71309a40)),
+      linear-gradient(175deg, var(--evl-era-panel, #241634), var(--evl-era-base, #100a1a) 70%);
+    box-shadow: inset 0 1px var(--evl-era-wash, #f0d6ff49), inset 0 0 0 3px var(--evl-era-wash, #774da231), var(--evl-glow);
+  }
+
+  & > .dock > .strip {
+    grid-area: extras;
+    position: static;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+  }
+  & > .dock .comm-col { flex-direction: row; flex-wrap: wrap; gap: 4px 7px; }
+  & > .dock :is(#discordLink, #heirBtn, .pray:not(.hide)) {
+    border: 1px solid var(--evl-era-edge, #795197);
+    border-radius: 8px;
+    background: var(--evl-era-metal, linear-gradient(180deg, #412656, #271731));
+    color: var(--evl-era-ink, #f2e2ff);
+    box-shadow: inset 0 1px var(--evl-era-wash, #bc8cdd3b);
+  }
+  & > .dock :is(#discordLink, #heirBtn) { width: auto; padding-inline: 7px; }
+
+  & > .dock > .nav {
+    grid-area: nav;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  & .dock > .nav .tab.center { display: none; }
+  & .dock > .nav .tab[data-tab] {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: 54px;
+    min-height: 44px;
+    padding: 3px 1px;
+    border: 1px solid var(--evl-edge) !important;
+    border-radius: 10px;
+    background: var(--evl-metal);
+    box-shadow: inset 0 1px var(--evl-era-wash, #dcb9fb50), 0 2px 4px #05030a8c;
+    color: var(--evl-text);
+    justify-content: center;
+    font-size: clamp(9px, 2.45cqw, 12px);
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: 0 1px 2px #0c0812;
+  }
+  & .dock > .nav .tab[data-tab] span { max-width: 100%; overflow-wrap: anywhere; }
+  & .dock > .nav .tab[data-tab] .ic { width: 22px; height: 22px; margin: 0 0 2px; }
+  & .dock :is(.tab[data-tab], .evl-time-controls > *) { transition: filter .16s ease, scale .16s ease, box-shadow .16s ease; }
+  & .dock :is(.tab[data-tab], .evl-time-controls > *):not(.locked, .off):active { scale: .95; }
+  & .dock :is(.tab[data-tab], .evl-time-controls > *):focus-visible { outline: 2px solid var(--evl-era-ink, #f0d3ff); outline-offset: 2px; }
+
+  & .evl-time-controls {
+    grid-area: time;
+    justify-self: center;
+    display: grid;
+    grid-template-columns: var(--evl-small-orb) var(--evl-orb) var(--evl-small-orb);
+    align-items: center;
+    justify-items: center;
+    column-gap: 9px;
+    padding: 7px 0 1px;
+  }
+  & .dock .evl-time-controls > :is(.age-btn, .minus, .week-btn) {
+    position: relative;
+    inset: auto;
+    transform: none;
+    border-radius: 50%;
+    mask: none;
+    -webkit-mask: none;
+  }
+  & .dock .evl-time-controls > .age-btn {
+    grid-column: 2;
+    grid-row: 1;
+    width: var(--evl-orb);
+    height: var(--evl-orb);
+    border: 2px solid var(--evl-era-highlight, #e8d2ff);
+    color: white;
+  }
+  &:not(.died, .jailed) .dock .evl-time-controls > .age-btn {
+    background: radial-gradient(ellipse at 46% 20%, var(--evl-era-highlight, #e5a7ff), var(--evl-era-accent, #a341ea) 34%, var(--evl-era-panel, #56208e) 70%, var(--evl-era-base, #211132)) !important;
+    box-shadow: inset 0 0 0 3px var(--evl-era-panel, #542270), inset 0 0 0 5px var(--evl-era-highlight, #e2adfe9e),
+      0 0 0 3px var(--evl-era-accent, #42245c), 0 0 20px var(--evl-era-wash, #bb49ff8a) !important;
+  }
+  &:not(.died, .jailed) .evl-time-controls > .age-btn::after {
+    content: "";
+    position: absolute;
+    inset: -14px 20% auto;
+    height: 20px;
+    background: url(../unsorted/royal/crown.png) center / contain no-repeat;
+    filter: grayscale(1) brightness(1.45) drop-shadow(0 1px 2px var(--evl-era-base, #240f38));
+    pointer-events: none;
+  }
+  & .evl-time-controls > .age-btn svg { width: 35%; height: auto; }
+  & .evl-time-controls > .age-btn span { margin: 0; font-size: clamp(14px, 2.4cqw, 21px); text-shadow: 0 2px 3px var(--evl-era-base, #35104d); }
+  & .dock .evl-time-controls > :is(.week-btn, .minus) {
+    grid-row: 1;
+    box-sizing: border-box;
+    width: var(--evl-small-orb);
+    height: var(--evl-small-orb);
+    padding: 0;
+    border: 1px solid var(--evl-era-edge, #cfb1e6);
+    background: radial-gradient(ellipse at top, var(--evl-era-accent, #7f4aa6), var(--evl-era-panel, #422361) 54%, var(--evl-era-base, #21132e)) !important;
+    box-shadow: inset 0 0 0 2px var(--evl-era-accent, #583571), 0 3px 7px #0d0719b0;
+  }
+  & .evl-time-controls > .week-btn { grid-column: 1; }
+  & .evl-time-controls > .minus { grid-column: 3; }
+  & .evl-time-controls > .minus i { display: block; width: 13px; height: 2px; }
+  & .evl-time-controls > .minus small { margin: 3px 0 0; }
+  & .evl-time-controls > .minus.off { opacity: .55; }
+
+  & .dock > #stats {
+    grid-area: stats;
+    position: static;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(80px, 34%) minmax(0, 1fr);
+    align-content: center;
+    gap: 1px 7px;
+    padding: 5px 8px;
+    border: 1px solid var(--evl-era-edge, #5f417a) !important;
+    border-radius: 11px;
+    background: linear-gradient(155deg, var(--evl-era-panel, #2a1a39), var(--evl-era-base, #140e20)) !important;
+    box-shadow: inset 0 1px var(--evl-era-wash, #c48fe12b) !important;
+  }
+  &.famous:not(.jailed) .dock > #stats {
+    background: url(../unsorted/fame/stars-dm.png) 0 0 / 104px repeat, var(--evl-era-panel, #21162e) !important;
+  }
+  & .dock > #stats::before { display: none; }
+  & .dock > #stats > .stat-l {
+    justify-content: flex-start;
+    gap: 5px;
+    height: 16px;
+    min-width: 0;
+    font-size: clamp(9px, 2.55cqw, 12px);
+    padding: 0;
+    border: 0;
+    color: var(--evl-text) !important;
+  }
+  & .dock > #stats > .stat-l.warn { color: #ffb7a7 !important; }
+  & .dock > #stats > .stat-l .e { order: -1; flex: none; }
+  & .dock > #stats > .stat-l .e img { width: 15px !important; height: 15px !important; }
+  & .dock > #stats > .bar { min-width: 0; height: 14px; background: transparent !important; }
+  & .dock > #stats > .bar .bi { top: 3px; bottom: 3px; right: 37px; border-radius: 20px; background: #100a18; box-shadow: inset 0 1px 3px #06040b; overflow: hidden; }
+  & .dock > #stats > .bar.boost { height: 21px; }
+  & .dock > #stats > .bar.boost .bi { top: 6px; bottom: 6px; right: 71px; }
+  & .dock > #stats > .bar.boost .pct { display: flex; right: 35px; }
+  & .dock > #stats > .bar.boost .boost-tail { opacity: .1; pointer-events: none; }
+  & .dock > #stats > .bar :is(.pct, .fin) { color: var(--evl-text); font-size: 10px; font-variant-numeric: tabular-nums; }
+  & .dock > #stats > .bar .fill { border-radius: inherit; transition: width .25s ease-out; }
+  & .dock > #stats > .bar .fill:not(.fame, .insane, .crit, .low) {
+    background: linear-gradient(180deg, #a3ff8b, #41de4d 42%, #27833c);
+    box-shadow: inset 0 1px #ebffc8ca;
+  }
+
+  & .evl-life-strip {
+    grid-area: details;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 23px;
+    padding: 3px 6px;
+    border-top: 1px solid var(--evl-era-wash, #8053a357);
+    color: var(--evl-muted);
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  & .dock > #stats > .bg-chip {
+    position: absolute;
+    right: 12px;
+    bottom: 1px;
+    height: 21px;
+    padding: 0 0 0 7px;
+    border-left: 1px solid var(--evl-era-wash, #8053a357);
+    font-size: 10px;
+    color: var(--evl-muted) !important;
+  }
+  & .dock > #stats > .bg-chip .e { order: 0; width: auto; font-size: inherit; line-height: 1; }
+  & > .home { flex: none; height: calc(5px + env(safe-area-inset-bottom, 0px)); background: transparent !important; }
+
+  & > #screen:not(.blk, .mkt) { background: var(--evl-bg) !important; color: var(--evl-text); }
+  & > #screen:not(.blk, .mkt) :is(.s-head, .s-sub) { background: var(--evl-metal) !important; border-color: var(--evl-edge) !important; color: var(--evl-text) !important; }
+  & > #screen:not(.blk, .mkt) #sList > .sec { background: var(--evl-era-panel, #271936) !important; color: var(--evl-silver) !important; border-color: var(--evl-edge) !important; }
+  & > #screen:not(.blk, .mkt) #sList > .row:not(.special, .mm-gold, .prem-director, .vamp-prem, [style]) { background-color: var(--evl-panel) !important; border-color: var(--evl-era-wash, #453356) !important; }
+  & > #screen:not(.blk, .mkt) #sList > .row:not([style]) .t b { color: var(--evl-text) !important; }
+  & > #screen:not(.blk, .mkt) #sList > .row:not([style]) .t span { color: var(--evl-muted); }
+  & :is(.notice, .jm:not(.ghostly)) { box-shadow: 0 12px 38px #070310b5, 0 0 14px var(--evl-era-wash, #a93bed45) !important; }
+}
+
+html.era1800:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+  --evl-bg: var(--evl-era-base);
+  --evl-panel: var(--evl-era-panel);
+  --evl-edge: var(--evl-era-edge);
+  --evl-silver: var(--evl-era-ink);
+  --evl-text: var(--evl-era-ink);
+  --evl-muted: var(--evl-era-muted);
+  --evl-metal: var(--evl-era-metal);
+  --evl-glow: 0 6px 23px #140e0abd, 0 0 16px var(--evl-era-wash);
+
+  & #sProfile > .profile {
+    background: var(--evl-era-metal) !important;
+    border-color: var(--evl-era-edge) !important;
+  }
+  & #sProfile > .profile :is(.name, .sub, .lbl) { color: var(--evl-era-ink) !important; }
+}
+
+/* Let the era artwork show between the scrollable timeline cards on PC. */
+html.pc.era1800:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+  --evl-side-art: url(../unsorted/eras/sides-1800.jpg?v=2);
+  background: var(--evl-side-art) center / cover no-repeat var(--evl-era-base) !important;
+}
+
+html.pc.era1800.era1900:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+  --evl-side-art: url(../unsorted/eras/sides-1900.jpg?v=2);
+}
+
+html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+  background: transparent !important;
+}
+
+@container (min-width: 850px) {
+  html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+    & > .dock {
+      --evl-orb: 104px;
+      --evl-small-orb: 50px;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "extras extras extras" "nav time stats" "details details details";
+      width: min(96%, 1296px);
+      padding: 8px 18px 0;
+      column-gap: clamp(13px, 2.8cqw, 42px);
+    }
+    & .dock .evl-time-controls { margin-top: -13px; }
+    & .dock > .nav .tab[data-tab] { height: 64px; }
+    & .dock > .nav { gap: 8px; }
+    & .dock > .nav .tab[data-tab] .ic { width: 25px; height: 25px; }
+    & .dock > #stats { padding: 7px 12px; }
+    & .dock > #stats > .stat-l { height: 19px; }
+    & > #log { padding-top: 19px; }
+    & > .dock > .strip .comm-col { min-height: 23px; }
+  }
+}
+
+@container (min-width: 1230px) {
+  html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+    background: url(../unsorted/freelife/favicon-256.png) right 26px center / clamp(110px, 13cqw, 190px) auto no-repeat !important;
+  }
+}
+
+@media (hover: hover) {
+  html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .dock
+    :is(.tab[data-tab], .evl-time-controls > *):not(.locked, .off):hover {
+    filter: brightness(1.19);
+    box-shadow: 0 0 15px var(--evl-era-wash, #cb72fa80);
+  }
+}
+
+html:is(.everlife-modern, .era1800):has(.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme)) :is(#modMenuFab, #cheatFab) {
+  background: var(--evl-era-metal, linear-gradient(150deg, #60327e, #261334 70%));
+  border: 1px solid var(--evl-era-edge, #9e72ba);
+  box-shadow: 0 3px 10px #09050eaa, inset 0 1px var(--evl-era-wash, #dfbdff55);
+}
+
+@media (max-width: 1000px) {
+  html:is(.everlife-modern, .era1800) body:has(:is(#modMenuFab, #cheatFab):not([hidden])) > .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > .home {
+    height: calc((50px + env(safe-area-inset-bottom, 0px)) / var(--ui-scale, var(--pcz, 1)));
+  }
+  html:is(.everlife-modern, .era1800):has(.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme)) :is(#modMenuFab, #cheatFab) {
+    bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+    line-height: 42px;
+  }
+}
+
+/* The startup code currently retains a PC coordinate system even on narrow screens. */
+@media (max-width: 850px), (pointer: coarse) {
+  html:is(.everlife-modern, .era1800).pc body > .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+    margin-top: calc(env(safe-area-inset-top, 0px) / var(--ui-scale, var(--pcz, 1)));
+    height: calc((100dvh - env(safe-area-inset-top, 0px)) / var(--ui-scale, var(--pcz, 1))) !important;
+  }
+}
+
+@media (max-height: 660px) {
+  html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > .dock {
+    --evl-orb: 62px;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:is(.everlife-modern, .era1800) .phone.flui :is(.dock, #flTicker) *,
+  html:is(.everlife-modern, .era1800) .phone.flui .dock *::after { transition: none !important; animation: none !important; }
+}

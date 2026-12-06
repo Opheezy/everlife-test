@@ -1,0 +1,172 @@
+/* Lay out the original menu nodes in place so game selectors keep working. */
+.phone:has(> #screen.open[data-evl-layout]) {
+  container-type: inline-size;
+}
+
+#screen[data-evl-layout] {
+  --evl-menu-gap: clamp(8px, 1.4cqw, 15px);
+  --evl-menu-rule: var(--evl-edge, color-mix(in srgb, currentColor 25%, transparent));
+  --evl-menu-highlight: color-mix(in srgb, var(--evl-silver, currentColor) 12%, transparent);
+}
+
+#screen[data-evl-layout] > #sList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--evl-menu-gap);
+  width: 100%;
+  max-width: 76rem;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+  padding: var(--evl-menu-gap);
+  padding-bottom: max(var(--evl-menu-gap), env(safe-area-inset-bottom, 0px));
+  overflow-anchor: none;
+}
+
+#screen[data-evl-layout] > #sList > :not([data-evl-card]) { grid-column: 1 / -1; }
+
+#screen[data-evl-layout] > .s-head {
+  height: auto;
+  min-height: 50px;
+  padding-block: 8px;
+}
+
+#screen[data-evl-layout] #sTitle {
+  max-inline-size: calc(100% - 104px);
+  font-size: clamp(15px, 4cqw, 22px);
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#screen[data-evl-layout] > #sList > .sec {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 5px;
+  height: auto;
+  min-height: 28px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html .phone > #screen.screen.open[data-evl-layout="cards"] > #sList.s-list > .sec {
+  background: color-mix(in srgb, var(--evl-bg, #252525) 75%, black) !important;
+  color: var(--evl-text, #f5f3ff) !important;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+#screen[data-evl-layout] > #sList > .shopbtn {
+  width: min(100%, 22rem);
+  height: auto;
+  min-height: 64px;
+  margin-inline: 0;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: clamp(15px, 3.5cqw, 20px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#screen[data-evl-layout] > #sList > [data-evl-card] {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 73px;
+  column-gap: 8px;
+  padding: 10px 11px;
+  border: 1px solid var(--evl-menu-rule);
+  border-radius: 11px;
+  box-shadow: inset 0 1px var(--evl-menu-highlight);
+}
+
+#screen[data-evl-layout] [data-evl-card] > :is(img, canvas):first-child {
+  max-inline-size: 36px;
+  object-fit: contain;
+  margin-inline-end: 0;
+}
+
+#screen[data-evl-layout] [data-evl-card] > .seal {
+  max-inline-size: 25%;
+}
+
+#screen[data-evl-layout] [data-evl-card] > .t {
+  min-inline-size: 0;
+  padding-inline-end: 0;
+  overflow-wrap: anywhere;
+}
+
+#screen[data-evl-layout] [data-evl-card] > .t :is(b, span, em, small) {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+#screen[data-evl-layout] [data-evl-card] > .t b {
+  font-size: clamp(13px, 2.35cqw, 16px);
+  line-height: 1.25;
+}
+
+#screen[data-evl-layout] [data-evl-card] > .t span {
+  font-size: clamp(12px, 2.1cqw, 14px);
+  line-height: 1.35;
+}
+
+#screen[data-evl-layout] [data-evl-card] .rel {
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  line-height: 1.3;
+}
+
+#screen[data-evl-layout] [data-evl-card] .rel > i { max-inline-size: 100%; }
+
+#screen #sBack:focus-visible,
+#screen[data-evl-layout] [data-evl-keyboard]:focus-visible,
+#screen[data-evl-layout] [data-evl-card]:focus-visible {
+  outline: 2px solid var(--evl-silver, currentColor);
+  outline-offset: -3px;
+}
+
+#screen[data-evl-layout] [data-evl-card]:not(.dis, [disabled], [aria-disabled="true"]) {
+  transition: box-shadow 120ms ease, scale 120ms ease;
+}
+
+@media (hover: hover) {
+  #screen[data-evl-layout] [data-evl-card]:not(.dis, [disabled], [aria-disabled="true"]):hover {
+    box-shadow: inset 0 0 0 2px var(--evl-menu-highlight);
+  }
+}
+
+#screen[data-evl-layout] [data-evl-card]:not(.dis, [disabled], [aria-disabled="true"]):active {
+  scale: .985;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #screen[data-evl-layout] [data-evl-card]:not(.dis, [disabled], [aria-disabled="true"]) {
+    transition: none;
+  }
+}
+
+html[data-evl-device="mobile"] #screen[data-evl-layout] > #sList {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.25rem), 1fr));
+  padding-left: max(var(--evl-menu-gap), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--evl-menu-gap), env(safe-area-inset-right, 0px));
+}
+
+html[data-evl-device="mobile"] #screen[data-evl-layout] > #sList > [data-evl-card] {
+  min-height: 68px;
+  column-gap: 6px;
+  padding: 8px;
+}
+
+html[data-evl-device="mobile"] #screen[data-evl-layout] [data-evl-card] > :is(img, canvas):first-child {
+  max-inline-size: 32px;
+}

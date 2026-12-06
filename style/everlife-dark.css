@@ -1,0 +1,156 @@
+/* The standard NaBlooLife light and dark styles share Everlife header artwork. */
+.topbar .everlife-logo {
+  display: none;
+}
+
+.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar .logo {
+  min-width: 0;
+}
+
+.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar .logo > :is(.bitizen-light, .logo-text) {
+  display: none !important;
+}
+
+.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar .logo > .bitizen-dark {
+  display: block;
+  scale: 1.2;
+}
+
+.phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar .everlife-logo {
+  display: block;
+  width: 145px;
+  max-width: 100%;
+  height: 44px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.phone.flui.dark:not(.halloween, .christmas, .famous-theme) #splash.fl .fl-logo {
+  content: url("../unsorted/freelife/everlife-logo.png") / "EverLife";
+}
+
+html:not(.era1800, .everlife-modern) .phone.flui:not(.dark, .gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar {
+  background: linear-gradient(180deg, #2a5ea6, #173d73) !important;
+}
+
+html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar {
+  background:
+    url("../unsorted/eras/banner-modern.png") center / cover no-repeat,
+    url("../unsorted/eras/banner-modern.svg") center / cover no-repeat,
+    #17181d !important;
+}
+
+html.everlife-modern.era1800 .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar::before,
+html.everlife-modern.era1800 .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar .e19wrap {
+  opacity: 0;
+}
+
+html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) .topbar :is(.everlife-logo, .bitizen-dark) {
+  visibility: visible;
+}
+
+/* Background colors from Everlife's modern theme. */
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) {
+  background-color: #2b2b2b !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme, .died, .jailed) .nav {
+  background: linear-gradient(180deg, #4b4b4b, #202020) !important;
+  border-color: #303030 !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme, .famous, .jailed) .stats {
+  background: linear-gradient(180deg, #424242, #252525) !important;
+  border-top-color: #666 !important;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) #log,
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme, .famous, .jailed) .home {
+  background-color: #2b2b2b;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) .screen:not(.blk, .mkt) {
+  background-color: #252525 !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) .screen:not(.blk, .mkt) .s-head {
+  background: linear-gradient(180deg, #555, #303030) !important;
+  border-color: #171717 !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) .screen:not(.blk, .mkt) .s-sub {
+  background: linear-gradient(180deg, #3a3a3a, #292929) !important;
+  border-color: #4a4a4a !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) .screen:not(.blk, .mkt) .sec {
+  background: linear-gradient(180deg, #252525, #161616) !important;
+  border-color: #101010 !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) .screen:not(.blk, .mkt) .row:not([style], .prem-director, .vamp-prem) {
+  background-color: #303030 !important;
+  border-bottom-color: #484848 !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) :is(.notice, .jm:not(.ghostly)) {
+  background: linear-gradient(145deg, #3b3b3b, #232323) !important;
+  border-color: #666 !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme, .famous, .jailed, .mafia, .musician, .vamp) .profile {
+  background: linear-gradient(180deg, #383838, #242424) !important;
+  border-bottom-color: #555 !important;
+  box-shadow: inset 0 -1px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Match the remaining bars and standard dialog accents to the charcoal panels. */
+html.everlife-modern .phone.flui.dark:not(.halloween, .christmas, .famous-theme) {
+  & :is(.stats, .profile)::before {
+    filter: grayscale(1);
+  }
+
+  & :is(.s-head .ver, .stat-l:not(.warn)) {
+    color: #dedede !important;
+  }
+
+  & .stats .bar:not(.boost) {
+    background-color: #555;
+  }
+
+  &:not(.died, .jailed) :is(.age-btn, .week-btn) {
+    background: linear-gradient(145deg, #555, #191919);
+  }
+
+  & :is(.notice h4, .jm:not(.ghostly) .jcw:not(.rt-fame-card) h4) {
+    color: #f2f2f2 !important;
+  }
+
+  & :is(.notice p, .notice .nt, .notice .ev-bars.nb b, .jm:not(.ghostly) .jcw:not(.rt-fame-card) :is(.lead, table.jc)) {
+    color: #dedede !important;
+  }
+
+  & :is(.notice .nt, .jm:not(.ghostly) .jcw:not(.rt-fame-card) table.jc) tr:nth-child(odd) {
+    background-color: #464646 !important;
+  }
+
+  & :is(.jm:not(.ghostly) .jm-tag:not(.brick), .jm:not(.ghostly) .ev-tag:not(.brick, .mourn)) {
+    background: linear-gradient(90deg, transparent 22%, #575757 45%, #3a3a3a 75%, #242424) !important;
+  }
+
+  & .jm:not(.ghostly) .jm-x {
+    background: #282828 !important;
+    border-color: #777 !important;
+  }
+
+  & .jm:not(.ghostly) .jm-x svg path {
+    stroke: #dedede !important;
+  }
+
+  & .jm:not(.ghostly) .jm-apply:not(.hr-green, .gy, .tg, .ty, .tr, .gd, [style]) {
+    background: linear-gradient(180deg, #505050, #303030);
+    border-bottom-color: #202020;
+  }
+}
