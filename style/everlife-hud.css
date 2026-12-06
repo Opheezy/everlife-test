@@ -1,4 +1,6 @@
 /* Shared HUD layout for EverLife themes. Era artwork is styled separately. */
+.phone .nav > .back-tab { display: none !important; }
+
 .evl-time-controls { display: contents; }
 .evl-life-strip { display: none; }
 

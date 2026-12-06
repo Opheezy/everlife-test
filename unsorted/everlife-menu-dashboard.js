@@ -18,6 +18,72 @@
     return window.FL_I18N?.t?.(text) || text;
   }
 
+  const activitySections = [
+    ["Premium Activities", ["actVamp", "Vampire Mode"]],
+    ["Relationships & Family", ["love", "adoption", "fertility", "pets"]],
+    ["Health & Wellness", ["doctor", "mindbody", "surgery", "rehab", "salon", "therapy"]],
+    ["Lifestyle & Identity", ["accessories", "identity", "shopping", "social", "Luxury"]],
+    ["Entertainment & Recreation", ["movies", "nightlife", "hunting", "zoo", "flZooTrip", "Zoo Trip", "Outdoor", "Explore Your City"]],
+    ["Travel & Immigration", ["vacation", "visitcountry", "emigrate"]],
+    ["Money & Finance", ["currency", "loan"]],
+    ["Gambling & Betting", ["gamble", "fight", "horse", "lottery", "sweepstakes"]],
+    ["Fame & Creativity", ["fame_acts", "writebook", "Movie Director"]],
+    ["Legal & Government", ["lawsuit", "Lawyers", "flLicRow", "will"]],
+    ["Crime & Underground", ["crime", "Black Market"]],
+    ["Weapons & Firearms", ["actArms", "Gun Dealers"]],
+    ["Special Activities", ["timemachine", "pray", "Royalty"]],
+  ];
+
+  function organizeActivities() {
+    if (!list.querySelector(":scope > #actSurrender") || !list.querySelector(":scope > [data-act]")) return;
+    const children = [...list.children];
+    const groups = activitySections.map(() => []);
+    const extras = [];
+    let section;
+    for (const child of children) {
+      if (child.matches(".sec")) {
+        section = child;
+        continue;
+      }
+      if (child.id === "actSurrender" || child.dataset.act === "licenses") continue;
+      const label = child.querySelector(":scope > .t > b")?.textContent.trim();
+      const index = activitySections.findIndex(([, keys]) => keys.some(key =>
+        key === child.dataset.act || key === child.id || menuLabel(key) === label
+      ));
+      if (index >= 0) {
+        groups[index].push(child);
+      } else {
+        // Keep historical, pack-added and community-mod activities accessible.
+        if (section && !section.dataset.evlActivitySection && section.textContent.trim() !== menuLabel("All") && !extras.includes(section)) extras.push(section);
+        extras.push(child);
+      }
+    }
+    const ordered = [];
+    activitySections.forEach(([name, keys], index) => {
+      if (!groups[index].length) return;
+      let header = children.find(child => child.dataset.evlActivitySection === name);
+      if (!header) {
+        header = document.createElement("div");
+        header.className = "sec";
+        header.dataset.evlActivitySection = name;
+        header.textContent = menuLabel(name);
+      }
+      groups[index].sort((a, b) => {
+        const rank = element => keys.findIndex(key => key === element.dataset.act ||
+          key === element.id || menuLabel(key) === element.querySelector(":scope > .t > b")?.textContent.trim());
+        return rank(a) - rank(b);
+      });
+      ordered.push(header, ...groups[index]);
+    });
+    ordered.push(...extras);
+    const surrender = list.querySelector(":scope > #actSurrender");
+    if (surrender) ordered.push(surrender);
+    if (ordered.length !== children.length || ordered.some((child, index) => child !== children[index])) {
+      // Move the original elements so their handlers and live contents survive.
+      list.replaceChildren(...ordered);
+    }
+  }
+
   function markElement(element, card, dashboard) {
     element.toggleAttribute("data-evl-card", card);
     const menuAction = card || (dashboard && element.matches(".shopbtn, .act-surrender"));
@@ -53,6 +119,7 @@
     const isClose = backPath && typeof X_ICON !== "undefined" && X_ICON.includes(`d="${backPath}"`);
     back.setAttribute("aria-label", menuLabel(isClose ? "Close" : "Back"));
 
+    organizeActivities();
     const children = [...list.children];
     const separateInterface = screen.matches(".blk, .mkt, .lb, .ft-over") ||
       list.matches(".sl-run, [data-evl-keep-list]") ||

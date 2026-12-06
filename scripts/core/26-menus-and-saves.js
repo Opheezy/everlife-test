@@ -41,7 +41,7 @@
           e("settings", t("gear"), "Settings", "", CHEV, "") +
           e("themes", t("moon-crescent"), "Themes", "") +
           e("redeem", t("star"), "Redeem Code", "Redeem a gift code", DOTS) +
-          '<div class="mm-foot">EverLife v0.2<br>99% bug-free. The other 1% is a feature.<span class="solo">Made by Nan089111 and ItzBloodie.dev</span></div>';
+          '<div class="mm-foot">EverLife v1<br>Made by Blockboyy<br>The world is yours.</div>';
         const o = document.querySelector(".phone"),
           n = o.classList.contains("flui") && !o.classList.contains("y2018");
         if (n) {
