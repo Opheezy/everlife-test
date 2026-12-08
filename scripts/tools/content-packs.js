@@ -439,6 +439,14 @@
       deps: ["../mod/content-packs/nba.js?v=9"],
       desc: "Life after basketball: coach, GM, franchise owner, TV analyst, or academy owner.",
     },
+    {
+      id: "lux-unified",
+      name: "Lux Unified (Curated)",
+      icon: "emoji/1f451.png",
+      src: "../mod/content-packs/lux/lux-unified-v89.js?v=1",
+      deps: ["../mod/content-packs/lux/lux-config.js?v=1"],
+      desc: "Curated Lux bundle: historical economy, Heritage, relationships, business, politics/world simulation, travel, crime and QoL. Mod tools and duplicate private-island base are excluded.",
+    },
   ];
 
   // ---------------------------------------------------------------- on/off por mod

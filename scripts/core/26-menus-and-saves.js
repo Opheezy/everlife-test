@@ -2329,6 +2329,7 @@
         switchRow = (e) =>
           `<div class="row sm" data-a="switch"><img src="night/switch.png"><div class="t"><b>Switch Lives</b><span>Play as ${e}</span></div>${DOTS}</div>`,
         NL_COLS = ["green", "yellow", "orange", "red", "purple", "blue"],
+        NL_PICK_COLS = NL_COLS.filter((e) => "green" !== e),
         NL_SLIDE = 450,
         NL_SKIN = [
           "#fde3cc",
@@ -2404,6 +2405,7 @@
         const a = document.querySelector(".phone"),
           o = document.createElement("div");
         (o.id = "nlm"),
+          o.classList.add("nl-v2"),
           a.append(o),
           (o.style.opacity = 0),
           o.offsetWidth,
@@ -2606,12 +2608,72 @@
                 ? BT[d.genes[0]].name
                 : `${d.genes.length} traits`
               : "None";
-            v(
-              `${e ? `<button class="nl-back nl-x" data-close>${X_ICON}</button>` : ""}\n        <button class="nl-reroll" data-reroll aria-label="Random name"></button>\n        ${g("New Life", "Start a new life!", "splash/seedling.png")}\n        ${y('data-go="start"', "green", `Start ${m(d.first)}'s life!`)}\n        <button class="nl-btn nl-million" data-go="million">Start with $1,000,000!</button>\n        <button class="nl-btn nl-million nl-famous" data-go="famous"><img src="freelife/apple/2b50.png" alt="">Start famous</button>\n        <hr class="nl-line">\n        ${$("name", `${m(d.first)} ${m(d.last)}`, "Name")}\n        ${$("gender", `<span class="nl-sym">${"f" === d.g ? "&#9792;" : "&#9794;"}</span>${"f" === d.g ? "Female" : "Male"}`, "Gender")}\n        ${$("species", d.species && "human" !== d.species ? `${d.species} Hybrid` : "Human", "Species")}\n        ${$("country", `${p(`flags/${d.country}.png`)}${m(COUNTRIES[d.country][0])}`, "Country")}\n        ${$("city", `${p(`flags/${d.country}.png`)}${m(d.city)}`, "City")}\n        ${$("year", `${p(d.year && d.year < 1900 ? "emoji/1f3a9.png" : "emoji/1f4c5.png")}${d.year || "Random"}`, "Birth Year")}\n        ${ROYAL_LANDS.includes(d.country) ? `<button class="nl-btn c-purple nl-two" data-go="royal"><b>${p(d.royal ? ROY_RANKS[d.royal].ico : "royal/broom.png")}${d.royal ? royWord(d.royal, d.g) : "Commoner"}<img class="nl-god nl-god-w" src="royal/godmode.png" alt="God Mode"></b><small>Royal Status</small></button>` : ""}
-        ${"kp" === d.country ? y('data-go="nkfam"', "purple", d.nkRuling ? "Child of the Leader" : "Ordinary Citizen") : ""}\n        ${mods.birthTraits ? y('data-go="genes"', "yellow", `${p("emoji/1f9e0.png")}Genetic trait: ${m(a)}`) : ""}\n        ${y('data-go="talent"', "orange", d.talent ? `${p(TALENTS[d.talent].ico)}${TALENTS[d.talent].name}` : "Select your special talent")}\n        ${y('data-go="look"', "yellow", `${S}Select your appearance`)}\n        ${y('data-go="attrs"', "yellow", `${S}Select your attributes`)}`,
+            const page = v(
+              `${e ? `<button class="nl-back nl-x" data-close>${X_ICON}</button>` : ""}
+        <button class="nl-reroll" data-reroll aria-label="Random name"></button>
+        <header class="nl-hero">
+          <h1>New Life</h1>
+          <span class="nl-hero-rule" aria-hidden="true"></span>
+          <p>Design the next chapter. Every choice shapes who you become.</p>
+        </header>
+        <section class="nl-profile">
+          <div class="nl-avatar"></div>
+          <div class="nl-id">
+            <h2>${m(d.first)} ${m(d.last)}</h2>
+            <div class="nl-meta">
+              <span><span class="nl-sym">${"f" === d.g ? "&#9792;" : "&#9794;"}</span>${"f" === d.g ? "Female" : "Male"}</span>
+              <span>${p(`flags/${d.country}.png`)}${m(COUNTRIES[d.country][0])}</span>
+              <span>${d.year ? `Born ${d.year}` : "Age 0"}</span>
+            </div>
+          </div>
+        </section>
+        <section class="nl-section">
+          <h3 class="nl-sec-title">Identity</h3>
+          <div class="nl-cards">
+            ${$("name", `${p("identity/name.png")}${m(d.first)} ${m(d.last)}`, "Name")}
+            ${$("gender", `${p("identity/gender.png")}${"f" === d.g ? "Female" : "Male"}`, "Gender")}
+            ${$("species", `${p("emoji/1f9ec.png")}${d.species && "human" !== d.species ? `${d.species} Hybrid` : "Human"}`, "Species")}
+          </div>
+        </section>
+        <section class="nl-section">
+          <h3 class="nl-sec-title">Origin</h3>
+          <div class="nl-cards">
+            ${$("country", `${p(`flags/${d.country}.png`)}${m(COUNTRIES[d.country][0])}`, "Country")}
+            ${$("city", `${p(`flags/${d.country}.png`)}${m(d.city)}`, "City")}
+            ${$("year", `${p("emoji/1f4c5.png")}${d.year || "Random"}`, "Birth Year")}
+          </div>
+        </section>
+        <section class="nl-section">
+          <h3 class="nl-sec-title">Character</h3>
+          <div class="nl-cards">
+            ${$("look", `${p("emoji/1f3a8.png")}Character Appearance`, "Skin, hair, eyes & more")}
+            ${$("talent", `${p(d.talent ? TALENTS[d.talent].ico : "emoji/26a1.png")}${d.talent ? TALENTS[d.talent].name : "Select talent"}`, "Special Talent")}
+            ${mods.birthTraits ? $("genes", `${p("emoji/1f9e0.png")}Genetic Traits`, m(a)) : ""}
+            ${$("attrs", `${p("emoji/1f4ca.png")}Attributes`, "Stats & personality")}
+          </div>
+        </section>
+        ${ROYAL_LANDS.includes(d.country) || "kp" === d.country ? `<section class="nl-section">
+          <h3 class="nl-sec-title">Status</h3>
+          <div class="nl-cards">
+            ${ROYAL_LANDS.includes(d.country) ? `<button class="nl-btn c-purple nl-two" data-go="royal"><b>${p(d.royal ? ROY_RANKS[d.royal].ico : "royal/broom.png")}${d.royal ? royWord(d.royal, d.g) : "Commoner"}<img class="nl-god nl-god-w" src="royal/godmode.png" alt="God Mode"></b><small>Royal Status</small></button>` : ""}
+            ${"kp" === d.country ? `<button class="nl-btn c-purple nl-two" data-go="nkfam"><b>${p(`flags/${d.country}.png`)}${d.nkRuling ? "Child of the Leader" : "Ordinary Citizen"}</b><small>National Status</small></button>` : ""}
+          </div>
+        </section>` : ""}
+        <section class="nl-section nl-modes">
+          <h3 class="nl-sec-title">Special Starting Modes</h3>
+          <div class="nl-mode-grid">
+            <button class="nl-btn nl-million" data-go="million">${p("emoji/1f4b0.png")}Start with $1,000,000!</button>
+            <button class="nl-btn nl-million nl-famous" data-go="famous">${p("menu/star-glowing.png")}Start famous</button>
+            ${y('data-go="start"', "green nl-start", `${p("emoji/1f680.png")}Start ${m(d.first)}'s life!`)}
+          </div>
+        </section>`,
               null,
               t,
             );
+            try {
+              const av = page.querySelector(".nl-avatar");
+              av && av.replaceWith(npcFace({ ...d.look, accRoll: 0, hatRoll: 0, beard: "m" === d.g ? d.look.wantBeard || 0 : 0 }, d.g, 25, "happy", "nl-avatar"));
+            } catch {}
             const o = {
               start: () => k(),
               million: () => k({ money: 1e6 }),
@@ -2705,7 +2767,7 @@
                   .map((e, t) =>
                     y(
                       `data-c="${e}"`,
-                      NL_COLS[t % NL_COLS.length],
+                      NL_PICK_COLS[t % NL_PICK_COLS.length],
                       `${p(`flags/${e}.png`)}${COUNTRIES[e][0]}`,
                     ),
                   )
@@ -2731,7 +2793,7 @@
               `${f()}${g("City", "Pick your place or city!")}` +
                 a
                   .map((t, a) =>
-                    y(`data-i="${a}"`, NL_COLS[a % NL_COLS.length], `${p(`flags/${e}.png`)}${t}`),
+                    y(`data-i="${a}"`, NL_PICK_COLS[a % NL_PICK_COLS.length], `${p(`flags/${e}.png`)}${t}`),
                   )
                   .join(""),
               x,
@@ -2773,6 +2835,7 @@
           },
           E = (e = 0) => {
             const t = { ...d.look },
+              original = { ...d.look },
               a = d.g,
               o = u ? stage(u.age) : 3,
               n = ("f" === a ? FACE_LAYERS_F : FACE_LAYERS)[o],
@@ -2782,7 +2845,7 @@
                     ["skin", "Skin"],
                     ["brows", "Brows"],
                     ["hair", "Hair"],
-                    ["xhair", "New Hairstyles"],
+                    ["xhair", "Hairstyles"],
                     ...(n.glasses && n.glasses.length ? [["glasses", "Glasses"]] : []),
                     ...("m" === a && u.age >= 16 ? [["beard", "Facial Hair"]] : []),
                     ...(gangTatsOn()
@@ -2800,7 +2863,7 @@
                     ["skin", "Skin"],
                     ["brows", "Brows"],
                     ["hair", "Hair"],
-                    ["xhair", "New Hairstyles"],
+                    ["xhair", "Hairstyles"],
                     ...("m" === a ? [["beard", "Facial Hair"]] : []),
                     ["scar", "Scars"],
                     ["patch", "Eye Patch"],
@@ -2815,20 +2878,42 @@
                     ["tft", "Face Tattoo"],
                   ],
               r = {
-                eyes: { cols: [NL_EYES, "eyes"] },
-                skin: { cols: [NL_SKIN, "skin"] },
-                brows: { style: ["brow", n["eyebrows-happy"].length] },
-                hair: { cols: [NL_HAIR, "hair"], style: ["hairCut", n["hair-base"].length] },
-                xhair: { cols: [NL_HAIR, "hair"], style: ["xHair", hairPackList().length + 1] },
-                tfh: { style: ["fh", 1] },
-                tcl: { style: ["cl", 1] },
-                tcr: { style: ["cr", 1] },
-                ttd: { style: ["td", 1] },
-                tft: { style: ["faceTat", FULL_FACE_TATS.length] },
-                beard: { style: ["wantBeard", 14] },
-                glasses: { style: ["glasses", (n.glasses || []).length + 1] },
-                scar: { style: ["scar", ACCESSORIES.scar.length + 1] },
-                patch: { style: ["patch", ACCESSORIES.patch.length + 1] },
+                eyes: { cols: [NL_EYES, "eyes"], title: "Eyes" },
+                skin: { cols: [NL_SKIN, "skin"], title: "Skin" },
+                brows: { style: ["brow", n["eyebrows-happy"].length], thumbs: "brow", title: "Brows" },
+                hair: {
+                  style: ["hairCut", n["hair-base"].length],
+                  title: "Hair",
+                  sections: [
+                    { kind: "cols", title: "Hair Color", cols: NL_HAIR, field: "hair" },
+                    { kind: "thumbs", title: "Hair Style", field: "hairCut", count: n["hair-base"].length, thumb: "hairCut" },
+                  ],
+                },
+                xhair: {
+                  style: ["xHair", hairPackList().length + 1],
+                  title: "Hairstyles",
+                  sections: [
+                    {
+                      kind: "thumbs",
+                      title: "Hairstyles",
+                      field: "xHair",
+                      thumb: "xHair",
+                      options: [
+                        { id: null, label: "None" },
+                        ...hairPackList().map(([id, label]) => ({ id, label })),
+                      ],
+                    },
+                  ],
+                },
+                tfh: { style: ["fh", 1], title: "Forehead Tattoo", tat: "fh" },
+                tcl: { style: ["cl", 1], title: "Left Cheek", tat: "cl" },
+                tcr: { style: ["cr", 1], title: "Right Cheek", tat: "cr" },
+                ttd: { style: ["td", 1], title: "Teardrop", tat: "td" },
+                tft: { style: ["faceTat", FULL_FACE_TATS.length], title: "Face Tattoo" },
+                beard: { style: ["wantBeard", 14], title: "Facial Hair" },
+                glasses: { style: ["glasses", (n.glasses || []).length + 1], title: "Glasses" },
+                scar: { style: ["scar", ACCESSORIES.scar.length + 1], title: "Scars" },
+                patch: { style: ["patch", ACCESSORIES.patch.length + 1], title: "Eye Patch" },
               };
             let i = "eyes";
             const l = (e, t) => {
@@ -2849,13 +2934,20 @@
             const c = (e) =>
                 `<button class="nl-arw" data-step="${e}" aria-label="${e > 0 ? "Next" : "Previous"}"><svg viewBox="0 0 30 64"><polygon points="${e > 0 ? "2,2 28,32 2,62" : "28,2 2,32 28,62"}"/></svg></button>`,
               h = v(
-                `${f()}${g("Appearance", u ? `Edit your ${m(u.role.toLowerCase())}'s appearance!` : "Select your appearance!")}<div class="nl-dbl"></div>\n        <div class="nl-stage">${c(-1)}<div class="nl-look"><canvas width="250" height="250"></canvas></div>${c(1)}</div>\n        ${y('data-a="save"', "green nl-save", "Save")}\n        <div class="nl-dock"><div class="nl-tabs"></div><div class="nl-sw"></div></div>`,
+                `${f()}${g("Appearance", u ? `Edit your ${m(u.role.toLowerCase())}'s appearance!` : "Select your appearance!")}
+        <div class="nl-stage">${c(-1)}<div class="nl-look"><canvas width="250" height="250"></canvas></div>${c(1)}</div>
+        <div class="nl-current"><span class="nl-current-name"></span><b class="nl-current-value"></b></div>
+        <div class="nl-dock"><div class="nl-tabs" role="tablist"></div><div class="nl-options"></div></div>
+        <div class="nl-actions">
+          <button class="nl-act nl-act-rand" type="button" data-a="random">Randomize</button>
+          <button class="nl-act nl-act-reset" type="button" data-a="reset">Reset</button>
+          <button class="nl-act nl-act-save" type="button" data-a="save">Save Changes</button>
+        </div>`,
                 x,
                 e,
               );
             h.classList.add("nl-app"),
-              dragScrollX(h.querySelector(".nl-tabs")),
-              dragScrollX(h.querySelector(".nl-sw"));
+              dragScrollX(h.querySelector(".nl-tabs"));
             const p = h.querySelector(".nl-look canvas").getContext("2d"),
               b = () => {
                 const e = ((e) => {
@@ -2904,7 +2996,10 @@
                   (t[o] = ((((t[o] ?? (e > 0 ? -1 : 0)) + e) % n) + n) % n), "hair" === i && delete t.xHair;
                 play("choice"), b();
               };
-            h.querySelectorAll("[data-step]").forEach((e) => (e.onclick = () => k(+e.dataset.step)));
+            h.addEventListener("click", (e) => {
+              const t = e.target.closest("[data-step]");
+              t && (k(+t.dataset.step), C(!0));
+            });
             const $ = h.querySelector(".nl-look");
             let S = null;
             $.addEventListener("pointerdown", (e) => {
@@ -2913,42 +3008,345 @@
               $.addEventListener("pointerup", (e) => {
                 if (null == S) return;
                 const t = e.clientX - S;
-                (S = null), Math.abs(t) > 30 && k(t < 0 ? 1 : -1);
+                (S = null), Math.abs(t) > 30 && (k(t < 0 ? 1 : -1), C(!0));
               }),
               $.addEventListener("pointerleave", () => {
                 S = null;
               });
-            const C = (e) => {
-              const a = r[i];
-              h.querySelector(".nl-stage").classList.toggle("no-arw", !a.style),
-                (h.querySelector(".nl-tabs").innerHTML = s
-                  .map(([e, t]) => `<button data-tab="${e}" class="${e === i ? "on" : ""}">${t}</button>`)
-                  .join("")),
-                h.querySelectorAll("[data-tab]").forEach(
+            const tabsEl = h.querySelector(".nl-tabs"),
+              optEl = h.querySelector(".nl-options"),
+              curName = h.querySelector(".nl-current-name"),
+              curVal = h.querySelector(".nl-current-value"),
+              thumbCache = new Map(),
+              thumbIOs = [];
+            let thumbQ = 0;
+            const runThumb = (fn) => {
+                const go = () => {
+                  if (thumbQ >= 3) return setTimeout(go, 40);
+                  thumbQ++;
+                  Promise.resolve()
+                    .then(fn)
+                    .catch(() => {})
+                    .then(() => {
+                      thumbQ--;
+                    });
+                };
+                go();
+              },
+              tatLabel = (cfg) => {
+                const opts = tatOpts(cfg.tat),
+                  cur = (t.tats || {})[cfg.tat],
+                  hit = opts.find((e) => e[0] === cur);
+                return hit ? hit[1] : cur || "None";
+              },
+              currentLabel = () => {
+                const cfg = r[i];
+                if (!cfg) return "";
+                if (cfg.cols) {
+                  const f = cfg.cols[1];
+                  return String(t[f] || "").toUpperCase();
+                }
+                const seed = Number(t.seed) || 0;
+                if ("brows" === i) {
+                  const c = n["eyebrows-happy"].length,
+                    v = null != t.brow ? ((t.brow % c) + c) % c : ((seed % c) + c) % c;
+                  return `Shape ${v + 1} of ${c}`;
+                }
+                if ("hair" === i) {
+                  const c = n["hair-base"].length,
+                    v = null != t.hairCut ? ((t.hairCut % c) + c) % c : ((seed % c) + c) % c;
+                  return `Style ${v + 1} of ${c} · ${String(t.hair || "").toUpperCase()}`;
+                }
+                if ("xhair" === i) {
+                  if (!t.xHair) return "None";
+                  const e = hairPackList().find((e) => e[0] === t.xHair);
+                  return e ? e[1] : t.xHair;
+                }
+                if ("tft" === i) {
+                  if (!t.faceTat) return "None";
+                  const v = Math.max(0, FULL_FACE_TATS.findIndex((e) => e[0] === t.faceTat));
+                  return `${FULL_FACE_TATS[v] ? FULL_FACE_TATS[v][1] : v + 1} (${v + 1}/${FULL_FACE_TATS.length})`;
+                }
+                if (cfg.tat) return tatLabel(cfg);
+                if ("beard" === i) return t.wantBeard ? `Style ${t.wantBeard} of 13` : "None";
+                if ("glasses" === i || "scar" === i || "patch" === i) {
+                  const v = t[i] || 0;
+                  return v ? `Style ${v} of ${cfg.style[1] - 1}` : "None";
+                }
+                if (cfg.style) {
+                  const [f, c] = cfg.style,
+                    v = null != t[f] ? ((t[f] % c) + c) % c : 0;
+                  return `Style ${v + 1} of ${c}`;
+                }
+                return "";
+              },
+              drawThumb = (cv, src) => {
+                if (!cv || !src) return;
+                const g = cv.getContext("2d");
+                g.clearRect(0, 0, cv.width, cv.height);
+                g.drawImage(src, 0, 0, src.width || 250, src.height || 250, 0, 0, cv.width, cv.height);
+              },
+              thumbLook = (kind, value) => {
+                const e = { ...t, beard: ("m" === a && t.wantBeard) || 0, accRoll: 1, hatRoll: 1 };
+                e.eye2 === e.eyes && delete e.eye2, u || geneLook(e, d.genes);
+                if ("hairCut" === kind) {
+                  e.hairCut = value;
+                  delete e.xHair;
+                } else if ("xHair" === kind) {
+                  if (value) e.xHair = value;
+                  else delete e.xHair;
+                } else if ("brow" === kind) e.brow = value;
+                return e;
+              },
+              thumbKey = (kind, value) =>
+                JSON.stringify({
+                  kind,
+                  value,
+                  a,
+                  o,
+                  skin: t.skin,
+                  eyes: t.eyes,
+                  hair: t.hair,
+                  seed: t.seed,
+                  wantBeard: t.wantBeard,
+                  scar: t.scar,
+                  patch: t.patch,
+                   tats: t.tats,
+                   faceTat: t.faceTat,
+                   glasses: t.glasses,
+                   brow: t.brow,
+                   hairCut: t.hairCut,
+                   xHair: t.xHair,
+                 }),
+              makeThumb = (kind, value) => {
+                const cv = document.createElement("canvas");
+                cv.width = cv.height = 84;
+                cv.className = "nl-thumb";
+                const key = thumbKey(kind, value),
+                  hit = thumbCache.get(key);
+                if (hit) {
+                  drawThumb(cv, hit);
+                  return cv;
+                }
+                const draw = () => {
+                    if (!cv.isConnected) return;
+                    const e = thumbLook(kind, value),
+                      s = {
+                        eyewear: null,
+                        headwear: null,
+                        mask: null,
+                        scar: t.scar ? `scar${t.scar}` : null,
+                        patch: t.patch ? "patch" + (t.patch - 1) : null,
+                      };
+                    composeFace(o, "happy", e, a, s, { genes: !0 })
+                      .then((src) => {
+                        const small = document.createElement("canvas");
+                        small.width = small.height = 84;
+                        drawThumb(small, src);
+                        if (thumbCache.size > 260) thumbCache.delete(thumbCache.keys().next().value);
+                        thumbCache.set(key, small);
+                        drawThumb(cv, small);
+                      })
+                      .catch(() => {});
+                  },
+                  start = () => {
+                    if (!cv.isConnected || cv._evlThumb) return;
+                    cv._evlThumb = !0;
+                    runThumb(draw);
+                  };
+                if (window.IntersectionObserver) {
+                  const io = new IntersectionObserver(
+                    (es) => {
+                      if (!es.some((e) => e.isIntersecting)) return;
+                      io.disconnect();
+                      start();
+                    },
+                    { root: h, rootMargin: "160px" },
+                  );
+                  thumbIOs.push(io);
+                  io.observe(cv);
+                  setTimeout(() => {
+                    const a = cv.getBoundingClientRect(),
+                      b = h.getBoundingClientRect();
+                    a.top < b.bottom + 400 && a.bottom > b.top - 400 && start();
+                  }, 1200);
+                } else start();
+                return cv;
+              },
+              renderCols = (section) => {
+                const box = document.createElement("div");
+                box.className = "nl-swatches";
+                const palette = Array.isArray(section.cols[0]) ? section.cols[0] : section.cols,
+                  field = section.field || (Array.isArray(section.cols[0]) ? section.cols[1] : "");
+                palette.forEach((e) => {
+                  const on = t[field] === e,
+                    btn = document.createElement("button");
+                  btn.type = "button";
+                  btn.className = "nl-swatch" + (on ? " on" : "");
+                  btn.style.background = e;
+                  btn.setAttribute("aria-label", e);
+                  btn.setAttribute("aria-pressed", on ? "true" : "false");
+                  btn.onclick = () => {
+                    play("choice");
+                    t[field] = e;
+                    b();
+                    C(!0);
+                  };
+                  box.append(btn);
+                });
+                return box;
+              },
+              renderThumbs = (section) => {
+                const box = document.createElement("div");
+                box.className = "nl-thumbs";
+                const opts =
+                    section.options ||
+                    Array.from({ length: section.count || 0 }, (_, i) => ({
+                      index: i,
+                      label: `Style ${i + 1}`,
+                    })),
+                  field = section.field,
+                  count = opts.length,
+                  seed = Number(t.seed) || 0;
+                let selected = -1;
+                if ("xHair" === field) selected = opts.findIndex((e) => (e.id || null) === (t.xHair || null));
+                else if ("hairCut" === field) {
+                  const v = null != t.hairCut ? ((t.hairCut % count) + count) % count : ((seed % count) + count) % count;
+                  selected = opts.findIndex((e) => e.index === v);
+                } else if ("brow" === field) {
+                  const v = null != t.brow ? ((t.brow % count) + count) % count : ((seed % count) + count) % count;
+                  selected = opts.findIndex((e) => e.index === v);
+                }
+                opts.forEach((o, idx) => {
+                  const isNone = "xHair" === field && !o.id,
+                    btn = document.createElement("button");
+                  btn.type = "button";
+                  btn.className = "nl-opt" + (idx === selected ? " on" : "");
+                  btn.setAttribute("aria-label", o.label || `Option ${idx + 1}`);
+                  btn.setAttribute("aria-pressed", idx === selected ? "true" : "false");
+                  if (isNone) btn.innerHTML = '<span class="nl-opt-txt">None</span>';
+                  else btn.append(makeThumb(section.thumb, "xHair" === field ? o.id : o.index));
+                  btn.onclick = () => {
+                    play("choice");
+                    if ("xHair" === field) {
+                      if (o.id) t.xHair = o.id;
+                      else delete t.xHair;
+                    } else if ("hairCut" === field) {
+                      t.hairCut = o.index;
+                      delete t.xHair;
+                    } else if ("brow" === field) t.brow = o.index;
+                    b();
+                    C(!0);
+                  };
+                  box.append(btn);
+                });
+                return box;
+              },
+              renderStepper = (cfg) => {
+                const box = document.createElement("div"),
+                  dec = document.createElement("button"),
+                  inc = dec.cloneNode(!0),
+                  mid = document.createElement("div");
+                box.className = "nl-stepper";
+                dec.type = inc.type = "button";
+                dec.className = inc.className = "nl-step-btn";
+                dec.dataset.step = "-1";
+                inc.dataset.step = "1";
+                dec.textContent = "−";
+                inc.textContent = "+";
+                mid.className = "nl-step-mid";
+                mid.innerHTML = `<span>${cfg.title || ""}</span><b>${currentLabel()}</b>`;
+                box.append(dec, mid, inc);
+                return box;
+              },
+              renderSections = () => {
+                thumbIOs.forEach((e) => e.disconnect());
+                thumbIOs.length = 0;
+                optEl.innerHTML = "";
+                const cfg = r[i];
+                if (!cfg) return;
+                if (cfg.sections) {
+                  cfg.sections.forEach((sec) => {
+                    const wrap = document.createElement("div"),
+                      h4 = document.createElement("h4");
+                    wrap.className = "nl-sub";
+                    h4.textContent = sec.title;
+                    wrap.append(h4, sec.kind === "cols" ? renderCols(sec) : renderThumbs(sec));
+                    optEl.append(wrap);
+                  });
+                  return;
+                }
+                if (cfg.cols) {
+                  optEl.append(renderCols({ cols: cfg.cols }));
+                  return;
+                }
+                if (cfg.thumbs) {
+                  optEl.append(
+                    renderThumbs({
+                      thumb: cfg.thumbs,
+                      field: "brows" === i ? "brow" : cfg.thumbs,
+                      count: cfg.style ? cfg.style[1] : 0,
+                    }),
+                  );
+                  return;
+                }
+                if (cfg.style) optEl.append(renderStepper(cfg));
+              },
+              C = (keep) => {
+                const cfg = r[i],
+                  tabX = tabsEl.scrollLeft;
+                h.querySelector(".nl-stage").classList.toggle("no-arw", !cfg || !cfg.style);
+                tabsEl.innerHTML = s
+                  .map(
+                    ([e, t]) =>
+                      `<button type="button" role="tab" data-tab="${e}" aria-selected="${e === i ? "true" : "false"}" class="${e === i ? "on" : ""}">${t}</button>`,
+                  )
+                  .join("");
+                tabsEl.scrollLeft = tabX;
+                tabsEl.querySelectorAll("[data-tab]").forEach(
                   (e) =>
                     (e.onclick = () => {
-                      play("choice"), (i = e.dataset.tab), C();
+                      play("choice");
+                      i = e.dataset.tab;
+                      C();
                     }),
                 );
-              const o = h.querySelector(".nl-sw"),
-                n = e ? o.scrollLeft : 0;
-              if (((o.innerHTML = ""), (o.style.display = a.cols ? "" : "none"), a.cols)) {
-                const [e, n] = a.cols;
-                e.forEach((e) => {
-                  const a = document.createElement("button");
-                  (a.className = "nl-swatch" + (t[n] === e ? " on" : "")),
-                    (a.style.background = e),
-                    (a.onclick = () => {
-                      play("choice"), (t[n] = e), b(), C(!0);
-                    }),
-                    o.append(a);
-                });
+                curName.textContent = (cfg && (cfg.title || (s.find((e) => e[0] === i) || [])[1])) || "";
+                curVal.textContent = currentLabel();
+                renderSections();
+                keep || (h.scrollTop = 0);
+              };
+            w("[data-a]", (e) => {
+              const act = e.dataset.a;
+              if ("save" === act) return (d.look = { ...t }), x(-1);
+              if ("reset" === act) {
+                Object.keys(t).forEach((e) => delete t[e]);
+                Object.assign(t, original);
+                b();
+                C(!0);
+                return;
               }
-              (o.scrollLeft = n),
-                e || o.querySelector(".on")?.scrollIntoView({ inline: "center", block: "nearest" });
-            };
-            w("[data-a]", () => {
-              (d.look = { ...t }), x(-1);
+              if ("random" === act) {
+                const rnd = randomLook(a, u ? u.age : 25),
+                  keep = {
+                    tats: t.tats,
+                    fh: t.fh,
+                    cl: t.cl,
+                    cr: t.cr,
+                    td: t.td,
+                    faceTat: t.faceTat,
+                    glasses: t.glasses,
+                    scar: t.scar,
+                    patch: t.patch,
+                    wantBeard: t.wantBeard,
+                  };
+                rnd.beard = 0;
+                rnd.accRoll = rnd.hatRoll = 1;
+                Object.keys(t).forEach((e) => delete t[e]);
+                Object.assign(t, rnd, keep);
+                b();
+                C(!0);
+              }
             }),
               b(),
               C();

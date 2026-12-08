@@ -1,0 +1,11 @@
+{
+  "appId": "com.nabloolife.overhaul",
+  "appName": "EverLife",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

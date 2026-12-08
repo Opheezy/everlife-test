@@ -1019,6 +1019,1081 @@
         border-top-width: 22px;
         border-bottom-width: 22px;
       }
+      /* EverLife New Life / Appearance redesign (scoped, era-aware). */
+      #nlm.nl-v2 {
+        --nl-bg: var(--evl-bg, #0c0917);
+        --nl-panel: var(--evl-panel, #1c142c);
+        --nl-edge: var(--evl-edge, #51396b);
+        --nl-silver: var(--evl-silver, #eadfff);
+        --nl-text: var(--evl-text, #f5f3ff);
+        --nl-muted: var(--evl-muted, #c8bad9);
+        --nl-metal: var(--evl-metal, linear-gradient(145deg, #503864 0%, #24172f 45%, #110b1c 100%));
+        --nl-glow: var(--evl-glow, 0 6px 25px #05030bbf, 0 0 22px #a935ec38);
+        --nl-accent: var(--evl-era-accent, #723ab3);
+        --nl-page-tint: #1b1d23;
+        --nl-page-tint-deep: #121318;
+        --nl-green: linear-gradient(180deg, #38d996, #0f9a5b);
+        position: absolute;
+        inset: 0;
+        z-index: 100002;
+        overflow: hidden;
+        color: var(--nl-text);
+        background:
+          radial-gradient(ellipse at 50% -12%, rgba(255, 255, 255, 0.07), transparent 52%),
+          radial-gradient(ellipse at 0 54%, rgba(126, 133, 146, 0.17), transparent 39%),
+          radial-gradient(ellipse at 100% 68%, rgba(126, 133, 146, 0.13), transparent 40%),
+          repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 7px),
+          linear-gradient(180deg, color-mix(in srgb, var(--nl-page-tint) 90%, transparent), color-mix(in srgb, var(--nl-page-tint-deep) 92%, transparent));
+      }
+      #nlm.nl-v2.nl-edit {
+        background: color-mix(in srgb, var(--nl-page-tint) 90%, transparent);
+      }
+      #nlm.nl-v2.nl-edit .nl-panel {
+        background: color-mix(in srgb, var(--nl-panel) 84%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-page {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+        padding: 18px clamp(14px, 4vw, 26px) 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        box-sizing: border-box;
+        transition: transform 0.45s ease;
+      }
+      .phone #nlm.nl-v2 .nl-page::-webkit-scrollbar {
+        display: none;
+      }
+      .phone #nlm.nl-v2 .nl-page.nl-app {
+        gap: 10px;
+        padding-bottom: 12px;
+      }
+      .phone #nlm.nl-v2 .nl-hero {
+        position: relative;
+        isolation: isolate;
+        padding: 52px 8px 6px;
+        text-align: center;
+      }
+      .phone #nlm.nl-v2 .nl-hero::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 34px;
+        z-index: -1;
+        width: min(360px, 100%);
+        height: 210px;
+        transform: translateX(-50%);
+        background:
+          radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--nl-accent) 34%, transparent) 0%, color-mix(in srgb, var(--nl-accent) 13%, transparent) 36%, transparent 68%),
+          linear-gradient(112deg, transparent 32%, color-mix(in srgb, var(--nl-silver) 8%, transparent) 48%, transparent 64%);
+        filter: blur(13px);
+        opacity: .9;
+        pointer-events: none;
+        animation: nlHeroAura 9s ease-in-out infinite alternate;
+      }
+      .phone #nlm.nl-v2 .nl-hero::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 56px;
+        z-index: -1;
+        width: min(300px, 86vw);
+        height: 104px;
+        transform: translateX(-50%) rotate(-7deg);
+        border: 1px solid color-mix(in srgb, var(--nl-silver) 24%, var(--nl-accent));
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 15% 50%, var(--nl-silver) 0 1.2px, transparent 3px),
+          radial-gradient(circle at 85% 50%, var(--nl-silver) 0 1.2px, transparent 3px);
+        box-shadow:
+          0 0 18px color-mix(in srgb, var(--nl-accent) 42%, transparent),
+          inset 0 0 20px color-mix(in srgb, var(--nl-accent) 20%, transparent);
+        opacity: .62;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+        animation: nlHeroOrbit 11s ease-in-out infinite alternate;
+      }
+      .phone #nlm.nl-v2 .nl-hero h1 {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+        font-family: "Mulish", "Nunito", system-ui, sans-serif;
+        font-size: clamp(38px, 11.5vw, 56px);
+        font-weight: 900;
+        line-height: .95;
+        letter-spacing: -.018em;
+        background: linear-gradient(112deg, #fff 0%, #f6f1ff 16%, var(--nl-silver) 38%, #d4b4ff 62%, color-mix(in srgb, var(--nl-accent) 72%, #fff 28%) 100%);
+        background-size: 230% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 0 rgba(12, 7, 20, .72)) drop-shadow(0 9px 24px rgba(106, 48, 174, .42));
+        animation: nlTitleSheen 8s linear infinite;
+      }
+      .phone #nlm.nl-v2 .nl-hero-rule {
+        position: relative;
+        display: block;
+        width: min(172px, 48vw);
+        height: 1px;
+        margin: 13px auto 11px;
+        background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--nl-silver) 40%, transparent) 26%, var(--nl-accent) 50%, color-mix(in srgb, var(--nl-silver) 40%, transparent) 74%, transparent 100%);
+        box-shadow: 0 0 10px color-mix(in srgb, var(--nl-accent) 58%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-hero-rule::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        transform: translate(-50%, -50%) rotate(45deg);
+        background: linear-gradient(135deg, #fff, var(--nl-silver) 42%, var(--nl-accent));
+        border: 1px solid color-mix(in srgb, var(--nl-silver) 58%, transparent);
+        box-shadow: 0 0 7px color-mix(in srgb, var(--nl-accent) 95%, transparent), 0 0 18px color-mix(in srgb, var(--nl-accent) 55%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-hero p {
+        position: relative;
+        z-index: 1;
+        margin: 0 auto;
+        max-width: 34ch;
+        color: color-mix(in srgb, var(--nl-muted) 90%, #fff 10%);
+        font-size: clamp(13px, 3.7vw, 15px);
+        line-height: 1.55;
+        letter-spacing: .012em;
+        text-wrap: balance;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, .65);
+      }
+      @keyframes nlHeroAura {
+        from {
+          opacity: .72;
+          transform: translateX(-50%) scale(.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(-50%) scale(1.06);
+        }
+      }
+      @keyframes nlHeroOrbit {
+        from {
+          opacity: .44;
+          transform: translateX(-50%) rotate(-8deg) scale(.97);
+        }
+        to {
+          opacity: .72;
+          transform: translateX(-50%) rotate(-4deg) scale(1.03);
+        }
+      }
+      @keyframes nlTitleSheen {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      .phone #nlm.nl-v2 .nl-profile {
+        position: relative;
+        display: grid;
+        grid-template-columns: 82px minmax(0, 1fr);
+        gap: 13px;
+        align-items: center;
+        padding: 13px;
+        border: 1px solid color-mix(in srgb, var(--nl-edge) 82%, var(--nl-accent));
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--nl-accent) 16%, transparent), transparent 55%),
+          linear-gradient(145deg, color-mix(in srgb, var(--nl-panel) 92%, #fff 8%), var(--nl-bg));
+        box-shadow: 0 10px 28px rgba(5, 3, 11, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      .phone #nlm.nl-v2 .nl-avatar {
+        width: 82px;
+        height: 82px;
+        display: block;
+        border-radius: 50%;
+        border: 2px solid color-mix(in srgb, var(--nl-silver) 48%, var(--nl-accent));
+        background:
+          radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--nl-silver) 18%, transparent), transparent 70%),
+          var(--nl-panel);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--nl-accent) 24%, transparent), 0 8px 20px rgba(0, 0, 0, 0.42);
+      }
+      .phone #nlm.nl-v2 .nl-id {
+        min-width: 0;
+      }
+      .phone #nlm.nl-v2 .nl-id h2 {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: clamp(19px, 5.4vw, 23px);
+        line-height: 1.18;
+        letter-spacing: -0.01em;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      }
+      .phone #nlm.nl-v2 .nl-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 8px;
+        color: var(--nl-muted);
+        font-size: 11.5px;
+        line-height: 1.2;
+        font-weight: 600;
+      }
+      .phone #nlm.nl-v2 .nl-meta > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--nl-edge) 62%, transparent);
+        background: rgba(7, 4, 13, 0.28);
+      }
+      .phone #nlm.nl-v2 .nl-meta .nl-ico {
+        width: 14px;
+        height: 14px;
+      }
+      .phone #nlm.nl-v2 .nl-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .phone #nlm.nl-v2 .nl-sec-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 5px 2px 0;
+        color: color-mix(in srgb, var(--nl-silver) 84%, var(--nl-accent));
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      .phone #nlm.nl-v2 .nl-sec-title::before {
+        content: "";
+        flex: none;
+        width: 4px;
+        height: 4px;
+        border-radius: 1px;
+        background: var(--nl-accent);
+        box-shadow: 0 0 7px color-mix(in srgb, var(--nl-accent) 70%, transparent);
+        transform: rotate(45deg);
+      }
+      .phone #nlm.nl-v2 .nl-sec-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--nl-accent) 55%, transparent), transparent);
+      }
+      .phone #nlm.nl-v2 .nl-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+        gap: 8px;
+      }
+      .phone #nlm.nl-v2 .nl-btn {
+        width: 100%;
+        min-height: 56px;
+        padding: 8px 14px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 14px;
+        color: var(--nl-text);
+        background: linear-gradient(150deg, color-mix(in srgb, var(--nl-panel) 94%, #fff 6%), var(--nl-bg));
+        box-shadow: 0 5px 16px rgba(5, 3, 11, 0.4);
+        font: inherit;
+        font-size: clamp(15px, 4.4vw, 18px);
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        flex: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .phone #nlm.nl-v2 .nl-btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(5, 3, 11, 0.5);
+      }
+      .phone #nlm.nl-v2 .nl-btn.c-green,
+      .phone #nlm.nl-v2 .nl-btn.nl-save {
+        border-color: #7ff0bd;
+        background: var(--nl-green);
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      .phone #nlm.nl-v2 .nl-btn[data-go]::before,
+      .phone #nlm.nl-v2 .nl-btn[data-go]::after {
+        content: none;
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn {
+        position: relative;
+        overflow: hidden;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 1px;
+        min-height: 58px;
+        padding: 9px 24px 9px 10px;
+        border-color: color-mix(in srgb, var(--nl-edge) 78%, #000);
+        border-radius: 11px;
+        background:
+          radial-gradient(circle at 0 0, color-mix(in srgb, var(--nl-accent) 14%, transparent), transparent 58%),
+          linear-gradient(145deg, color-mix(in srgb, var(--nl-panel) 92%, #1a0f29 8%), color-mix(in srgb, var(--nl-bg) 88%, #000 12%));
+        box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 3px 10px rgba(5, 3, 11, 0.38);
+        text-align: left;
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn::after {
+        content: "›";
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 19px;
+        line-height: 1;
+        color: var(--nl-silver);
+        opacity: 0.45;
+        pointer-events: none;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn b {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        font-size: clamp(13px, 3.8vw, 15px);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn small {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--nl-muted) 88%, #9d86b8);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        text-shadow: none;
+      }
+      @media (hover: hover) {
+        .phone #nlm.nl-v2 .nl-cards .nl-btn:hover {
+          transform: translateY(-1px);
+          border-color: color-mix(in srgb, var(--nl-accent) 60%, var(--nl-edge));
+          box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 72%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 16px rgba(5, 3, 11, 0.44), 0 0 14px color-mix(in srgb, var(--nl-accent) 16%, transparent);
+          filter: brightness(1.06);
+        }
+        .phone #nlm.nl-v2 .nl-cards .nl-btn:hover::after {
+          transform: translate(2px, -50%);
+          opacity: 0.9;
+        }
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn:active {
+        transform: translateY(1px) scale(0.99);
+        filter: none;
+        box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nl-accent) 34%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn .nl-ico {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+      }
+      .phone #nlm.nl-v2 .nl-cards .nl-btn .nl-god {
+        height: 22px;
+      }
+      .phone #nlm.nl-v2 .nl-cards .c-purple[data-go="royal"] {
+        border-color: #b08a3e;
+        box-shadow: 0 5px 16px rgba(5, 3, 11, 0.4), inset 0 0 0 1px rgba(176, 138, 62, 0.35);
+      }
+      .phone #nlm.nl-v2 .nl-sym {
+        font-size: 1.1em;
+      }
+      .phone #nlm.nl-v2 .nl-bolt {
+        filter: brightness(0) invert(1);
+        opacity: 0.92;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn {
+        position: relative;
+        overflow: hidden;
+        min-height: 56px;
+        padding: 9px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--nl-edge);
+        background: linear-gradient(150deg, color-mix(in srgb, var(--nl-panel) 92%, #fff 8%), var(--nl-bg));
+        box-shadow: 0 5px 16px rgba(5, 3, 11, 0.4);
+        font-size: clamp(13px, 3.6vw, 15px);
+        gap: 7px;
+        transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn b {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-size: clamp(13px, 3.6vw, 15px);
+        line-height: 1.15;
+        text-align: center;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn small {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        opacity: 0.8;
+        text-align: center;
+        text-shadow: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn > .nl-ico {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        margin: 0;
+        object-fit: contain;
+        filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-million {
+        order: 1;
+        border-color: #c9a251;
+        background:
+          radial-gradient(circle at 0 0, rgba(255, 214, 120, 0.16), transparent 58%),
+          linear-gradient(150deg, #453313, #241a08 64%, #140f05);
+        color: #ffe9b0;
+        box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.15), 0 5px 16px rgba(5, 3, 11, 0.42);
+        text-shadow: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-famous {
+        border-color: #a06be0;
+        background:
+          radial-gradient(circle at 100% 0, rgba(173, 112, 255, 0.18), transparent 58%),
+          linear-gradient(150deg, #392050, #190e2a 64%, #120a1d);
+        color: #f0e4ff;
+        margin-top: 0;
+        animation: none;
+        box-shadow: inset 0 1px 0 rgba(225, 200, 255, 0.14), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(114, 58, 179, 0.14);
+        text-shadow: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx] {
+        order: 2;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx] b::before {
+        content: "";
+        flex: none;
+        width: 16px;
+        height: 16px;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx="dbz"] {
+        border-color: #e8903f;
+        background:
+          radial-gradient(circle at 0 0, rgba(255, 156, 66, 0.2), transparent 58%),
+          linear-gradient(150deg, #46230f, #200d05 66%, #140a04);
+        color: #ffe2c6;
+        box-shadow: inset 0 1px 0 rgba(255, 205, 150, 0.16), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(232, 144, 63, 0.12);
+        text-shadow: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx="dbz"] b::before {
+        background-image: url(../unsorted/menu/dragon-ball.png);
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx="start18"] {
+        border-color: #4fd39a;
+        background:
+          radial-gradient(circle at 100% 0, rgba(79, 211, 154, 0.18), transparent 58%),
+          linear-gradient(150deg, #123528, #081a12 66%, #05100b);
+        color: #d9ffe9;
+        box-shadow: inset 0 1px 0 rgba(180, 255, 220, 0.12), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(79, 211, 154, 0.12);
+        text-shadow: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx="start18"] b::before {
+        background-image: url(../unsorted/emoji/1f382.png);
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-start {
+        order: 9;
+        grid-column: 1 / -1;
+        min-height: 62px;
+        gap: 9px;
+        border-color: #9df5c8;
+        background: linear-gradient(180deg, #46e39e, #0f9a5b);
+        box-shadow: 0 10px 30px rgba(15, 154, 91, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+        font-size: clamp(16px, 4.6vw, 20px);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      @media (hover: hover) {
+        .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn:hover {
+          transform: translateY(-1px);
+          filter: brightness(1.06);
+        }
+        .phone #nlm.nl-v2 .nl-mode-grid > .nl-start:hover {
+          filter: brightness(1.08);
+        }
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-btn:active {
+        transform: translateY(1px);
+        filter: none;
+      }
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-start::before,
+      .phone #nlm.nl-v2 .nl-mode-grid > .nl-start::after,
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx]::before,
+      .phone #nlm.nl-v2 .nl-mode-grid > [data-nlx]::after {
+        content: none;
+      }
+      .phone #nlm.nl-v2 .nl-head {
+        margin: 10px 0 4px;
+        padding: 0 44px;
+        text-align: center;
+      }
+      .phone #nlm.nl-v2 .nl-head h2 {
+        justify-content: center;
+        gap: 10px;
+        font-size: clamp(22px, 6.4vw, 30px);
+        line-height: 1.1;
+      }
+      .phone #nlm.nl-v2 .nl-head h2 .nl-ico {
+        width: 28px;
+        height: 28px;
+      }
+      .phone #nlm.nl-v2 .nl-head p {
+        margin: 6px 0 0;
+        color: var(--nl-muted);
+        font-size: clamp(13px, 3.8vw, 15px);
+        font-weight: 500;
+        line-height: 1.45;
+      }
+      .phone #nlm.nl-v2 .nl-back {
+        border: 1px solid var(--nl-edge);
+        background: color-mix(in srgb, var(--nl-panel) 82%, transparent);
+        color: var(--nl-silver);
+        box-shadow: 0 4px 14px rgba(5, 3, 11, 0.4);
+      }
+      .phone #nlm.nl-v2 .nl-reroll {
+        opacity: 0.92;
+        filter: drop-shadow(0 0 8px var(--nl-accent));
+      }
+      .phone #nlm.nl-v2 .nl-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 0 6px;
+        cursor: grab;
+      }
+      .phone #nlm.nl-v2 .nl-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .phone #nlm.nl-v2 .nl-tabs button {
+        flex: none;
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 999px;
+        color: var(--nl-muted);
+        background: color-mix(in srgb, var(--nl-panel) 70%, transparent);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s, border-color 0.18s;
+      }
+      .phone #nlm.nl-v2 .nl-tabs button.on {
+        color: #fff;
+        border-color: var(--nl-silver);
+        background: linear-gradient(150deg, color-mix(in srgb, var(--nl-accent) 55%, var(--nl-panel)), var(--nl-panel));
+        box-shadow: 0 0 12px color-mix(in srgb, var(--nl-accent) 45%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-stage {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 8px 0 4px;
+      }
+      .phone #nlm.nl-v2 .nl-look {
+        width: min(280px, 62vw, 40vh);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        touch-action: pan-y;
+        user-select: none;
+        border: 1px solid var(--nl-edge);
+        border-radius: 22px;
+        background:
+          radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--nl-silver) 12%, transparent), transparent 62%),
+          linear-gradient(160deg, color-mix(in srgb, var(--nl-panel) 88%, #fff 12%), var(--nl-bg));
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35), 0 12px 36px rgba(5, 3, 11, 0.5),
+          0 0 30px color-mix(in srgb, var(--nl-accent) 18%, transparent);
+      }
+      .phone #nlm.nl-v2 .nl-look canvas {
+        width: 88%;
+        height: 88%;
+        pointer-events: none;
+      }
+      .phone #nlm.nl-v2 .nl-arw {
+        width: 30px;
+        height: 58px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        opacity: 0.8;
+        cursor: pointer;
+        flex: none;
+      }
+      .phone #nlm.nl-v2 .nl-arw svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .phone #nlm.nl-v2 .nl-arw polygon {
+        fill: var(--nl-silver);
+        stroke: var(--nl-edge);
+      }
+      .phone #nlm.nl-v2 .nl-stage.no-arw .nl-arw {
+        visibility: hidden;
+      }
+      .phone #nlm.nl-v2 .nl-current {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 18px;
+        padding: 0 4px 2px;
+      }
+      .phone #nlm.nl-v2 .nl-current-name {
+        color: var(--nl-muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .phone #nlm.nl-v2 .nl-current-value {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--nl-silver);
+        font-size: 12px;
+        font-weight: 800;
+        text-align: right;
+      }
+      .phone #nlm.nl-v2 .nl-dock {
+        position: static;
+        margin: 0;
+        padding: 0;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .phone #nlm.nl-v2 .nl-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 4px;
+      }
+      .phone #nlm.nl-v2 .nl-sub {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .phone #nlm.nl-v2 .nl-sub h4 {
+        margin: 0 2px;
+        color: var(--nl-muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .phone #nlm.nl-v2 .nl-swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+        gap: 7px;
+      }
+      .phone #nlm.nl-v2 .nl-swatch {
+        position: relative;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        border: 2px solid color-mix(in srgb, var(--nl-edge) 70%, transparent);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      }
+      .phone #nlm.nl-v2 .nl-swatch.on {
+        border-color: color-mix(in srgb, var(--nl-silver) 62%, var(--nl-accent));
+        box-shadow: 0 0 0 2px var(--nl-bg), 0 0 0 3px color-mix(in srgb, var(--nl-accent) 42%, transparent), 0 0 16px color-mix(in srgb, var(--nl-accent) 60%, transparent);
+        transform: scale(1.04);
+      }
+      .phone #nlm.nl-v2 .nl-swatch.on::after {
+        content: "✓";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.28);
+        font-size: 16px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px #000;
+      }
+      .phone #nlm.nl-v2 .nl-thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+        gap: 7px;
+      }
+      .phone #nlm.nl-v2 .nl-opt {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 2px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 14px;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--nl-panel) 88%, #fff 12%), var(--nl-bg));
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      }
+      .phone #nlm.nl-v2 .nl-opt.on {
+        border-color: color-mix(in srgb, var(--nl-silver) 62%, var(--nl-accent));
+        box-shadow: 0 0 0 2px var(--nl-bg), 0 0 0 3px color-mix(in srgb, var(--nl-accent) 42%, transparent), 0 0 16px color-mix(in srgb, var(--nl-accent) 55%, transparent);
+        transform: translateY(-1px);
+      }
+      .phone #nlm.nl-v2 .nl-opt.on::after {
+        content: "✓";
+        position: absolute;
+        right: 4px;
+        bottom: 2px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px #000;
+      }
+      @media (hover: hover) {
+        .phone #nlm.nl-v2 .nl-swatch:hover:not(.on),
+        .phone #nlm.nl-v2 .nl-opt:hover:not(.on) {
+          border-color: color-mix(in srgb, var(--nl-accent) 55%, var(--nl-edge));
+          transform: translateY(-1px);
+        }
+      }
+      .phone #nlm.nl-v2 .nl-thumb {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .phone #nlm.nl-v2 .nl-opt-txt {
+        padding: 4px;
+        color: var(--nl-muted);
+        font-size: 11px;
+        font-weight: 800;
+        text-align: center;
+      }
+      .phone #nlm.nl-v2 .nl-stepper {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .phone #nlm.nl-v2 .nl-step-btn {
+        border: 1px solid var(--nl-edge);
+        border-radius: 12px;
+        color: var(--nl-silver);
+        background: color-mix(in srgb, var(--nl-panel) 80%, transparent);
+        font: inherit;
+        font-size: 22px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .phone #nlm.nl-v2 .nl-step-mid {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 12px;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--nl-panel) 90%, #fff 10%), var(--nl-bg));
+      }
+      .phone #nlm.nl-v2 .nl-step-mid span {
+        color: var(--nl-muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .phone #nlm.nl-v2 .nl-step-mid b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      .phone #nlm.nl-v2 .nl-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.35fr;
+        gap: 7px;
+        margin: auto -4px 0;
+        padding: 10px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(180deg, transparent, var(--nl-bg) 34%);
+      }
+      .phone #nlm.nl-v2 .nl-act {
+        min-height: 46px;
+        padding: 6px 8px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 12px;
+        color: var(--nl-text);
+        background: color-mix(in srgb, var(--nl-panel) 85%, transparent);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .phone #nlm.nl-v2 .nl-act-save {
+        border-color: #7ff0bd;
+        background: var(--nl-green);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(15, 154, 91, 0.35);
+      }
+      .phone #nlm.nl-v2 .nl-act:active {
+        transform: translateY(1px);
+      }
+      .phone #nlm.nl-v2 .nl-panel {
+        margin: 0;
+        padding: 14px;
+        border: 1px solid var(--nl-edge);
+        border-radius: 16px;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--nl-panel) 92%, #fff 8%), var(--nl-bg));
+        box-shadow: 0 8px 24px rgba(5, 3, 11, 0.35);
+      }
+      .phone #nlm.nl-v2 .nl-form {
+        padding: 0;
+        background: none;
+        gap: 10px;
+      }
+      .phone #nlm.nl-v2 .nl-form label {
+        color: var(--nl-muted);
+      }
+      .phone #nlm.nl-v2 .nl-form input:not([type="range"]) {
+        color: var(--nl-text);
+        border: 1px solid var(--nl-edge);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--nl-bg) 80%, #000);
+      }
+      .phone #nlm.nl-v2 .nl-attr label {
+        color: var(--nl-text);
+      }
+      .phone #nlm.nl-v2 .nl-attr label b {
+        color: var(--nl-silver);
+      }
+      .phone #nlm.nl-v2 button:focus-visible {
+        outline: 2px solid var(--nl-silver);
+        outline-offset: 2px;
+      }
+      .phone.flui #nlm.nl-v2 .nl-btn[data-go] {
+        --frost: linear-gradient(transparent, transparent);
+        border-color: var(--nl-edge);
+        text-shadow: none;
+        box-shadow: 0 5px 16px rgba(5, 3, 11, 0.4);
+      }
+      .phone.flui #nlm.nl-v2 .nl-btn[data-go]::before,
+      .phone.flui #nlm.nl-v2 .nl-btn[data-go]::after {
+        content: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-page > .nl-btn[data-go]:not(.nl-save) {
+        border-color: var(--nl-edge);
+        background: linear-gradient(150deg, color-mix(in srgb, var(--nl-panel) 94%, #fff 6%), var(--nl-bg)) !important;
+        text-shadow: none;
+        box-shadow: 0 5px 16px rgba(5, 3, 11, 0.4);
+        --frost: linear-gradient(transparent, transparent);
+      }
+      .phone.flui #nlm.nl-v2 .nl-page > .nl-btn[data-go="name"] {
+        background: linear-gradient(150deg, color-mix(in srgb, var(--nl-panel) 94%, #fff 6%), var(--nl-bg)) !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .nl-btn {
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 0 0, color-mix(in srgb, var(--nl-accent) 14%, transparent), transparent 58%),
+          linear-gradient(145deg, color-mix(in srgb, var(--nl-panel) 92%, #1a0f29 8%), color-mix(in srgb, var(--nl-bg) 88%, #000 12%)) !important;
+        border-color: color-mix(in srgb, var(--nl-edge) 78%, #000) !important;
+        box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 3px 10px rgba(5, 3, 11, 0.38) !important;
+        text-shadow: none !important;
+        animation: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .nl-btn::before {
+        content: none !important;
+        background: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .nl-btn::after {
+        content: "›" !important;
+        left: auto;
+        right: 9px;
+        top: 50%;
+        bottom: auto;
+        width: auto;
+        height: auto;
+        transform: translateY(-50%);
+        background: none;
+        filter: none;
+        font-size: 19px;
+        line-height: 1;
+        color: var(--nl-silver);
+        opacity: 0.45;
+      }
+      @media (hover: hover) {
+        .phone.flui #nlm.nl-v2 .nl-cards .nl-btn:hover {
+          transform: translateY(-1px);
+          border-color: color-mix(in srgb, var(--nl-accent) 60%, var(--nl-edge)) !important;
+          box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 72%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 16px rgba(5, 3, 11, 0.44), 0 0 14px color-mix(in srgb, var(--nl-accent) 16%, transparent) !important;
+          filter: brightness(1.06);
+        }
+        .phone.flui #nlm.nl-v2 .nl-cards .nl-btn:hover::after {
+          transform: translate(2px, -50%) !important;
+          opacity: 0.9 !important;
+        }
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .nl-btn:active {
+        transform: translateY(1px) scale(0.99);
+        filter: none;
+        box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nl-accent) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--nl-accent) 34%, transparent) !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .nl-btn .nl-god-w {
+        display: inline-block !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-cards .c-purple[data-go="royal"] {
+        border-color: #b08a3e !important;
+        box-shadow: inset 2px 0 0 rgba(176, 138, 62, 0.6), inset 0 0 0 1px rgba(176, 138, 62, 0.35), 0 3px 10px rgba(5, 3, 11, 0.38) !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-mode-grid > .nl-million {
+        border-color: #c9a251 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.15), 0 5px 16px rgba(5, 3, 11, 0.42) !important;
+        text-shadow: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-mode-grid > .nl-famous {
+        border-color: #a06be0 !important;
+        box-shadow: inset 0 1px 0 rgba(225, 200, 255, 0.14), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(114, 58, 179, 0.14) !important;
+        text-shadow: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-mode-grid > [data-nlx="dbz"] {
+        border-color: #e8903f !important;
+        box-shadow: inset 0 1px 0 rgba(255, 205, 150, 0.16), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(232, 144, 63, 0.12) !important;
+        text-shadow: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-mode-grid > [data-nlx="start18"] {
+        border-color: #4fd39a !important;
+        box-shadow: inset 0 1px 0 rgba(180, 255, 220, 0.12), 0 5px 16px rgba(5, 3, 11, 0.44), 0 0 16px rgba(79, 211, 154, 0.12) !important;
+        text-shadow: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-mode-grid > .nl-start {
+        background: linear-gradient(180deg, #46e39e, #0f9a5b) !important;
+        border-color: #9df5c8 !important;
+        box-shadow: 0 10px 30px rgba(15, 154, 91, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.22) !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-btn.c-green:not(.nl-start):not([data-nlx]),
+      .phone.flui #nlm.nl-v2 .nl-btn.nl-save {
+        background: var(--nl-green) !important;
+        border-color: #7ff0bd !important;
+        box-shadow: 0 6px 18px rgba(15, 154, 91, 0.35) !important;
+        color: #fff !important;
+        animation: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-btn.nl-save {
+        text-shadow: none !important;
+      }
+      .phone.flui #nlm.nl-v2 .nl-btn.nl-save::after {
+        content: none !important;
+      }
+      html.pc .phone #nlm.nl-v2 .nl-page {
+        padding-left: max(6%, calc(50% - 380px));
+        padding-right: max(6%, calc(50% - 380px));
+      }
+      @media (min-width: 760px) {
+        html.pc .phone #nlm.nl-v2 .nl-cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        html.pc .phone #nlm.nl-v2 .nl-hero h1 {
+          font-size: clamp(48px, 6vw, 58px);
+        }
+        html.pc .phone #nlm.nl-v2 .nl-hero-rule {
+          width: 190px;
+        }
+        html.pc .phone #nlm.nl-v2 .nl-hero p {
+          max-width: 40ch;
+        }
+        html.pc .phone #nlm.nl-v2 .nl-look {
+          width: min(320px, 40vh);
+        }
+      }
+      @media (max-width: 340px) {
+        .phone #nlm.nl-v2 .nl-hero h1 {
+          font-size: 36px;
+        }
+        .phone #nlm.nl-v2 .nl-hero-rule {
+          width: 138px;
+        }
+        .phone #nlm.nl-v2 .nl-cards {
+          grid-template-columns: 1fr;
+        }
+        .phone #nlm.nl-v2 .nl-mode-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-height: 680px) {
+        .phone #nlm.nl-v2 .nl-look {
+          width: min(220px, 58vw, 34vh);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .phone #nlm.nl-v2 .nl-page,
+        .phone #nlm.nl-v2 .nl-btn,
+        .phone #nlm.nl-v2 .nl-opt,
+        .phone #nlm.nl-v2 .nl-swatch,
+        .phone #nlm.nl-v2 .nl-tabs button {
+          transition: none !important;
+        }
+        .phone #nlm.nl-v2 .nl-hero::before,
+        .phone #nlm.nl-v2 .nl-hero::after,
+        .phone #nlm.nl-v2 .nl-hero h1 {
+          animation: none !important;
+        }
+        .phone #nlm.nl-v2 .nl-hero::before {
+          opacity: .9;
+          transform: translateX(-50%);
+        }
+        .phone #nlm.nl-v2 .nl-hero::after {
+          opacity: .62;
+          transform: translateX(-50%) rotate(-6deg);
+        }
+        .phone #nlm.nl-v2 .nl-hero h1 {
+          background-position: 50% 50%;
+        }
+      }
       @font-face {
         font-family: "BLCourier";
         src: url("../unsorted/fonts/Courier Regular.ttf") format("truetype");
