@@ -397,6 +397,6 @@ html:is(.everlife-modern, .era1800):has(.phone.flui:not(.gold, .rainbow, .y2018,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:is(.everlife-modern, .era1800) .phone.flui :is(.dock, #flTicker) *,
+  html:is(.everlife-modern, .era1800) .phone.flui .dock *,
   html:is(.everlife-modern, .era1800) .phone.flui .dock *::after { transition: none !important; animation: none !important; }
 }

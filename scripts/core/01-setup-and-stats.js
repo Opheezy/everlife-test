@@ -1122,10 +1122,19 @@
             return "1800s" === state.era && Math.abs(e) < 1e3 && e % 1
               ? e.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
               : Math.round(e).toLocaleString("en-US");
-          };
-        (e.textContent = cur() + t(bankTotal())), e.classList.toggle("zero", !bankTotal());
+          },
+          total = bankTotal(),
+          moneyText = (v) => cur() + t(v);
+        "function" == typeof window.FL_MONEY_WRITE
+          ? window.FL_MONEY_WRITE(e, total, moneyText)
+          : (e.textContent = moneyText(total)),
+          e.classList.toggle("zero", !total);
         const a = document.getElementById("cash");
-        a && ((a.textContent = cur() + t(state.cash || 0)), a.classList.toggle("zero", !state.cash)),
+        a &&
+          ("function" == typeof window.FL_CASH_WRITE
+            ? window.FL_CASH_WRITE(a, state.cash || 0, moneyText)
+            : (a.textContent = moneyText(state.cash || 0)),
+          a.classList.toggle("zero", !state.cash)),
           (document.querySelector(".home").style.backgroundPosition = `0 -${stats.offsetHeight}px`),
           "function" == typeof sadWatch && sadWatch();
       }

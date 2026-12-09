@@ -2445,11 +2445,13 @@
             nkRuling: !1,
             country: c,
             city: i(c),
+            usState: null,
             talent: null,
             attrs: null,
             royal: null,
           },
           u = t;
+        if (d.country === "us") d.usState = window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null;
         u &&
           (o.classList.add("nl-edit"),
           Object.assign(d, {
@@ -2532,6 +2534,7 @@
                 genesNone: !!mods.birthTraits && !d.genes.length,
                 country: d.country,
                 city: d.city,
+                usState: d.usState || null,
                 talent: d.talent,
                 species: d.species || "human",
                 nkRuling: "kp" === d.country && !!d.nkRuling,
@@ -2701,6 +2704,7 @@
                   (d.g = chance(0.5) ? "m" : "f"),
                     (d.country = e[Math.floor(Math.random() * e.length)]),
                     (d.city = i(d.country)),
+                    (d.usState = d.country === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
                     (d.first = uname(d.g, d.country)),
                     (d.last = ulast(d.country)),
                     (d.typed = !1),
@@ -2780,12 +2784,58 @@
                 t !== d.country &&
                   ((d.country = t),
                   (d.city = i(t)),
+                  (d.usState = t === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
                   ROYAL_LANDS.includes(t) || (d.royal = null),
                   d.typed || ((d.first = uname(d.g, t)), (d.last = ulast(t)))),
                   x(-1);
               });
           },
-          A = (e, t = 0) => {
+          A = (e, t = 0, sel = null) => {
+            const us = window.USStatesCities;
+            if (e === "us" && us && Array.isArray(us.states) && us.states.length) {
+              const known = new Set(us.cities ? us.cities() : []);
+              const extra = ((window.CITIES && CITIES.us) || []).filter((c) => !known.has(c));
+              const states = extra.length
+                ? us.states.concat([{ code: "__custom", name: "Other US Cities", cities: extra }])
+                : us.states;
+              const flag = (code) => (code === "__custom" ? "flags/us.png" : us.flag(code));
+              if (sel) {
+                const cities = sel.cities.slice().sort((a, b) => a.localeCompare(b));
+                v(
+                  `${f()}${g(sel.name, "Pick your city or town!")}` +
+                    cities
+                      .map((city, i) =>
+                        y(`data-i="${i}"`, NL_PICK_COLS[i % NL_PICK_COLS.length], `${p(flag(sel.code))}${m(city)}`),
+                      )
+                      .join(""),
+                  () => A(e, -1, null),
+                  t,
+                ),
+                  w("[data-i]", (node) => {
+                    (d.city = cities[+node.dataset.i]),
+                      (d.usState =
+                        sel.code === "__custom"
+                          ? window.BitLifeTaxEngine?.stateFor?.(d.city) || null
+                          : sel.code),
+                      x(-1);
+                  });
+                return;
+              }
+              v(
+                `${f()}${g("States & Cities", "Pick your state!")}` +
+                  states
+                    .map((st, i) =>
+                      y(`data-s="${i}"`, NL_PICK_COLS[i % NL_PICK_COLS.length], `${p(flag(st.code))}${m(st.name)}`),
+                    )
+                    .join(""),
+                x,
+                t,
+              ),
+                w("[data-s]", (node) => {
+                  A(e, 1, states[+node.dataset.s]);
+                });
+              return;
+            }
             const a = ((window.CITIES && CITIES[e]) || [COUNTRIES[e][1]])
               .slice()
               .sort((e, t) => e.localeCompare(t));
@@ -2799,8 +2849,10 @@
               x,
               t,
             ),
-              w("[data-i]", (e) => {
-                (d.city = a[+e.dataset.i]), x(-1);
+              w("[data-i]", (node) => {
+                (d.city = a[+node.dataset.i]),
+                  (d.usState = e === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
+                  x(-1);
               });
           },
           M = (e = 0) => {

@@ -11,7 +11,7 @@ index.html            redirect: registra sw.js y manda a game.html
 game.html             shell (~30 KB). <base href="unsorted/"> => TODA ruta relativa empieza en unsorted/
 style/game.css        todo el CSS
 sw.js                 service worker (network-first)
-scripts/core/NN-*.js  el antiguo script principal, partido en 32 trozos + career-dock, custom-content, occupation-merge
+scripts/core/NN-*.js  el antiguo script principal, partido en 33 trozos + career-dock, custom-content, occupation-merge
 scripts/tools/        mod-switch, modloader, content-packs, modsources, fullscreen, install-app
 mod/content-packs/    mods opcionales (nba, bball-*, chess, gang, director, body-genes...). Se registran en scripts/tools/content-packs.js
 mod/verified-mods/    cheat.js, displayfix.js, mod-menu.js (scripts/tools/modloader.js)
@@ -33,6 +33,7 @@ Siguen siendo globales. Busca con `grep -n "function X" scripts/core/*.js | cut 
 | Shopping / Assets | `function openShopping` | `07-housing-cars-and-assets.js` |
 | Actividades | `function openActivities` | `18-timber-metals-and-activities.js` |
 | Tarjetas | `function jCard` | `19-fertility-art-and-crime.js` |
+| Eventos contextuales (Everlife) | `FL_EVERLIFE`, `EVERLIFE_EVENTS` | `33-everlife-events.js` + `unsorted/everlife-events-*.js` |
 | Historias de nacimiento, familia | `BIRTH_STORIES = [` | `24-life-and-family-events.js` (el más grande, ~330 KB) |
 | New Life, guardar, nueva vida, árbol | `openNewLifeMenu`, `saveLife`, `startNewLife`, `ftSetup` | `26-menus-and-saves.js` |
 
@@ -40,7 +41,7 @@ Convención igual que antes: los mods envuelven globales (`const prev = openX; o
 
 ## Orden de carga (game.html)
 1. `<head>`: `i18n.js`, `i18n/es.js`, `i18n/pt.js` (+ `<lang>.events.js`), `freelife.js`, faces manifest, countries, cities, jobs...
-2. ~línea 520: `../scripts/core/01..32-*.js` en orden numérico (el orden importa).
+2. ~línea 520: `../scripts/core/01..33-*.js` en orden numérico (el orden importa). Los datos `everlife-events-*.js` se cargan justo antes de `33`.
 3. ~línea 597+: `mods.js`, `mod-switch.js` (primero), `modloader.js`, `content-packs.js`, `modsources.js`, luego `career-dock`, `occupation-merge`, `custom-content`.
 4. `?v=N` en cada tag de script: súbelo al tocar ese archivo.
 

@@ -443,9 +443,16 @@
       id: "lux-unified",
       name: "Lux Unified (Curated)",
       icon: "emoji/1f451.png",
-      src: "../mod/content-packs/lux/lux-unified-v89.js?v=1",
-      deps: ["../mod/content-packs/lux/lux-config.js?v=1"],
-      desc: "Curated Lux bundle: historical economy, Heritage, relationships, business, politics/world simulation, travel, crime and QoL. Mod tools and duplicate private-island base are excluded.",
+      src: "../mod/content-packs/lux/lux-unified-v89.js?v=2",
+      deps: ["../mod/content-packs/lux/lux-config.js?v=2"],
+      desc: "Curated Lux bundle: historical economy, Heritage, relationships, business, world simulation, travel, crime and QoL. Player dictatorship menus, mod tools and the duplicate private-island base are excluded.",
+    },
+    {
+      id: "campus-life",
+      name: "Campus Life",
+      icon: "edu/university.png",
+      src: "../mod/content-packs/campus-life.js?v=2",
+      desc: "University life: study abroad for a semester, rush a fraternity or sorority, join campus clubs, try out for varsity sports and land summer internships. Find it in School > Activities.",
     },
   ];
 

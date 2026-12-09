@@ -135,52 +135,90 @@
   }
 
   // ------------------------------------------------------------------ rolling money
-  let shown = null;
-  let raf = 0;
+  const ROLL = {
+    bank: { shown: null, last: null, raf: 0 },
+    cash: { shown: null, last: null, raf: 0 },
+  };
   let lastCoin = 0;
-  const fmt = (v) => (typeof cur === "function" ? cur() : "$") + Math.round(v).toLocaleString("en-US");
   const bank = () => (typeof bankTotal === "function" ? bankTotal() : Number(state.money) || 0);
-  function rollMoney() {
+  const cash = () => Number(state.cash) || 0;
+  const fmtDefault = (v) => (typeof cur === "function" ? cur() : "$") + Math.round(v).toLocaleString("en-US");
+  function pulseMoney(el, dir) {
+    if (!el || reduce()) return;
+    const up = dir > 0;
+    el.classList.remove("fl-money-up", "fl-money-down");
+    void el.offsetWidth;
+    el.classList.add(up ? "fl-money-up" : "fl-money-down");
+    clearTimeout(el._flMoneyPulse);
+    el._flMoneyPulse = setTimeout(() => {
+      el.classList.remove("fl-money-up", "fl-money-down");
+      el._flMoneyPulse = 0;
+    }, 900);
+  }
+  function rollMoneyValue(el, key, target, text) {
     try {
-      const el = document.getElementById("money");
-      if (!el || state.era === "1800s") return (shown = null);
-      const target = bank();
-      if (shown === null) return (shown = target);
-      if (target === shown && !raf) return;
-      const from = shown;
-      const diff = target - from;
-      if (!diff) return;
-      cancelAnimationFrame(raf);
-      if (reduce() || Math.abs(diff) < 2) {
-        shown = target;
-        raf = 0;
+      el = el || document.getElementById(key === "bank" ? "money" : "cash");
+      const r = ROLL[key];
+      if (!el) return (r.shown = r.last = null);
+      target = Number(target);
+      if (!Number.isFinite(target)) target = key === "bank" ? bank() : cash();
+      text = typeof text === "function" ? text : fmtDefault;
+      const zero = !target;
+      el.classList.toggle("zero", zero);
+      if (r.shown === null || state.age === 0) {
+        r.shown = r.last = target;
+        el.textContent = text(target);
         return;
       }
-      const dur = cl(500 + Math.log10(Math.abs(diff) + 1) * 150, 600, 1700);
-      const t0 = performance.now();
-      el.style.transition = "color .2s";
-      el.style.color = diff > 0 ? "#22b04a" : "#e0402b";
-      if (diff > 0 && diff >= Math.max(100, from * 0.01) && Date.now() - lastCoin > 1400) {
+      const previousActual = r.last;
+      r.last = target;
+      if (target === r.shown && !r.raf) {
+        el.textContent = text(target);
+        return;
+      }
+      const from = r.shown;
+      const diff = target - from;
+      if (!diff) {
+        r.shown = target;
+        el.textContent = text(target);
+        return;
+      }
+      cancelAnimationFrame(r.raf);
+      r.raf = 0;
+      if (previousActual !== null && target !== previousActual) pulseMoney(el, target > previousActual ? 1 : -1);
+      if (diff > 0 && key === "bank" && diff >= Math.max(100, Math.abs(from) * 0.01) && Date.now() - lastCoin > 1400) {
         lastCoin = Date.now();
         sfx("sounds/coins-change.mp3", 0.55);
       }
+      if (reduce() || Math.abs(diff) < 0.5) {
+        r.shown = target;
+        el.textContent = text(target);
+        return;
+      }
+      const dur = cl(480 + Math.log10(Math.abs(diff) + 1) * 95, 500, 900);
+      const t0 = performance.now();
       const step = (t) => {
         const k = cl((t - t0) / dur, 0, 1);
-        const e = 1 - Math.pow(1 - k, 3);
-        shown = from + diff * e;
-        el.textContent = fmt(shown);
-        if (k < 1) raf = requestAnimationFrame(step);
+        const eased = 1 - Math.pow(1 - k, 4);
+        r.shown = from + diff * eased;
+        el.textContent = text(r.shown);
+        if (k < 1) r.raf = requestAnimationFrame(step);
         else {
-          raf = 0;
-          shown = target;
-          el.textContent = fmt(target);
-          setTimeout(() => (el.style.color = ""), 250);
+          r.raf = 0;
+          r.shown = target;
+          el.textContent = text(target);
         }
       };
-      raf = requestAnimationFrame(step);
+      r.raf = requestAnimationFrame(step);
     } catch (e) {
       warn("money", e);
     }
+  }
+  function rollMoney(el, target, text) {
+    rollMoneyValue(el, "bank", target, text);
+  }
+  function rollCash(el, target, text) {
+    rollMoneyValue(el, "cash", target, text);
   }
 
   // ------------------------------------------------------------------ world news ticker
@@ -276,11 +314,21 @@
         bar.onclick = openNews;
       }
       const items = j.news.slice(0, 7);
-      const html = items.map((n) => `<span>${esc(n.t)}</span>`).join("");
+      if (!items.length) return;
+      const key = items.map((n) => n.t).join("\u0001");
       const tr = bar.querySelector(".tk-track");
-      tr.innerHTML = html + html; // twice, for a seamless loop
-      const len = items.reduce((s, n) => s + n.t.length, 0);
-      tr.style.animationDuration = Math.max(30, Math.round(len / 4.5)) + "s";
+      const win = bar.querySelector(".tk-win");
+      if (tr.dataset.key !== key) {
+        tr.dataset.key = key;
+        tr.innerHTML = items.map((n) => `<span>${esc(n.t)}</span>`).join("");
+        const start = Math.max(1, win.clientWidth || bar.clientWidth || 320);
+        const width = Math.max(1, tr.scrollWidth || items.reduce((s, n) => s + n.t.length, 0) * 7);
+        tr.style.setProperty("--tk-start", start + "px");
+        tr.style.setProperty("--tk-dur", Math.max(18, (start + width) / 46).toFixed(1) + "s");
+        tr.style.animationName = "none";
+        void tr.offsetWidth;
+        tr.style.animationName = "";
+      }
     } catch (e) {
       warn("ticker", e);
     }
@@ -383,14 +431,24 @@
 
   // ------------------------------------------------------------------ boot
   const css = `
-#flTicker{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;background:#101820;color:#e9f1f7;font:800 12.5px/24px "Avenir Next","Mulish","Nunito",system-ui,sans-serif;overflow:hidden;cursor:pointer;flex:0 0 auto}
-#flTicker .tk-tag{background:#e2401f;color:#fff;padding:0 7px;border-radius:4px;font-size:10.5px;letter-spacing:.8px;line-height:17px;flex:0 0 auto}
-#flTicker .tk-win{overflow:hidden;flex:1;min-width:0}
-#flTicker .tk-track{display:inline-flex;white-space:nowrap;animation:flTk 60s linear infinite}
+#flTicker{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;background:#101820;color:#e9f1f7;font:800 12.5px/24px "Avenir Next","Mulish","Nunito",system-ui,sans-serif;overflow:hidden;cursor:pointer;flex:0 0 auto;position:relative}
+#flTicker .tk-tag{background:#e2401f;color:#fff;padding:0 7px;border-radius:4px;font-size:10.5px;letter-spacing:.8px;line-height:17px;flex:0 0 auto;position:relative;z-index:2}
+#flTicker .tk-win{overflow:hidden;flex:1;min-width:0;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+#flTicker .tk-track{display:flex;width:max-content;white-space:nowrap;will-change:transform;animation:flTk var(--tk-dur,60s) linear infinite}
+#flTicker:hover .tk-track{animation-play-state:paused}
 #flTicker .tk-track span{padding-right:46px}
 #flTicker .tk-track span::before{content:"\\25CF";color:#e2401f;margin-right:8px;font-size:8px;vertical-align:middle}
-@keyframes flTk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion: reduce){#flTicker .tk-track{animation:none}}
+@keyframes flTk{from{transform:translateX(var(--tk-start,100vw))}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion: reduce){
+#flTicker .tk-track{animation:none;transform:none;display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#flTicker .tk-track span{display:none;padding-right:0}
+#flTicker .tk-track span:first-child{display:inline}
+}
+#money,#cash{will-change:color,text-shadow,transform}
+#money.fl-money-up,#cash.fl-money-up{animation:flMoneyUp .72s cubic-bezier(.2,.8,.2,1)}
+#money.fl-money-down,#cash.fl-money-down{animation:flMoneyDown .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes flMoneyUp{0%{color:#b7ffc6;text-shadow:0 0 13px #2ed45d,0 0 3px #fff;transform:translateY(-1px) scale(1.015)}65%{color:#64f28b;text-shadow:0 0 8px #22b04a}100%{color:var(--money);text-shadow:none;transform:none}}
+@keyframes flMoneyDown{0%{color:#ffb0a4;text-shadow:0 0 13px #f0442d,0 0 3px #fff;transform:translateY(1px) scale(1.015)}65%{color:#ff7160;text-shadow:0 0 8px #e0402b}100%{color:var(--money);text-shadow:none;transform:none}}
 #flMsg{position:absolute;left:10px;right:10px;top:10px;z-index:60;background:rgba(245,246,248,.97);color:#111;border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;animation:flMsgIn .3s cubic-bezier(.2,1.2,.3,1);font:700 14px/1.3 "Avenir Next","Mulish","Nunito",system-ui,sans-serif}
 #flMsg b{display:block;font-size:12.5px;color:#1a6fd1;margin-bottom:2px}
 #flMsg span{display:block}
@@ -403,13 +461,10 @@
 
   function boot() {
     if (typeof state === "undefined" || typeof renderStats !== "function" || typeof jCard !== "function" || !document.getElementById("money") || !document.querySelector(".phone > .profile")) return setTimeout(boot, 150);
-    const orig = renderStats;
-    renderStats = function () {
-      const r = orig.apply(this, arguments);
-      rollMoney();
-      return r;
-    };
-    shown = bank();
+    window.FL_MONEY_WRITE = (el, target, text) => rollMoney(el, target, text);
+    window.FL_CASH_WRITE = (el, target, text) => rollCash(el, target, text);
+    ROLL.bank.shown = ROLL.bank.last = bank();
+    ROLL.cash.shown = ROLL.cash.last = cash();
     new MutationObserver((muts) => {
       for (const m of muts) m.addedNodes.forEach(scan);
     }).observe(document.querySelector(".phone") || document.body, { childList: true, subtree: true });

@@ -15,6 +15,8 @@
     adoptLuxHeritage: true,
     skipModdingTools: true,
     useExistingPrivateIslands: true,
+    worldSimulationOnly: true,
+    hideDictatorshipMenus: true,
     skippedModules: window.LUX_SKIP_MODULES.slice(),
   };
 

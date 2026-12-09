@@ -180,3 +180,30 @@ Estado: **fr y id están traducidos al ~99.6%** (lo que queda son casos duros qu
 - Tests: `node --check 26`, `dev/start18_test.js` TODO OK, `dev/hard_money_test.js` 16/16, `dev/barber_test.js` OK; llaves CSS 2188/2188.
 - **Pendiente i18n (freebuff):** textos nuevos de la landing/editor (hero, secciones, Hair Color/Hair Style, Randomize/Reset/Save Changes, None, Start famous, etc.).
 - **Pendiente navegador:** landing completa, Start + botones DBZ/Start18, editor (tabs/swatches/thumbs/sticky), skin `flui` y modo God.
+
+## Lux curado: solo simulacion mundial (2026-12-08, sin commit, solo Node, NO visto en navegador)
+- `mod/content-packs/lux/lux-config.js`: `worldSimulationOnly:true`, `hideDictatorshipMenus:true`; siguen excluidos Mod Menu y la base duplicada de islas privadas.
+- `mod/content-packs/lux/lux-unified-v89.js`: se oculta la fila "Dictatorship" y el switch "Dictator mod", se bloquean redirecciones de `openJobScreen`/estado viejo, y `LuxDictatorshipV3` queda solo con `worldNews`/`worldStatus`. La simulacion `w33Advance` y las filas World News/Empires & Territories siguen activas.
+- `scripts/tools/content-packs.js`: `lux-unified` a `?v=2`; `game.html`: `content-packs.js?v=44`.
+- Tests: `node --check` OK; `start18_test.js` TODO OK; `hard_money_test.js` 16/16.
+- **Pendiente navegador:** confirmar menus ocultos, World News/Territories visibles y avance de simulacion al envejecer.
+
+## Everlife Events (2026-12-08, sin commit, solo Node, NO visto en navegador)
+- `scripts/core/33-everlife-events.js?v=2`: engine contextual (edad/escuela/trabajo/dinero/relaciones/flags), pesos, cooldowns en `state.everlife`, **2-4 normales/ano + 1 major/ano**, follow-ups, y efectos reales (`punish`, `hireJob`, `addFriend`/`addLover`, `state.school`, `state.job`, `state.money`).
+- `unsorted/everlife-events-{child,teen,adult,social}.js` + `-extra.js` + `-extra2.js` + `-pack1.js` + `-pack2.js` + `-pack3.js`: **330 eventos** en/es/pt (fr/id a ingles) + `game.html` (scripts tras core 32).
+- Header: `juice-plus.js?v=4` marquesina `#flTicker` derecha->izquierda (sin reset si no cambian titulares; sigue con reduced-motion) + contador de banco animado via `window.FL_MONEY_WRITE`; `01-setup-and-stats.js?v=3` expone el hook; `style/everlife-hud.css?v=10` ya no apaga el ticker.
+- Tests: `dev/everlife_events_test.js` (330/330, 491 iconos) y `dev/everlife_engine_test.js` (330 disparados, 1344 elecciones, max 5/ano) → `TODO OK`.
+- **Pendiente:** i18n fr/id (freebuff) y navegador (ticker, contador, cadencia 2-4+1).
+
+## Campus Life reubicado; batches descartados (2026-12-08, sin commit, solo Node, NO visto en navegador)
+- `mod/content-packs/campus-life.js?v=2`: **Campus Life** solo en **School > Activities** (fila insertada tras Activities en `openCollege`). Sin filas en Education, Activities ni Special Careers.
+- `mod/content-packs/creator-economy.js` eliminado y su entrada borrada de `content-packs.js`; `game.html` sube `content-packs.js?v=46`.
+- `node --check` OK en campus y content-packs; smoke Node confirma fila en School, sin fila en Activities y apertura del menu. Falta playtest visual.
+- **Siguiente:** esperar instrucciones pequenas del usuario; no continuar con los batches 3-6 del plan anterior.
+
+## UI ticker + contadores de dinero (2026-12-09, sin commit, solo Node, NO visto en navegador)
+- `unsorted/juice-plus.js?v=5`: marquesina `#flTicker` rehecha con una sola copia de cada titular, arranque fuera del borde derecho, salida por la izquierda, duracion calculada por ancho (`--tk-dur`, velocidad constante), fade en bordes, pausa al hover y fallback estatico con reduced-motion. Mantiene el badge NEWS y el click para abrir la lista.
+- Contadores: `FL_MONEY_WRITE` y el nuevo `FL_CASH_WRITE` usan tweens independientes por contador (rAF, 500-900 ms, ease-out). Suman desde el valor mostrado, cancelan el frame anterior, aterrizan en el valor exacto, comparan el target anterior para decidir verde/rojo con clases `fl-money-up/down`; sin pulso al cargar; reduced-motion hace snap.
+- `scripts/core/01-setup-and-stats.js?v=4`: el cash ahora pasa por `window.FL_CASH_WRITE` cuando existe (fallback al texto directo). No cambian calculos, estado ni guardado.
+- Tests: `node --check` OK en juice-plus y core 01; smoke Node con DOM falso (sin pulso inicial, subida/bajada, cash independiente, cambio rapido, reduced-motion, valores exactos, ticker) OK; `everlife_events_test` 330/330 + `TODO OK`; `everlife_engine_test` 330/1344 + `TODO OK`; `hard_money_test` 16/16; `money_guard_test` TODO OK.
+- **Pendiente:** playtest visual en navegador (ticker y contadores). No se toco Campus Life ni Creator Economy.
