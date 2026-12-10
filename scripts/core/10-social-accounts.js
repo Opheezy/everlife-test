@@ -26,9 +26,11 @@
         say(`I signed up for ${/^[AEIOU]/.test(o) ? "an" : "a"} ${o} account as @${showHandle(e)}.`),
           "roblox" === e && rbxBcMail(e),
           ftNepoSignup(e);
-        const s = state.art;
-        if (s && s.fameOn && s.fame > 0) {
-          const t = socReach(e, s.fame ** 2 * rint(20, 120));
+        const s = window.FL_FAME
+          ? window.FL_FAME.value()
+          : (state.art && state.art.fameOn && Number(state.art.fame)) || 0;
+        if (s > 0) {
+          const t = socReach(e, s ** 2 * rint(20, 120));
           t > 0 &&
             ((state.social[e].subs += t),
             say(
@@ -275,7 +277,7 @@
                       if (s.verifyAge === state.age)
                         return notice("Um, no", `You already asked ${t} to verify you this year.`, null, !0);
                       s.verifyAge = state.age;
-                      const e = state.art && state.art.fameOn ? state.art.fame : 0,
+                      const e = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fameOn && state.art.fame) || 0,
                         a = !(!state.royal || state.royal.abdicated),
                         o = s.subs >= 1e6 ? 0.8 : s.subs >= 1e5 ? 0.4 : s.subs >= 1e4 ? 0.1 : 0.01,
                         n = a || e >= 40 ? 1 : e >= 30 ? Math.max(o, 0.6) : o;
@@ -726,7 +728,11 @@
         let l = i
           ? rint(2e4, 4e5) * (1 + s.momentum) * (chance(0.2) ? rint(3, 15) : 1)
           : rint(0, 8) + r * (0.05 + 0.55 * Math.random()) * (1 + 0.15 * s.momentum);
-        l = Math.round(l);
+        const fame = window.FL_FAME
+          ? window.FL_FAME.value()
+          : (state.art && state.art.fameOn && Number(state.art.fame)) || 0;
+        const fameReach = fame > 0 ? socReach(e, fame * fame * rint(4, 24)) : 0;
+        l = Math.round(Math.max(l, fameReach));
         const c = Math.round(l * (0.02 + 0.06 * Math.random()) * (1 + 0.1 * s.momentum));
         let d = Math.round(l * (l < 50 ? 0.3 + 0.7 * Math.random() : 0.01 + 0.03 * Math.random())),
           u = 0;

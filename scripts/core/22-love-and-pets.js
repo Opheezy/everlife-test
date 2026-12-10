@@ -438,7 +438,7 @@
         }),
           (document.getElementById("ceDate").onclick = () => {
             n(), screen.classList.remove("open");
-            const o = state.art && state.art.fameOn ? state.art.fame : 0,
+            const o = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fameOn && state.art.fame) || 0,
               s = romanceOdds(e, { base: 0.55 }) + o / 200 - t.fame / 500 - ("Royal" === t.type ? 0.1 : 0);
             if (!chance(Math.max(0.15, Math.min(0.9, s))))
               return (

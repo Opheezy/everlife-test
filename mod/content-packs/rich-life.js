@@ -79,6 +79,7 @@
     return true;
   };
   const fameNow = () => {
+    if (window.FL_FAME) return window.FL_FAME.value();
     let best = 0;
     try {
       for (const k of Object.keys(state)) {

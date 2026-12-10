@@ -2303,7 +2303,7 @@
           kids: state.family.filter((e) => "child" === e.kind).length,
           spouse: state.spouse ? `${state.spouse.first} ${state.spouse.last}` : null,
           worth: p,
-          famous: !!(state.art && state.art.fameOn && state.art.fame >= 30),
+          famous: !!(window.FL_FAME ? window.FL_FAME.value() >= 30 : state.art && state.art.fameOn && state.art.fame >= 30),
           record: state.record || 0,
           story: d.map((e) =>
             e

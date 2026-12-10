@@ -574,7 +574,7 @@
       ),
         ageBtnEl.addEventListener("click", () => {
           if (state.dead || state.prison) return;
-          const e = state.art && state.art.fameOn && state.art.fame >= 20,
+          const e = !!(window.FL_FAME ? window.FL_FAME.value() >= 20 : state.art && state.art.fameOn && state.art.fame >= 20),
             t = [];
           e && state.age >= 13 && chance(0.2) && t.push(fansWantSocial),
             e && state.age >= 16 && chance(0.12) && t.push(celebrityFeud),

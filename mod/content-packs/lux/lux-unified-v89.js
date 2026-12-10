@@ -14717,8 +14717,7 @@ try {
         openMainMenu=function(...args){own=false;const result=originalMain.apply(this,args);if(active)addEntry(true);return result;};
       }
       if(sTitle.textContent==='MAIN MENU')addEntry(true);else if(sTitle.textContent==='RELATIONSHIPS'){const entry=sList.querySelector('[data-exes]');if(entry)entry.onclick=openExes;addEntry(false);}
-      // Visible confirmation for first launch and re-enabling.
-      popup('Exes Expanded v43','Mod enabled. Open Relationships → Exes or Main Menu → Exes Expanded v43.');
+
     },
     off(){active=false;document.querySelectorAll('[data-lux-approach]').forEach(n=>n.remove());activation++;birthShowing42=null;birthQueued42=false;document.querySelectorAll('[data-exes-v3-entry]').forEach(n=>n.remove());if(own && sTitle.textContent.match(/EXES|EX-|GIFT|ASK (?:HER|HIM|THEM) OUT|HOOK UP|COMPLIMENT|ARGUE|ASK HOW THEY ARE|APOLOGIZE|SPEND TIME|INSULT|FORMER HOOKUP|FLING/))leave();}
   };

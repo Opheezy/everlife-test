@@ -93,16 +93,22 @@
     if (typeof a.year !== "number") a.year = -1;
     return a;
   };
-  const ART = () => (Array.isArray(state.art) ? state.art : (state.art = []));
+  const ART = () => {
+    if (Array.isArray(state.art)) return state.art;
+    if (!Array.isArray(state.artCollection)) state.artCollection = [];
+    return state.artCollection;
+  };
   const rv = (id) => (A().rivals[id] ||= { heat: 0, beat: 0, lost: 0 });
 
   // ------------------------------------------------------------------ fame / infamy / provenance
   const fameOf = () => {
+    if (window.FL_FAME) return window.FL_FAME.value();
     const c = [
       state.futbol && state.futbol.fame,
-      state.acting && state.acting.fame,
-      state.musician && state.musician.fame,
-      state.fighter && state.fighter.fame,
+      state.art && state.art.fame,
+      state.nba && state.nba.fame,
+      state.nfl && state.nfl.fame,
+      state.track && state.track.fame,
       state.serial && state.serial.fame,
       state.chess && state.chess.champion ? 60 : 0,
       state.gangLife && state.gangLife.rep ? Math.min(40, state.gangLife.rep / 4) : 0,

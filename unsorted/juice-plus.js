@@ -143,6 +143,47 @@
   const bank = () => (typeof bankTotal === "function" ? bankTotal() : Number(state.money) || 0);
   const cash = () => Number(state.cash) || 0;
   const fmtDefault = (v) => (typeof cur === "function" ? cur() : "$") + Math.round(v).toLocaleString("en-US");
+  let moneyWriting = false;
+  function moneyView(v, text) {
+    try {
+      if (typeof usd === "function") return usd(v);
+    } catch (e) {
+      warn("money format", e);
+    }
+    return typeof text === "function" ? text(v) : fmtDefault(v);
+  }
+  function writeMoneyText(el, value) {
+    const node = el.firstChild;
+    if (node && node.nodeType === 3 && !node.nextSibling) {
+      moneyWriting = true;
+      try {
+        node.nodeValue = value;
+      } finally {
+        moneyWriting = false;
+      }
+    } else {
+      el.textContent = value;
+    }
+  }
+  (() => {
+    if (window.FL_MONEY_GUARD) return;
+    const desc = Object.getOwnPropertyDescriptor(Node.prototype, "nodeValue");
+    if (!desc || !desc.set) return;
+    const nativeSet = desc.set;
+    const guarded = function (v) {
+      if (!moneyWriting && window.FL_MONEY_WRITE) {
+        const parent = this.parentElement;
+        if (parent && (parent.id === "money" || parent.id === "cash")) return;
+      }
+      return nativeSet.call(this, v);
+    };
+    try {
+      Object.defineProperty(Node.prototype, "nodeValue", Object.assign({}, desc, { set: guarded }));
+      window.FL_MONEY_GUARD = true;
+    } catch (e) {
+      warn("money guard", e);
+    }
+  })();
   function pulseMoney(el, dir) {
     if (!el || reduce()) return;
     const up = dir > 0;
@@ -165,48 +206,55 @@
       text = typeof text === "function" ? text : fmtDefault;
       const zero = !target;
       el.classList.toggle("zero", zero);
-      if (r.shown === null || state.age === 0) {
+      if (r.shown === null || r.last === null) {
+        cancelAnimationFrame(r.raf);
+        r.raf = 0;
         r.shown = r.last = target;
-        el.textContent = text(target);
+        writeMoneyText(el, moneyView(target, text));
         return;
       }
       const previousActual = r.last;
       r.last = target;
-      if (target === r.shown && !r.raf) {
-        el.textContent = text(target);
+      if (target === r.shown) {
+        cancelAnimationFrame(r.raf);
+        r.raf = 0;
+        writeMoneyText(el, moneyView(target, text));
         return;
       }
+      if (target === previousActual && r.raf) return;
       const from = r.shown;
       const diff = target - from;
       if (!diff) {
+        cancelAnimationFrame(r.raf);
+        r.raf = 0;
         r.shown = target;
-        el.textContent = text(target);
+        writeMoneyText(el, moneyView(target, text));
         return;
       }
       cancelAnimationFrame(r.raf);
       r.raf = 0;
-      if (previousActual !== null && target !== previousActual) pulseMoney(el, target > previousActual ? 1 : -1);
+      if (previousActual !== target) pulseMoney(el, target > previousActual ? 1 : -1);
       if (diff > 0 && key === "bank" && diff >= Math.max(100, Math.abs(from) * 0.01) && Date.now() - lastCoin > 1400) {
         lastCoin = Date.now();
         sfx("sounds/coins-change.mp3", 0.55);
       }
       if (reduce() || Math.abs(diff) < 0.5) {
         r.shown = target;
-        el.textContent = text(target);
+        writeMoneyText(el, moneyView(target, text));
         return;
       }
-      const dur = cl(480 + Math.log10(Math.abs(diff) + 1) * 95, 500, 900);
+      const dur = cl(650 + Math.log10(Math.abs(diff) + 1) * 45, 650, 900);
       const t0 = performance.now();
       const step = (t) => {
         const k = cl((t - t0) / dur, 0, 1);
         const eased = 1 - Math.pow(1 - k, 4);
         r.shown = from + diff * eased;
-        el.textContent = text(r.shown);
+        writeMoneyText(el, moneyView(r.shown, text));
         if (k < 1) r.raf = requestAnimationFrame(step);
         else {
           r.raf = 0;
           r.shown = target;
-          el.textContent = text(target);
+          writeMoneyText(el, moneyView(target, text));
         }
       };
       r.raf = requestAnimationFrame(step);
@@ -300,6 +348,45 @@
     j.news = headlines().concat(j.news || []).slice(0, 28);
     draw();
   }
+  const TICKER_SPEED = 120;
+  function tickerGeometry(tr, win, restart) {
+    const start = Math.max(1, win.clientWidth || 360);
+    const width = Math.max(1, tr.offsetWidth || tr.scrollWidth || 1);
+    tr._flTkStart = start;
+    tr._flTkWidth = width;
+    tr.style.setProperty("--tk-start", start + "px");
+    tr.style.setProperty("--tk-dur", Math.max(8, (start + width) / TICKER_SPEED).toFixed(2) + "s");
+    if (restart) {
+      tr.style.animationName = "none";
+      void tr.offsetWidth;
+      tr.style.animationName = "";
+    }
+  }
+  function syncTicker() {
+    const bar = document.getElementById("flTicker");
+    const tr = bar?.querySelector(".tk-track");
+    const win = bar?.querySelector(".tk-win");
+    if (!tr || !win) return;
+    const start = Math.max(1, win.clientWidth || 360);
+    const width = Math.max(1, tr.offsetWidth || tr.scrollWidth || 1);
+    if (Math.abs(start - (tr._flTkStart || 0)) < 1 && Math.abs(width - (tr._flTkWidth || 0)) < 1) return;
+    tickerGeometry(tr, win, true);
+  }
+  let tickerResizeTimer = 0;
+  let tickerObserver = null;
+  function scheduleTickerSync() {
+    clearTimeout(tickerResizeTimer);
+    tickerResizeTimer = setTimeout(syncTicker, 120);
+  }
+  function observeTicker(bar) {
+    if (!bar || typeof ResizeObserver !== "function") return;
+    if (!tickerObserver) tickerObserver = new ResizeObserver(scheduleTickerSync);
+    const win = bar.querySelector(".tk-win");
+    const tr = bar.querySelector(".tk-track");
+    tickerObserver.disconnect();
+    if (win) tickerObserver.observe(win);
+    if (tr) tickerObserver.observe(tr);
+  }
   function draw() {
     try {
       let bar = document.getElementById("flTicker");
@@ -318,17 +405,14 @@
       const key = items.map((n) => n.t).join("\u0001");
       const tr = bar.querySelector(".tk-track");
       const win = bar.querySelector(".tk-win");
+      if (!tr || !win) return;
+      win.removeAttribute("data-lux72-ticker-hidden");
       if (tr.dataset.key !== key) {
         tr.dataset.key = key;
         tr.innerHTML = items.map((n) => `<span>${esc(n.t)}</span>`).join("");
-        const start = Math.max(1, win.clientWidth || bar.clientWidth || 320);
-        const width = Math.max(1, tr.scrollWidth || items.reduce((s, n) => s + n.t.length, 0) * 7);
-        tr.style.setProperty("--tk-start", start + "px");
-        tr.style.setProperty("--tk-dur", Math.max(18, (start + width) / 46).toFixed(1) + "s");
-        tr.style.animationName = "none";
-        void tr.offsetWidth;
-        tr.style.animationName = "";
+        tickerGeometry(tr, win, true);
       }
+      observeTicker(bar);
     } catch (e) {
       warn("ticker", e);
     }
@@ -434,17 +518,19 @@
 #flTicker{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;background:#101820;color:#e9f1f7;font:800 12.5px/24px "Avenir Next","Mulish","Nunito",system-ui,sans-serif;overflow:hidden;cursor:pointer;flex:0 0 auto;position:relative}
 #flTicker .tk-tag{background:#e2401f;color:#fff;padding:0 7px;border-radius:4px;font-size:10.5px;letter-spacing:.8px;line-height:17px;flex:0 0 auto;position:relative;z-index:2}
 #flTicker .tk-win{overflow:hidden;flex:1;min-width:0;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
-#flTicker .tk-track{display:flex;width:max-content;white-space:nowrap;will-change:transform;animation:flTk var(--tk-dur,60s) linear infinite}
+#flTicker .tk-win[data-lux72-ticker-hidden]{display:block!important}
+#flTicker [data-lux72-ticker]{display:none!important}
+#flTicker .tk-track{display:inline-flex;flex:none;width:max-content;white-space:nowrap;will-change:transform;animation:flTk var(--tk-dur,30s) linear infinite}
 #flTicker:hover .tk-track{animation-play-state:paused}
 #flTicker .tk-track span{padding-right:46px}
 #flTicker .tk-track span::before{content:"\\25CF";color:#e2401f;margin-right:8px;font-size:8px;vertical-align:middle}
-@keyframes flTk{from{transform:translateX(var(--tk-start,100vw))}to{transform:translateX(-100%)}}
+@keyframes flTk{from{transform:translate3d(var(--tk-start,100%),0,0)}to{transform:translate3d(-100%,0,0)}}
 @media (prefers-reduced-motion: reduce){
 #flTicker .tk-track{animation:none;transform:none;display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #flTicker .tk-track span{display:none;padding-right:0}
 #flTicker .tk-track span:first-child{display:inline}
 }
-#money,#cash{will-change:color,text-shadow,transform}
+#money,#cash{will-change:color,text-shadow,transform;white-space:nowrap;font-variant-numeric:tabular-nums}
 #money.fl-money-up,#cash.fl-money-up{animation:flMoneyUp .72s cubic-bezier(.2,.8,.2,1)}
 #money.fl-money-down,#cash.fl-money-down{animation:flMoneyDown .72s cubic-bezier(.2,.8,.2,1)}
 @keyframes flMoneyUp{0%{color:#b7ffc6;text-shadow:0 0 13px #2ed45d,0 0 3px #fff;transform:translateY(-1px) scale(1.015)}65%{color:#64f28b;text-shadow:0 0 8px #22b04a}100%{color:var(--money);text-shadow:none;transform:none}}
@@ -465,6 +551,12 @@
     window.FL_CASH_WRITE = (el, target, text) => rollCash(el, target, text);
     ROLL.bank.shown = ROLL.bank.last = bank();
     ROLL.cash.shown = ROLL.cash.last = cash();
+    const origRenderStats = renderStats;
+    renderStats = function () {
+      const result = origRenderStats.apply(this, arguments);
+      draw();
+      return result;
+    };
     new MutationObserver((muts) => {
       for (const m of muts) m.addedNodes.forEach(scan);
     }).observe(document.querySelector(".phone") || document.body, { childList: true, subtree: true });
@@ -478,8 +570,11 @@
         }
       }, 1100),
     );
+    addEventListener("resize", scheduleTickerSync);
+    addEventListener("everlife-device-layout", scheduleTickerSync);
     ensureNews();
     draw();
+    syncTicker();
     console.log("[juice-plus] loaded");
   }
   window.FL_JUICE2 = { addNews: (t) => { const j = J(); j.news.unshift({ y: (state.birthYear || 2000) + (state.age || 0), t }); j.news = j.news.slice(0, 28); draw(); }, confetti, celebrate, vibrate: vib, news: () => J().news, message: () => maybeMessage(), headlines, say: (c, t) => banner(c, t) };
