@@ -1,0 +1,546 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "victorian",
+      "name": "Victorian",
+      "start": 1800,
+      "base": "#211711",
+      "panel": "#3d2720",
+      "accent": "#883d42",
+      "edge": "#b68a52",
+      "text": "#b18f59",
+      "font": "system",
+      "header": "../unsorted/eras/banner-1800.jpg",
+      "surfaces": {
+        "controls": {
+          "mode": "skin",
+          "asset": "art/river-ledger-controls-mobile-8bfbad87.png",
+          "fit": "stretch",
+          "outset": 9
+        },
+        "stats": {
+          "mode": "skin",
+          "asset": "art/river-ledger-statistics-mobile-1ac0dddf.png",
+          "fit": "stretch"
+        },
+        "age": {
+          "mode": "skin",
+          "asset": "art/river-ledger-age-6cb78651.png",
+          "scale": 134
+        },
+        "week": {
+          "mode": "skin",
+          "asset": "art/river-ledger-week-84351a44.png",
+          "scale": 110,
+          "labelX": 0,
+          "fontSize": 8,
+          "iconSize": 13,
+          "y": -3
+        },
+        "journal": {
+          "mode": "skin",
+          "asset": "art/river-ledger-journal-mobile-3e7acb98.png",
+          "fit": "stretch",
+          "ink": "#654321",
+          "textX": 8,
+          "textWidth": 350,
+          "fontSize": 12,
+          "overlayClearance": 85
+        },
+        "statLabel": {
+          "mode": "skin",
+          "asset": ""
+        },
+        "profile": {
+          "mode": "skin",
+          "asset": "art/river-ledger-profile-pc-2e28d570.png",
+          "fit": "stretch"
+        },
+        "news": {
+          "mode": "skin",
+          "asset": "art/river-ledger-news-mobile-069d6140.png",
+          "fit": "stretch"
+        },
+        "newsLabel": {
+          "mode": "skin",
+          "asset": "art/river-ledger-news-badge-1cb434dd.png",
+          "outset": 5
+        },
+        "reverse": {
+          "mode": "skin",
+          "asset": "art/river-ledger-reverse-age-21fa6e7e.png",
+          "fit": "stretch",
+          "scale": 110,
+          "y": -3
+        },
+        "time": {
+          "mode": "skin",
+          "asset": "art/river-ledger-aging-controls-mobile-ecdc13be.png",
+          "scale": 185,
+          "outset": 50,
+          "x": 0
+        },
+        "footer": {
+          "mode": "skin",
+          "asset": "art/river-ledger-profile-pc-2e28d570.png",
+          "fit": "stretch"
+        },
+        "heirloom": {
+          "mode": "skin",
+          "asset": "art/river-ledger-heirloom-36b16454.png",
+          "fit": "stretch",
+          "outset": 2,
+          "scale": 110,
+          "iconSize": 11,
+          "iconX": 6,
+          "fontSize": 11
+        },
+        "occupation": {
+          "mode": "skin",
+          "asset": "art/river-ledger-occupation-1638d03a.png",
+          "fit": "stretch",
+          "iconSize": 15
+        },
+        "assets": {
+          "mode": "skin",
+          "asset": "art/river-ledger-assets-143b803b.png",
+          "fit": "stretch",
+          "fontSize": 8
+        },
+        "relationships": {
+          "mode": "skin",
+          "asset": "art/river-ledger-relationships-6303937b.png",
+          "fit": "stretch",
+          "fontSize": 8
+        },
+        "activities": {
+          "mode": "skin",
+          "asset": "art/river-ledger-activities-e4c1935c.png",
+          "fit": "stretch",
+          "fontSize": 8
+        },
+        "discord": {
+          "mode": "skin",
+          "asset": "art/river-ledger-discord-c74521a3.png",
+          "iconX": 7,
+          "iconY": 0,
+          "iconSize": 20,
+          "labelX": -1,
+          "fontSize": 8,
+          "x": 6,
+          "scale": 110,
+          "outset": 1
+        },
+        "avatar": {
+          "mode": "skin",
+          "asset": "art/river-ledger-avatar-surround-755c1d7e.png",
+          "outset": 11,
+          "scale": 122,
+          "x": 0
+        },
+        "menuHeading": {
+          "mode": "skin",
+          "asset": "art/river-ledger-profile-pc-2e28d570.png",
+          "fit": "stretch"
+        },
+        "row": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "stretch"
+        },
+        "menu": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "stretch"
+        },
+        "popup": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "stretch"
+        },
+        "decision": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "contain"
+        },
+        "nav": {
+          "mode": "skin",
+          "asset": "art/river-ledger-navigation-panel-pc-c13ec275.png",
+          "fit": "stretch"
+        }
+      },
+      "layers": [
+        {
+          "asset": "art/river-ledger-fern-7be95482.png",
+          "anchor": "right",
+          "mode": "all",
+          "width": 82,
+          "offset": -19,
+          "opacity": 100,
+          "x": -23
+        },
+        {
+          "asset": "art/river-ledger-bridge-memory-89ba1059.png",
+          "anchor": "left",
+          "mode": "all",
+          "width": 80,
+          "offset": 8,
+          "opacity": 59,
+          "x": -5
+        }
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial 1900-1950",
+      "start": 1900,
+      "base": "#1b2024",
+      "panel": "#333438",
+      "accent": "#4f4f4f",
+      "edge": "#535250",
+      "text": "#d1d1d1",
+      "font": "system",
+      "header": "../unsorted/eras/banner-1900.jpg",
+      "surfaces": {
+        "discord": {
+          "mode": "skin",
+          "asset": "art/1900s-discord-caf68098.png",
+          "scale": 110,
+          "fit": "stretch",
+          "fontSize": 8,
+          "outset": 1,
+          "left": 0,
+          "gap": 5,
+          "right": 0,
+          "bottom": 2,
+          "x": 10,
+          "iconSize": 21,
+          "iconX": 10,
+          "labelX": 7,
+          "labelY": 0,
+          "weight": "800"
+        },
+        "heirloom": {
+          "mode": "skin",
+          "asset": "art/1900s-discord-caf68098.png",
+          "fit": "stretch",
+          "scale": 114,
+          "outset": 1,
+          "gap": 1,
+          "bottom": 1,
+          "y": 0,
+          "x": -1,
+          "fontSize": 10,
+          "iconY": 0,
+          "labelX": 1,
+          "iconSize": 13
+        },
+        "avatar": {
+          "mode": "skin",
+          "asset": "art/1900s-avatar-ce9e59cc.png",
+          "scale": 141,
+          "outset": 14
+        },
+        "age": {
+          "outset": 2,
+          "scale": 139
+        },
+        "reverse": {
+          "mode": "skin",
+          "asset": "art/1900s-reverse-1d7a110d.png",
+          "scale": 110
+        },
+        "week": {
+          "mode": "skin",
+          "asset": "art/1900s-back-4a15ecd0.png",
+          "scale": 110,
+          "fontSize": 8
+        },
+        "controls": {
+          "mode": "skin",
+          "asset": "art/industrial-library-desk-with-camera-and-lamp-aa2d8815.png",
+          "fit": "stretch",
+          "outset": 9,
+          "top": 0,
+          "y": 0,
+          "stretchY": 10
+        },
+        "journal": {
+          "mode": "skin",
+          "asset": "art/vintage-tram-street-journal-frame-de852d96.png",
+          "ink": "#000000",
+          "fontSize": 12,
+          "frame": "art/1900s-independent-frame-74bd8eed.png",
+          "lineHeight": 1.3,
+          "slices": "64 64 64 64",
+          "fit": "stretch",
+          "scale": 103,
+          "font": "monospace",
+          "textX": 0,
+          "textY": -25,
+          "overlayClearance": 15
+        },
+        "profile": {
+          "mode": "skin",
+          "asset": "art/1900s-discord-7a5b0b62.png",
+          "slices": "48 48 48 48",
+          "stretchX": 96,
+          "outset": 21,
+          "x": 23
+        },
+        "time": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "stretch",
+          "outset": 16
+        },
+        "news": {
+          "mode": "skin",
+          "asset": "art/1900s-nav-mobile-6e54a2a2.png",
+          "slices": "48 48 48 48",
+          "fit": "stretch",
+          "stretchX": 94,
+          "outset": 0,
+          "left": 3,
+          "scale": 100,
+          "x": 15,
+          "y": 1,
+          "stretchY": 95
+        },
+        "newsLabel": {
+          "mode": "skin",
+          "asset": "art/1900s-decision-8c667695.png",
+          "scale": 111,
+          "fit": "stretch",
+          "fontSize": 10,
+          "x": 12,
+          "width": 48,
+          "outset": 2,
+          "y": 3
+        },
+        "header": {
+          "mode": "skin",
+          "asset": "",
+          "fit": "stretch"
+        },
+        "activities": {
+          "mode": "skin",
+          "asset": "art/1900s-activities-6a3c5dc0.png",
+          "scale": 110,
+          "stretchX": 96,
+          "stretchY": 90,
+          "fontSize": 8,
+          "labelX": 0,
+          "iconSize": 25,
+          "iconY": 5,
+          "weight": "bold"
+        },
+        "relationships": {
+          "mode": "skin",
+          "asset": "art/1900s-activities-6a3c5dc0.png",
+          "scale": 110,
+          "stretchX": 96,
+          "stretchY": 90,
+          "iconSize": 25,
+          "iconY": 5,
+          "labelX": 0,
+          "fontSize": 8,
+          "weight": "bold"
+        },
+        "assets": {
+          "mode": "skin",
+          "asset": "art/1900s-activities-6a3c5dc0.png",
+          "stretchX": 96,
+          "stretchY": 90,
+          "scale": 110,
+          "fontSize": 8,
+          "iconY": 4,
+          "weight": "bold"
+        },
+        "occupation": {
+          "mode": "skin",
+          "asset": "art/1900s-activities-6a3c5dc0.png",
+          "outset": 0,
+          "scale": 110,
+          "stretchX": 96,
+          "stretchY": 90,
+          "fontSize": 8,
+          "iconY": 6,
+          "weight": "bold",
+          "labelX": 1,
+          "iconSize": 38
+        },
+        "stats": {
+          "mode": "skin",
+          "asset": "art/1900s-stats-mobile-23d9f55c.png",
+          "slices": "64 64 64 64",
+          "texture": "art/1900s-stats-mobile-23d9f55c.png",
+          "fit": "stretch",
+          "outset": 8,
+          "stretchX": 10
+        },
+        "track": {
+          "mode": "skin",
+          "asset": "art/1900s-track-03b4d128.png",
+          "fit": "stretch",
+          "outset": 4
+        },
+        "statLabel": {
+          "left": 0,
+          "gap": 3
+        },
+        "footer": {
+          "mode": "skin",
+          "asset": "art/1900s-footer-pc-6647e9a5.png",
+          "fit": "stretch"
+        },
+        "popup": {
+          "mode": "skin",
+          "asset": "",
+          "fontSize": 9,
+          "slices": "48 48 48 48",
+          "texture": "art/chatgpt-image-dec-10-2026-07-45-12-pm-2-3bfcc6fe.png",
+          "outset": 29
+        },
+        "decision": {
+          "mode": "skin",
+          "asset": "art/chatgpt-image-dec-10-2026-07-45-17-pm-4-091ae052.png",
+          "fit": "stretch",
+          "stretchX": 17,
+          "scale": 500,
+          "y": 14
+        },
+        "menu": {
+          "mode": "skin",
+          "asset": "art/1900s-charcoal-texture-9a6bdd87.png"
+        },
+        "menuHeading": {
+          "mode": "skin",
+          "asset": ""
+        },
+        "finance": {
+          "mode": "skin",
+          "asset": ""
+        },
+        "back": {
+          "mode": "skin",
+          "asset": "art/1900s-back-4a15ecd0.png",
+          "scale": 129
+        },
+        "stat-fame-Track": {
+          "mode": "skin",
+          "asset": "art/1900s-stat-fame-fill-2f617f3a.png",
+          "fit": "stretch",
+          "outset": 0
+        }
+      },
+      "age": "art/1900s-age-2bc488ea.png",
+      "timeline": "art/1900s-charcoal-texture-9a6bdd87.png",
+      "frame": "art/1900s-independent-frame-74bd8eed.png",
+      "layers": [
+        {
+          "asset": "art/1900s-journal-foreground-6d277938.png",
+          "anchor": "center",
+          "mode": "all",
+          "width": 100,
+          "offset": 8,
+          "opacity": 100,
+          "target": "journal",
+          "x": 0
+        }
+      ]
+    },
+    {
+      "id": "mid-century",
+      "name": "Mid-Century",
+      "start": 1950,
+      "base": "#193031",
+      "panel": "#314545",
+      "accent": "#9e4738",
+      "edge": "#ddba83",
+      "text": "#fff1cd",
+      "font": "serif",
+      "header": "art/mid-century-banner.png",
+      "surfaces": {
+        "age": {
+          "mode": "skin",
+          "asset": "art/diner-age.png",
+          "ink": "#fff0cf"
+        },
+        "navigation": {
+          "mode": "nine",
+          "asset": "art/diner-plaque.png",
+          "slices": "40 52 40 52",
+          "thickness": 11,
+          "ink": "#fff0cf"
+        },
+        "controls": {
+          "mode": "skin",
+          "asset": "art/diner-walnut.png",
+          "fit": "cover"
+        },
+        "journal": {
+          "mode": "nine",
+          "asset": "art/diner-journal.png",
+          "slices": "26 26 26 26",
+          "thickness": 10,
+          "ink": "#38291f",
+          "headingInk": "#733e2e",
+          "title": "Life Events",
+          "headingSize": 19,
+          "spacing": 11,
+          "top": 10,
+          "bottom": 16,
+          "left": 18,
+          "right": 18,
+          "mobile": {
+            "left": 8,
+            "right": 8
+          }
+        }
+      }
+    },
+    {
+      "id": "digital",
+      "name": "Digital Revolution",
+      "start": 1980,
+      "base": "#141833",
+      "panel": "#292646",
+      "accent": "#a64992",
+      "edge": "#62c4d6",
+      "text": "#f7e7ff",
+      "font": "system",
+      "header": "art/digital-banner.png",
+      "frame": "art/sample-timeline-frame.png",
+      "frameSlice": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "layers": [
+        {
+          "asset": "art/sample-timeline-overlay.png",
+          "anchor": "center",
+          "mode": "all",
+          "width": 92,
+          "offset": -8,
+          "opacity": 72
+        }
+      ]
+    },
+    {
+      "id": "contemporary",
+      "name": "Contemporary",
+      "start": 2000,
+      "base": "#141b28",
+      "panel": "#253344",
+      "accent": "#536c92",
+      "edge": "#a4b8cc",
+      "text": "#f0f5fb",
+      "font": "system",
+      "header": "../unsorted/eras/banner-modern.png"
+    }
+  ]
+}

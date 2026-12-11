@@ -1055,6 +1055,7 @@
           s = industrialLook ? "0.85" : "0";
         t.classList.toggle("everlife-modern", o >= 1980);
         t.classList.toggle("era1900", industrialLook);
+        window.EverlifeEraThemes?.selectYear(o);
         t.style.getPropertyValue("--e1900") !== n && t.style.setProperty("--e1900", n),
           t.style.getPropertyValue("--egray") !== s &&
             (t.style.setProperty("--egray", s), t.style.setProperty("--egp", `${Math.round(100 * s)}%`));

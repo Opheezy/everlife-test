@@ -1057,9 +1057,7 @@
       }
       document.querySelector("#pray span").innerHTML =
         '<img src="stat-emoji/pray.png" alt="" style="width:26px;height:26px;vertical-align:middle">';
-      const stats = document.getElementById("stats"),
-        statBar = (e, t) =>
-          `<div class="bar"><div class="bi"><div class="fill ${t}" style="width:${e}%"><span class="fin${e >= 75 ? " hi" : ""}">${e}%</span></div></div><span class="pct${e >= 75 ? " in" : ""}">${e}%</span></div>`;
+      const stats = document.getElementById("stats"), statBar = window.EverlifeStatBar;
       function renderStats() {
           window.FL_FAME && window.FL_FAME.sync();
           "function" == typeof bankWatch && bankWatch();
@@ -1125,6 +1123,7 @@
             `<div class="stat-l">Respect<span class="e"><img src="emoji/1f3a9.png" alt="" style="width:24px;height:24px;vertical-align:middle"></span></div>${statBar(e, "fame")}`,
           );
         }
+        window.EverlifeIdentifyStatBars(stats);
         const e = document.getElementById("money"),
           t = (e) => {
             const r = fxRate();
