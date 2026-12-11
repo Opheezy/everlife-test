@@ -1057,11 +1057,10 @@
       }
       document.querySelector("#pray span").innerHTML =
         '<img src="stat-emoji/pray.png" alt="" style="width:26px;height:26px;vertical-align:middle">';
-      const stats = document.getElementById("stats"),
-        statBar = (e, t) =>
-          `<div class="bar"><div class="bi"><div class="fill ${t}" style="width:${e}%"><span class="fin${e >= 75 ? " hi" : ""}">${e}%</span></div></div><span class="pct${e >= 75 ? " in" : ""}">${e}%</span></div>`;
+      const stats = document.getElementById("stats"), statBar = window.EverlifeStatBar;
       function renderStats() {
-        "function" == typeof bankWatch && bankWatch();
+          window.FL_FAME && window.FL_FAME.sync();
+          "function" == typeof bankWatch && bankWatch();
         {
           const e = document.querySelector("#money + .lbl");
           e && (e.textContent = "1800s" === state.era ? "Savings" : "Bank Balance");
@@ -1092,15 +1091,24 @@
             );
           }
         }
-        if (
-          (document.querySelector(".phone").classList.toggle("famous", !(!state.art || !state.art.fameOn)),
-          state.art && state.art.fameOn)
-        ) {
-          const e = Math.min(100, Math.max(state.art.fame, (ftOn() && state.fameFloor) || 0)),
+        const fameNow = window.FL_FAME
+          ? window.FL_FAME.value()
+          : Math.round(
+              Math.min(
+                100,
+                Math.max(
+                  Number(state.art && state.art.fame) || 0,
+                  (ftOn() && state.fameFloor) || 0,
+                ),
+              ),
+            );
+        document.querySelector(".phone").classList.toggle("famous", fameNow > 0);
+        if ((state.art && state.art.fameOn) || fameNow > 0) {
+          const e = fameNow,
             t = e;
           stats.insertAdjacentHTML(
             "beforeend",
-            `<div class="stat-l">Fame<span class="e"><img src="stat-emoji/star.png" alt="" style="width:24px;height:24px;vertical-align:middle"></span></div>\n         ${statBar(
+            `<div class="stat-l" id="flFameL">Fame<span class="e"><img src="stat-emoji/star.png" alt="" style="width:24px;height:24px;vertical-align:middle"></span></div>\n         ${statBar(
               t,
               e > 100 ? "fame mega" : "fame",
             )
@@ -1115,6 +1123,7 @@
             `<div class="stat-l">Respect<span class="e"><img src="emoji/1f3a9.png" alt="" style="width:24px;height:24px;vertical-align:middle"></span></div>${statBar(e, "fame")}`,
           );
         }
+        window.EverlifeIdentifyStatBars(stats);
         const e = document.getElementById("money"),
           t = (e) => {
             const r = fxRate();

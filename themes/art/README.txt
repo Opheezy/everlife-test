@@ -1,0 +1,5 @@
+EVERLIFE — 1900s INDUSTRIAL / MONOCHROME STARTER PACK
+
+These files were extracted from generated artwork sheets. They are native crop resolution unless otherwise noted; not independently rendered high-resolution masters. Transparent assets have estimated alpha masks; inspect edges on dark and light backgrounds before production. Opaque backgrounds are intentionally opaque. The portrait journal is resampled, not a new high-resolution render.
+
+Theme Studio: use PNG Skin mode for buttons, disable original background/border/shadow, keep original game labels and icons. Optional icon assets are replacements only if desired. Use timeline_journal_portrait for the stationary background and transparent scrolling text. Use main_controls_background behind all lower controls. Anchor the newspaper and quill to the bottom of the timeline, with safe padding and pointer-events:none. Use stat_track and stat_fill_texture (clip fill dynamically). Manifest slot names are suggestions, not an import schema verified against your code.

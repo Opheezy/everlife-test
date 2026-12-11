@@ -368,7 +368,7 @@
       l = (e, t, a) => {
         a && s(e, t) && i.push(a);
       },
-      d = (state.art && state.art.fameOn && state.art.fame) || 0,
+      d = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fameOn && state.art.fame) || 0,
       c = Object.keys(state.social || {})
         .map((e) => [e, state.social[e]])
         .filter(([e, t]) => t && !t.stranger && !t.banned && socOf(e) && (t.subs || 0) >= 1e3)

@@ -425,7 +425,7 @@ que el usuario diga "es mio" no cuenta.
   // =========================================================================
   window.FL_CELEB_ACTIVITIES = {
     openMenu() {
-      const fame = (state.art && state.art.fame) || 0;
+      const fame = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fame) || 0;
       if (fame < 10) {
         return notice("Not Famous Enough", "You need to become more famous before agents and producers book you for public gigs.", null, true);
       }
@@ -448,8 +448,11 @@ que el usuario diga "es mio" no cuenta.
     // with no need to unlock celebrity gigs first. Publishers pay according to your fame.
     writeBook() {
       if (typeof state === "undefined" || state.dead) return;
+      if (window.FL_FAME) window.FL_FAME.sync();
       state.art ||= { fame: 0, fameOn: false };
-      const fame = Math.max(0, Math.min(100, Number(state.art.fame) || 0));
+      const fame = window.FL_FAME
+        ? window.FL_FAME.value()
+        : Math.max(0, Math.min(100, Number(state.art.fame) || 0));
       if (state.art.bookAge === state.age) {
         return notice(
           "Already published",
@@ -475,13 +478,13 @@ que el usuario diga "es mio" no cuenta.
             if (state.art.bookAge === state.age) return;
             state.art.bookAge = state.age;
             state.art.fameOn = true;
-            // Balanced for an unknown author, scales quickly once you are known.
             const base = 1200 + Math.round(fame * 320 + fame * fame * 18);
             const advance = Math.round(base * (0.8 + Math.random() * 0.5));
             const bestseller = Math.random() < 0.12 + fame / 500;
             const total = bestseller ? advance * 3 : advance;
             state.money = (Number(state.money) || 0) + total;
-            state.art.fame = Math.min(100, fame + (bestseller ? 4 : 2));
+            if (window.FL_FAME) window.FL_FAME.add(bestseller ? 4 : 2);
+            else state.art.fame = Math.min(100, fame + (bestseller ? 4 : 2));
             renderStats();
             say(`I wrote and published ${what} and earned ${usd(total)}.`);
             notice(
@@ -498,8 +501,9 @@ que el usuario diga "es mio" no cuenta.
     },
 
     giveInterview() {
-      const fame = (state.art && state.art.fame) || 20;
-      state.art.fame = Math.min(100, fame + 5);
+      const fame = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fame) || 20;
+      if (window.FL_FAME) window.FL_FAME.add(5);
+      else state.art.fame = Math.min(100, fame + 5);
       state.stats.Happiness = Math.min(100, (state.stats.Happiness || 70) + 10);
       renderStats();
       say("I gave a live interview on a primetime national talk show.");
@@ -507,7 +511,7 @@ que el usuario diga "es mio" no cuenta.
     },
 
     filmCommercial() {
-      const fame = (state.art && state.art.fame) || 20;
+      const fame = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fame) || 20;
       const payout = Math.round(100000 + (fame * 25000));
       state.money = (Number(state.money) || 0) + payout;
       renderStats();
@@ -516,10 +520,11 @@ que el usuario diga "es mio" no cuenta.
     },
 
     photoshoot() {
-      const fame = (state.art && state.art.fame) || 20;
+      const fame = window.FL_FAME ? window.FL_FAME.value() : (state.art && state.art.fame) || 20;
       const payout = Math.round(30000 + (fame * 5000));
       state.money = (Number(state.money) || 0) + payout;
-      state.art.fame = Math.min(100, fame + 4);
+      if (window.FL_FAME) window.FL_FAME.add(4);
+      else state.art.fame = Math.min(100, fame + 4);
       renderStats();
       say(`I posed for the front cover of a famous fashion magazine for ${usd(payout)}.`);
       notice("Magazine Cover", `You graced the glossy cover of an iconic magazine! You looked stunning and collected ${usd(payout)}.`, null, true);

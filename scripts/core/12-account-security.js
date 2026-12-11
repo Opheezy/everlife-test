@@ -1962,8 +1962,9 @@
         },
         fameReach = (e) => onlineShare(socYear()) * Math.min(1, (socAge(e) + 1) / 6);
       function fameSocialYear() {
-        const e = state.art,
-          t = (e && e.fameOn && e.fame) || 0;
+        const t = window.FL_FAME
+          ? window.FL_FAME.value()
+          : (state.art && state.art.fameOn && state.art.fame) || 0;
         if (t < 5 || state.prison) return;
         const a = nameHandles(),
           o = Object.keys(state.social).filter((e) => {

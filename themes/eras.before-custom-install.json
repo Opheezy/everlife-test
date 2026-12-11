@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "victorian",
+      "name": "Victorian",
+      "start": 1800,
+      "base": "#211711",
+      "panel": "#3d2720",
+      "accent": "#883d42",
+      "edge": "#b68a52",
+      "text": "#fff0d7",
+      "font": "serif",
+      "header": "../unsorted/eras/banner-1800.jpg"
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial",
+      "start": 1900,
+      "base": "#1b2024",
+      "panel": "#333438",
+      "accent": "#765540",
+      "edge": "#b89b68",
+      "text": "#f8e8ce",
+      "font": "serif",
+      "header": "../unsorted/eras/banner-1900.jpg"
+    },
+    {
+      "id": "mid-century",
+      "name": "Mid-Century",
+      "start": 1950,
+      "base": "#193031",
+      "panel": "#314545",
+      "accent": "#9e4738",
+      "edge": "#ddba83",
+      "text": "#fff1cd",
+      "font": "serif",
+      "header": "art/mid-century-banner.png",
+      "surfaces": {
+        "age": { "mode": "skin", "asset": "art/diner-age.png", "ink": "#fff0cf" },
+        "navigation": { "mode": "nine", "asset": "art/diner-plaque.png", "slices": "40 52 40 52", "thickness": 11, "ink": "#fff0cf" },
+        "controls": { "mode": "skin", "asset": "art/diner-walnut.png", "fit": "cover" },
+        "journal": { "mode": "nine", "asset": "art/diner-journal.png", "slices": "26 26 26 26", "thickness": 10, "ink": "#38291f", "headingInk": "#733e2e", "title": "Life Events", "headingSize": 19, "spacing": 11, "top": 10, "bottom": 16, "left": 18, "right": 18, "mobile": { "left": 8, "right": 8 } }
+      }
+    },
+    {
+      "id": "digital",
+      "name": "Digital Revolution",
+      "start": 1980,
+      "base": "#141833",
+      "panel": "#292646",
+      "accent": "#a64992",
+      "edge": "#62c4d6",
+      "text": "#f7e7ff",
+      "font": "system",
+      "header": "art/digital-banner.png",
+      "frame": "art/sample-timeline-frame.png",
+      "frameSlice": [16, 16, 16, 16],
+      "layers": [
+        { "asset": "art/sample-timeline-overlay.png", "anchor": "center", "mode": "all", "width": 92, "offset": -8, "opacity": 72 }
+      ]
+    },
+    {
+      "id": "contemporary",
+      "name": "Contemporary",
+      "start": 2000,
+      "base": "#141b28",
+      "panel": "#253344",
+      "accent": "#536c92",
+      "edge": "#a4b8cc",
+      "text": "#f0f5fb",
+      "font": "system",
+      "header": "../unsorted/eras/banner-modern.png"
+    }
+  ]
+}

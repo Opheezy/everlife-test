@@ -1,0 +1,64 @@
+/* Extend the shared Everlife HUD tokens with the active calendar skin. */
+html[data-era-skin] .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
+  --evl-era-base: var(--theme-base);
+  --evl-era-panel: var(--theme-panel);
+  --evl-era-accent: var(--theme-accent);
+  --evl-era-edge: var(--theme-edge);
+  --evl-era-ink: var(--theme-text);
+  --evl-era-muted: color-mix(in srgb, var(--theme-text) 85%, var(--theme-panel));
+  --evl-era-wash: color-mix(in srgb, var(--theme-edge) 35%, transparent);
+  --evl-era-highlight: var(--theme-edge);
+  --evl-era-metal: linear-gradient(145deg, var(--theme-edge), var(--theme-panel) 38%, var(--theme-base));
+  --evl-bg: var(--theme-base);
+  --evl-panel: var(--theme-panel);
+  --evl-edge: var(--theme-edge);
+  --evl-silver: var(--theme-text);
+  --evl-text: var(--theme-text);
+  --evl-muted: var(--evl-era-muted);
+  --evl-metal: var(--evl-era-metal);
+
+  & :is(.topbar, .profile, #log, #flTicker, .dock, #screen, .jm) { font-family: var(--theme-font); }
+  &[data-theme-header] > .topbar {
+    background-image: var(--theme-header) !important;
+    background-position: center !important;
+    background-size: cover !important;
+  }
+  &[data-theme-header] > .topbar::before { opacity: 0; }
+  & > #log {
+    padding-bottom: calc(14px + var(--era-art-clearance, var(--era-art-safe, 0px)));
+    scroll-padding-bottom: calc(14px + var(--era-art-clearance, var(--era-art-safe, 0px)));
+  }
+  &[data-studio-banner] > .topbar .logo { visibility: visible !important; }
+  &[data-studio-banner] > .topbar .e19wrap { opacity: 0 !important; }
+  /* Legacy Age and journal uploads also use the shared artwork renderer. */
+}
+
+.evl-era-art {
+  position: absolute;
+  z-index: 1;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 48px;
+  pointer-events: none;
+}
+.evl-era-art[hidden], .evl-era-frame[hidden] { display: none; }
+.evl-era-frame, .evl-era-foreground { position: absolute; inset: 0; }
+.evl-era-frame {
+  border: clamp(8px, 2vw, 22px) solid transparent;
+  border-image: var(--theme-frame) var(--theme-slices, 32) stretch;
+}
+.evl-era-foreground > img {
+  position: absolute;
+  max-height: 35%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.evl-era-foreground > [data-anchor="left"] { left: 0; object-position: left bottom; }
+.evl-era-foreground > [data-anchor="center"] { left: 50%; translate: -50% 0; }
+.evl-era-foreground > [data-anchor="right"] { right: 0; object-position: right bottom; }
+html:not(.pc) .evl-era-foreground > [data-mode="desktop"],
+html.pc .evl-era-foreground > [data-mode="mobile"],
+html:not([data-era-skin]) .evl-era-art,
+.phone:is(:not(.flui), .gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme, .picking, .bl-locked) > .evl-era-art {
+  display: none;
+}

@@ -1,0 +1,370 @@
+[
+  {
+    "file": "age_button_shield.png",
+    "slot": "ageButton.skin",
+    "width": 133,
+    "height": 149,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "nav_button_plaque.png",
+    "slot": "navigation.sharedSkin",
+    "width": 202,
+    "height": 61,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "promo_button_wide.png",
+    "slot": "heirloom / discord.skin",
+    "width": 240,
+    "height": 65,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "secondary_button.png",
+    "slot": "week / reverseAge.skin",
+    "width": 151,
+    "height": 54,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "winged_button.png",
+    "slot": "optional.buttonSkin",
+    "width": 246,
+    "height": 59,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "utility_button.png",
+    "slot": "optional.utilitySkin",
+    "width": 180,
+    "height": 59,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "slim_button.png",
+    "slot": "optional.buttonSkin",
+    "width": 191,
+    "height": 56,
+    "transparent": true,
+    "note": "Native-resolution extraction; no baked label."
+  },
+  {
+    "file": "parchment_panel.png",
+    "slot": "timeline.surface",
+    "width": 180,
+    "height": 91,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "ornate_frame.png",
+    "slot": "panel.frame",
+    "width": 150,
+    "height": 88,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "corner_ornament.png",
+    "slot": "overlay.corner",
+    "width": 80,
+    "height": 75,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "divider.png",
+    "slot": "timeline.divider",
+    "width": 130,
+    "height": 32,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "divider_alt.png",
+    "slot": "footer.divider",
+    "width": 138,
+    "height": 29,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "foliate_ornament.png",
+    "slot": "footer.overlay",
+    "width": 174,
+    "height": 61,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_occupation.png",
+    "slot": "occupation.icon",
+    "width": 70,
+    "height": 55,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_assets.png",
+    "slot": "assets.icon",
+    "width": 63,
+    "height": 58,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_relationships.png",
+    "slot": "relationships.icon",
+    "width": 85,
+    "height": 55,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_activities.png",
+    "slot": "activities.icon",
+    "width": 75,
+    "height": 50,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_heirloom.png",
+    "slot": "heirloom.icon",
+    "width": 57,
+    "height": 58,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_calendar.png",
+    "slot": "week.icon",
+    "width": 58,
+    "height": 57,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_tools.png",
+    "slot": "tools.icon",
+    "width": 62,
+    "height": 58,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_money.png",
+    "slot": "money.icon",
+    "width": 56,
+    "height": 65,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_fame.png",
+    "slot": "fame.icon",
+    "width": 57,
+    "height": 56,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_health.png",
+    "slot": "health.icon",
+    "width": 49,
+    "height": 47,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_happiness.png",
+    "slot": "happiness.icon",
+    "width": 52,
+    "height": 52,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "icon_looks.png",
+    "slot": "looks.icon",
+    "width": 41,
+    "height": 51,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "stat_track.png",
+    "slot": "statistics.track",
+    "width": 170,
+    "height": 37,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "stat_fill_framed.png",
+    "slot": "statistics.fillReference",
+    "width": 193,
+    "height": 38,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "stat_frame.png",
+    "slot": "statistics.trackAlternate",
+    "width": 173,
+    "height": 38,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "wide_stat_track.png",
+    "slot": "statistics.trackWide",
+    "width": 241,
+    "height": 52,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_camera.png",
+    "slot": "controls.overlay",
+    "width": 111,
+    "height": 105,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_lamp.png",
+    "slot": "controls.overlay",
+    "width": 105,
+    "height": 111,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_books.png",
+    "slot": "timeline.overlay",
+    "width": 137,
+    "height": 87,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_watch.png",
+    "slot": "timeline.overlay",
+    "width": 101,
+    "height": 119,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_newspaper.png",
+    "slot": "timeline.overlay",
+    "width": 181,
+    "height": 115,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_quill.png",
+    "slot": "timeline.overlay",
+    "width": 81,
+    "height": 112,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_inkpot.png",
+    "slot": "timeline.overlay",
+    "width": 63,
+    "height": 52,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_airship.png",
+    "slot": "header.overlay",
+    "width": 94,
+    "height": 42,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "overlay_car.png",
+    "slot": "header.overlay",
+    "width": 184,
+    "height": 85,
+    "transparent": true,
+    "note": "Native-resolution extraction from generated sheet."
+  },
+  {
+    "file": "stat_fill_texture.png",
+    "slot": "statistics.fill",
+    "width": 159,
+    "height": 10,
+    "transparent": false,
+    "note": "Plain fill texture; stretch or tile under the full-width track/frame and clip to value."
+  },
+  {
+    "file": "timeline_journal_landscape.png",
+    "slot": "timeline.background",
+    "width": 421,
+    "height": 262,
+    "transparent": false,
+    "note": "Opaque artwork surface; intended as a background, not an overlay."
+  },
+  {
+    "file": "main_controls_background.png",
+    "slot": "mainControls.background",
+    "width": 427,
+    "height": 160,
+    "transparent": false,
+    "note": "Opaque artwork surface; intended as a background, not an overlay."
+  },
+  {
+    "file": "industrial_header.png",
+    "slot": "header.background",
+    "width": 325,
+    "height": 70,
+    "transparent": false,
+    "note": "Opaque artwork surface; intended as a background, not an overlay."
+  },
+  {
+    "file": "profile_panel.png",
+    "slot": "profile.background",
+    "width": 358,
+    "height": 93,
+    "transparent": false,
+    "note": "Opaque artwork surface; intended as a background, not an overlay."
+  },
+  {
+    "file": "navigation_panel.png",
+    "slot": "navigation.skin",
+    "width": 110,
+    "height": 84,
+    "transparent": false,
+    "note": "Opaque artwork surface; intended as a background, not an overlay."
+  },
+  {
+    "file": "timeline_journal_portrait.png",
+    "slot": "timeline.background",
+    "width": 842,
+    "height": 1120,
+    "transparent": false,
+    "note": "Resampled portrait variant; use stationary background and transparent scroll text. Suggested insets: left/right 7%, top 24%, bottom 8%."
+  },
+  {
+    "file": "reference_monochrome.png",
+    "slot": "reference only",
+    "width": 851,
+    "height": 1848,
+    "transparent": false,
+    "note": "Original concept color-graded toward monochrome; NOT an in-game background."
+  }
+]
