@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme-preview>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everlife Theme Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script src="../scripts/tools/everlife-art-surfaces.js?v=3" defer></script>
+<script src="../scripts/tools/everlife-era-themes.js" defer></script>
+<script src="../scripts/tools/everlife-stat-bar.js" defer></script>
+<script src="surface-inspector.js?v=3" defer></script>
+<script src="studio.js?v=3" defer></script>
+</head>
+<body>
+<header><h1>Everlife Theme Studio</h1><p id="status" role="status">Loading themes…</p></header>
+<main id="studio" hidden>
+  <section class="controls" aria-label="Theme settings">
+    <div class="actions">
+      <label>Theme <select id="themes"></select></label>
+      <button id="duplicate" type="button">Duplicate</button>
+      <button id="starter" type="button">Apply diner starter art</button>
+    </div>
+    <form id="editor">
+      <fieldset><legend>Era</legend><div class="fields">
+        <label>Name <input name="name" required maxlength="60"></label>
+        <label>Start year <input name="start" type="number" min="1" max="9999" required></label>
+        <label class="check"><input name="enabled" type="checkbox"> Include in the game</label>
+        <label>Type style <select name="font"><option value="serif">Serif</option><option value="system">System</option><option value="mono">Monospace</option></select></label>
+      </div></fieldset>
+      <fieldset><legend>Palette</legend><div id="palette"></div></fieldset>
+      <fieldset id="component-panel"><legend>Component artwork</legend>
+        <label>Component <select id="component"></select></label>
+        <label>Edit settings for <select id="scope"><option value="">All devices</option><option value="mobile">Mobile layout</option><option value="desktop">PC layout</option></select></label>
+        <div id="surface-inspector"></div>
+      </fieldset>
+      <fieldset><legend>Asset pack</legend>
+        <label>Load PNG and WebP files <input id="asset-pack" type="file" accept=".png,.webp" multiple></label>
+        <label>Find artwork <input id="art-search" type="search"></label>
+        <div id="art-library"></div>
+      </fieldset>
+      <fieldset><legend>Base artwork</legend><div id="slots"></div>
+        <label>Frame slices in pixels (top, right, bottom, left)
+          <input name="frameSlice" inputmode="text" placeholder="32 32 32 32">
+        </label>
+      </fieldset>
+      <fieldset><legend>Timeline foreground</legend><div id="layers"></div><button id="add-layer" type="button">Add overlay</button></fieldset>
+    </form>
+    <div class="actions file-actions">
+      <button id="save" type="button">Save draft</button>
+      <button id="export" type="button">Export themes folder</button>
+      <button id="export-json" type="button">Download JSON</button>
+      <label class="file-label">Import theme folder <input id="import" type="file" webkitdirectory multiple></label>
+      <button id="reset" type="button">Restore published settings</button>
+    </div>
+    <p class="help">Your draft is saved in this browser. Export the themes folder for your next game deploy.</p>
+  </section>
+  <section class="preview" aria-label="Game preview">
+    <div class="actions preview-controls">
+      <label>Screen <select id="device"><option value="320">Small mobile</option><option value="390" selected>Mobile</option><option value="430">Large mobile</option><option value="768">Tablet</option><option value="1140">Desktop</option></select></label>
+      <label>Custom width <input id="custom-width" type="number" min="280" max="2500" placeholder="Auto"></label>
+      <label>Height <input id="custom-height" type="number" min="320" max="1800" placeholder="Auto"></label>
+      <label>Preview year <input id="year" type="number" min="1" max="9999"></label>
+      <label class="check"><input id="by-year" type="checkbox"> Follow calendar</label>
+      <label class="check"><input id="pick-component" type="checkbox"> Pick in preview</label>
+      <label class="check"><input id="guides" type="checkbox"> Show boundaries</label>
+      <label class="check"><input id="drag-art" type="checkbox"> Drag selected artwork</label>
+      <button type="button" id="capture">Preview open game</button>
+      <button type="button" id="sample">Sample character</button>
+    </div>
+    <div class="viewport"><iframe id="preview" title="Isolated Everlife gameplay layout preview"></iframe></div>
+  </section>
+  <aside id="wide-inspector" aria-label="Component inspector"></aside>
+</main>
+</body>
+</html>
