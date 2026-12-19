@@ -13,6 +13,23 @@
   const frame = get("preview");
   const year = get("year");
   const slotNames = { header: "Header banner", timeline: "Timeline background", frame: "Timeline frame", age: "Age button skin" };
+  const introSlots = {
+    backdrop: "Backdrop behind the map",
+    map: "World map (2:1)",
+    announcement: "Birth announcement paper",
+    stamp: "Stamp or seal",
+  };
+  const homeSlots = {
+    parents: "Parents' home layout (1000×1250)",
+    home: "Home layout (1000×1250)",
+    luxury: "Luxury home layout (1000×1250)",
+    homeless: "Homeless scene (1000×1250)",
+    texture: "Wallpaper tile (repeats)",
+    desk: "Desk object (320×240)",
+    safe: "Safe (256×256)",
+    frame: "Picture frame, clear center (420×300)",
+    window: "Window view (512×320)",
+  };
   const paletteNames = { base: "Background", panel: "Panel", accent: "Accent", edge: "Frame", text: "Text" };
   const blobs = new Map();
   const urls = new Map();
@@ -21,11 +38,46 @@
   let selected;
   let liveView = false;
   const surfaces = window.EverlifeArtSurfaces;
-  const paths = () => [...new Set([...blobs.keys(), ...config.themes.flatMap(surfaces.paths)])];
+  const occupationPreview = get("occupation-preview");
+  for (const [key,{label}] of Object.entries(surfaces.occupationArtwork))
+    occupationPreview.add(new Option(label,key));
+  let dockSnapshot;
+  // Every picture a configuration uses: the themes' own, plus the job rooms.
+  const usedPaths = source => [...source.themes.flatMap(surfaces.paths),
+    ...Object.values(source.careerRooms || {}).flatMap(art => Object.values(art)).filter(Boolean)];
+  const paths = () => [...new Set([...blobs.keys(), ...usedPaths(config)])];
+  let homeEditor, roomEditor;
   const inspector = window.createEverlifeInspector({
     current: () => current(), asset, picker: artworkPicker, refresh: refreshPreview,
     paths, upload: storeArtwork, report: status, libraryFiles: blobs
   });
+
+  homeEditor = window.createEverlifeHomeEditor({
+    current: () => current(), asset, picker: artworkPicker, report: status,
+    changed: () => renderArtwork(),
+  });
+  roomEditor = window.createEverlifeRoomEditor({
+    config: () => config, asset, picker: artworkPicker, report: status, download, writeFile,
+    changed: () => renderArtwork(),
+  });
+  function setPreviewMode(mode) {
+    const game = mode === "game";
+    get("preview-mode").value = mode;
+    frame.hidden = !game;
+    homeEditor.show(mode === "home");
+    roomEditor.show(mode === "rooms");
+    document.querySelectorAll(".game-only").forEach(el => { el.hidden = !game; });
+    if (game) refreshPreview();
+  }
+  get("preview-mode").onchange = event => setPreviewMode(event.target.value);
+  get("open-home-preview").onclick = () => {
+    setPreviewMode("home");
+    get("home-editor").scrollIntoView({ block: "nearest" });
+  };
+  get("open-room-preview").onclick = () => {
+    setPreviewMode("rooms");
+    get("room-editor").scrollIntoView({ block: "nearest" });
+  };
 
   const database = new Promise((resolve, reject) => {
     const open = indexedDB.open("everlife-theme-studio", 1);
@@ -52,13 +104,56 @@
     return urls.get(path);
   }
 
-  function preview() {
+  function previewOccupation(doc, historical) {
+    const tab = doc.querySelector('.nav .tab[data-tab="Occupation"]');
+    if (!tab) return;
+    const phone = tab.closest(".phone");
+    const icon = tab.querySelector(".ic");
+    const label = tab.querySelector("span");
+    if (dockSnapshot?.tab !== tab) {
+      dockSnapshot = {
+        tab, mode:tab.getAttribute("data-mode"), label:label.textContent,
+        icon:icon.cloneNode(true), jailed:phone.classList.contains("jailed")
+      };
+    }
+    const key = occupationPreview.value;
+    const previewKey = key && key + historical;
+    if (dockSnapshot.previewKey === previewKey) return;
+    dockSnapshot.previewKey = previewKey;
+    const variant = surfaces.occupationArtwork[key];
+    if (variant) {
+      tab.dataset.mode = variant.modes[0];
+      label.textContent = variant.previewLabel || variant.label;
+      const img = doc.createElement("img");
+      img.alt = "";
+      img.src = variant.icon + (historical ? "-west" : "") + ".png";
+      icon.replaceChildren(img);
+      icon.classList.add("img");
+      phone.classList.toggle("jailed", variant.modes[0] === "prison");
+    } else {
+      if (dockSnapshot.mode == null) tab.removeAttribute("data-mode");
+      else tab.dataset.mode = dockSnapshot.mode;
+      label.textContent = dockSnapshot.label;
+      icon.replaceWith(dockSnapshot.icon.cloneNode(true));
+      phone.classList.toggle("jailed",dockSnapshot.jailed);
+    }
+  }
+
+  function previewDate() {
+    return Number(year.value) || current().start;
+  }
+
+  function previewTheme(date) {
     const themes = engine.validate(config);
+    return get("by-year").checked ? themes.findLast(item => item.enabled !== false && item.start <= date) : current();
+  }
+
+  function preview() {
     const doc = frame.contentDocument;
     const previewEngine = frame.contentWindow?.EverlifeEraThemes;
     if (!previewEngine) return;
-    const date = Number(year.value) || current().start;
-    const theme = get("by-year").checked ? themes.findLast(item => item.enabled !== false && item.start <= date) : current();
+    const date = previewDate();
+    const theme = previewTheme(date);
     const root = doc.documentElement;
     const preset=Number(get("device").value);
     const width = get("custom-width").checkValidity() && Number(get("custom-width").value) || preset;
@@ -69,12 +164,18 @@
     root.classList.toggle("everlife-modern", date >= 1980);
     root.classList.toggle("era1800", date < 1980);
     root.classList.toggle("era1900", date >= 1900 && date < 1980);
+    root.classList.toggle("era-midcentury", date >= 1950 && date < 1980);
+    const monochrome = date >= 1900 && date < 1950;
+    root.style.setProperty("--e1900", monochrome ? "1" : "0");
+    root.style.setProperty("--egray", monochrome ? "0.85" : "0");
+    root.style.setProperty("--egp", monochrome ? "85%" : "0%");
     const heading = doc.querySelector("#log h3");
     if (heading && !liveView) {
       for (const [i,node] of [...doc.querySelectorAll("#log .year h3")].entries()) node.textContent="Age "+(20+i)+" · "+(date-17+i);
     }
     const ageStrip = doc.getElementById("evlLifeAge");
     if (ageStrip && !liveView) ageStrip.textContent = "Age 37 · " + date;
+    previewOccupation(doc,date < 1900);
     previewEngine.render(theme, asset);
   }
 
@@ -120,7 +221,7 @@
     return path;
   }
 
-  function artworkPicker(label, value, change) {
+  function artworkPicker(label, value, change, imageOnly = false) {
     const section = create("div");
     section.className = "slot";
     const heading = create("label", label);
@@ -136,7 +237,7 @@
       section.append(image, create("small", value), button("Clear", () => change("")));
       section.querySelector("small").className = "filename";
     }
-    const candidates = paths();
+    const candidates = imageOnly ? paths().filter(path => /\.(png|webp|jpe?g)$/i.test(path)) : paths();
     if (candidates.length) {
       const reuse = create("select");
       reuse.setAttribute("aria-label", "Reuse artwork for " + label);
@@ -148,13 +249,48 @@
     input.onchange = async () => {
       const file = input.files[0];
       if (!file) return;
-      try { change(await storeArtwork(file)); } catch (error) { reportError(error); }
+      try {
+        if (imageOnly && !/\.(png|webp)$/i.test(file.name)) throw Error("Choose a PNG or WebP picture.");
+        change(await storeArtwork(file));
+      } catch (error) { reportError(error); }
     };
     return section;
   }
 
+  function renderBirthArtwork(theme) {
+    get("birth-intro-slots").replaceChildren(...Object.entries(introSlots).map(([key, label]) =>
+      artworkPicker(label, theme.birthIntro?.[key], path => {
+        if (path) (theme.birthIntro ||= {})[key] = path;
+        else if (theme.birthIntro) {
+          delete theme.birthIntro[key];
+          if (!Object.keys(theme.birthIntro).length) delete theme.birthIntro;
+        }
+        if (current() === theme) renderArtwork();
+      }, true)));
+  }
+
+  function renderHomeArtwork(theme) {
+    const host = get("assets-home-slots");
+    if (!host) return;
+    host.replaceChildren(...Object.entries(homeSlots).map(([key, label]) =>
+      artworkPicker(label, theme.assetsHome?.[key], path => {
+        if (path) (theme.assetsHome ||= {})[key] = path;
+        else if (theme.assetsHome) {
+          delete theme.assetsHome[key];
+          if (!Object.keys(theme.assetsHome).length) delete theme.assetsHome;
+        }
+        // Show the house so the new artwork is visible right away.
+        if (path && !homeEditor.visible) setPreviewMode("home");
+        if (current() === theme) renderArtwork();
+      }, true)));
+    homeEditor?.refresh();
+    roomEditor?.refresh();
+  }
+
   function renderArtwork() {
     const theme = current();
+    renderBirthArtwork(theme);
+    renderHomeArtwork(theme);
     get("slots").replaceChildren(...Object.entries(slotNames).map(([key, label]) =>
       artworkPicker(label, theme[key], path => {
         theme[key] = path;
@@ -182,7 +318,11 @@
         ["anchor", "Anchor", ["left", "center", "right"]], ["mode", "Show on", ["all", "mobile", "desktop"]],
         ["target","Target region",["journal","controls","stats","header","profile","news","footer"]],
         ["vertical", "Vertical anchor", ["bottom","center","top"]],
-        ["width", "Width (%)", [5, 100]], ["offset", "Vertical inset (px)", [-160, 160]], ["x","Horizontal shift (px)",[-250,250]],
+        ["width", "Base width (% of region)", [5, 100]],
+        ["scale", "Scale (%)", [10, 300]],
+        ["stretchX", "Stretch width (%)", [10, 300]],
+        ["stretchY", "Stretch height (%)", [10, 300]],
+        ["offset", "Vertical inset (px)", [-160, 160]], ["x","Horizontal shift (px)",[-250,250]],
         ["rotation","Rotation (°)",[-180,180]], ["opacity", "Opacity (%)", [0, 100]],
       ]) {
         const wrapper = create("label", label);
@@ -192,7 +332,9 @@
           input.type = "number";
           [input.min, input.max] = values;
         } else for (const value of values) input.add(new Option(value, value));
-        input.value = layer[key] ?? (key==="vertical"?"bottom":key==="target"?"journal":0);
+        const sizes=["scale","stretchX","stretchY"];
+        input.dataset.overlaySetting=key;
+        input.value = layer[key] ?? (sizes.includes(key)?100:key==="vertical"?"bottom":key==="target"?"journal":0);
         input.onchange = () => {
           if (!input.checkValidity() || !input.value) return;
           layer[key] = numeric ? Number(input.value) : input.value;
@@ -208,7 +350,13 @@
         renderArtwork();
         refreshPreview();
       };
-      section.append(fields, button("Move earlier", () => move(-1)), button("Move later", () => move(1)),
+      section.append(fields, button("Reset scale and stretch", () => {
+        for (const key of ["scale","stretchX","stretchY"]) {
+          delete layer[key];
+          fields.querySelector('[data-overlay-setting="'+key+'"]').value=100;
+        }
+        refreshPreview();
+      }), button("Move earlier", () => move(-1)), button("Move later", () => move(1)),
         button(layer.hidden?"Show layer":"Hide layer",()=>{layer.hidden=!layer.hidden;renderArtwork();refreshPreview();}),
         button("Duplicate layer",()=>{if(theme.layers.length>=12){status("Each era supports twelve overlays.");return;}theme.layers.splice(index+1,0,structuredClone(layer));renderArtwork();refreshPreview();}),
         button("Remove overlay", () => { theme.layers.splice(index, 1); renderArtwork(); refreshPreview(); }));
@@ -251,7 +399,7 @@
     if (!phone) throw Error("The game layout could not be found.");
     let previewPhone = create("div");
     previewPhone.className = "phone flui dark";
-    for (const selector of [".topbar", ".profile", "#log", ".dock"]) {
+    for (const selector of [".topbar", ".profile", ".evl-journal-panel", ".dock"]) {
       const element = phone.querySelector(":scope > " + selector)?.cloneNode(true);
       if (element) previewPhone.append(element);
     }
@@ -264,6 +412,7 @@
       return block;
     }));
     const time = previewPhone.querySelector(".evl-time-controls");
+    previewPhone.querySelector('.nav .tab[data-tab="Occupation"]').dataset.mode = "job";
     const week = create("div");week.id="weekBtn";week.className="week-btn";
     week.innerHTML='<img src="emoji/1f4c5.png" alt=""><small>1 Week</small>';time.append(week);
     const stats=previewPhone.querySelector("#stats");
@@ -291,14 +440,37 @@
       if (element.matches("a")) element.removeAttribute("href");
     }
     const base = new URL("../unsorted/", location.href);
-    const css = ["game.css", "everlife-dark.css", "everlife-hud.css", "everlife-era-themes.css"];
+    const css = ["game.css?v=13", "everlife-dark.css", "everlife-hud.css?v=11", "everlife-era-themes.css?v=5"];
     frame.onload = () => { refreshPreview(); inspector.bindPreview(frame.contentDocument); };
     frame.srcdoc = '<!doctype html><html class="everlife-modern" data-theme-preview><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + base.href + '">' +
-      (snapshot ? snapshot.styles : css.map(file => '<link rel="stylesheet" href="../style/' + file + (file==="everlife-era-themes.css"?"?v=3":"") + '">').join("")) +
-      '<script src="../scripts/tools/everlife-art-surfaces.js?v=3"><' + '/script>' +
-      '<script src="../scripts/tools/everlife-era-themes.js"><' + '/script></head><body>' + previewPhone.outerHTML + extras.innerHTML + '</body></html>';
+      (snapshot ? snapshot.styles : css.map(file => '<link rel="stylesheet" href="../style/' + file + '">').join("")) +
+      '<script src="../scripts/tools/everlife-art-surfaces.js?v=8"><' + '/script>' +
+      '<script src="../scripts/tools/everlife-era-themes.js?v=7"><' + '/script>' +
+      '<script src="birth-atlas/arrival.js?v=3"><' + '/script></head><body>' + previewPhone.outerHTML + extras.innerHTML + '</body></html>';
   }
+
+  get("play-birth-intro").onclick = () => {
+    try {
+      const intro = frame.contentWindow?.EverlifeBirthArrival;
+      if (!intro) throw Error("The animation preview is still loading.");
+      const date = previewDate();
+      const theme = previewTheme(date);
+      preview();
+      const early = date < 1850;
+      const place = early ? {name: "Kingdom of Prussia", city: "Berlin"} :
+        {name: "United States", region: "Illinois", city: "Chicago"};
+      intro.play({
+        year: date, place, country: early ? "de" : "us",
+        prepare: () => ({
+          name: early ? "Clara Weber" : "Jordan Taylor",
+          artwork: Object.fromEntries(intro.artSlots.map(slot => [slot, asset(theme?.birthIntro?.[slot])])),
+        }),
+      });
+      frame.scrollIntoView({block: "nearest", inline: "nearest"});
+      status("Playing the birth intro for " + (theme?.name || date) + " with a sample character.");
+    } catch (error) { reportError(error); }
+  };
 
   get("sample").onclick = () => setupPreview().catch(reportError);
   get("capture").onclick = () => {
@@ -322,7 +494,7 @@
 
   function configurationFile() {
     const themes = engine.validate(config);
-    return new Blob([JSON.stringify({ version: 1, themes }, null, 2) + "\n"], { type: "application/json" });
+    return new Blob([JSON.stringify({ version: 1, themes, careerRooms: config.careerRooms }, null, 2) + "\n"], { type: "application/json" });
   }
 
   async function writeFile(directory, name, blob) {
@@ -337,7 +509,7 @@
     const json = configurationFile();
     const directory = await showDirectoryPicker({ mode: "readwrite" });
     const art = await directory.getDirectoryHandle("art", { create: true });
-    const paths = new Set(config.themes.flatMap(surfaces.paths));
+    const paths = new Set(usedPaths(config));
     for (const path of paths) {
       if (!path?.startsWith("art/")) continue;
       let blob = blobs.get(path);
@@ -357,7 +529,7 @@
     if (!json) throw Error("Select a theme folder containing eras.json.");
     const imported = JSON.parse(await json.text());
     engine.validate(imported);
-    const paths = new Set(imported.themes.flatMap(surfaces.paths));
+    const paths = new Set(usedPaths(imported));
     for (const file of files) {
       const relative = file.webkitRelativePath?.split("/").slice(-2).join("/");
       if (paths.has(relative) && relative?.startsWith("art/") && file.size <= 12 * 1024 * 1024) {
@@ -406,7 +578,7 @@
     (current().layers ||= []).push({ asset: "", anchor: "center", mode: "all", width: 80, offset: -6, opacity: 100 });
     renderArtwork();
   };
-  for (const id of ["device", "year", "by-year","custom-width","custom-height"]) get(id).oninput = refreshPreview;
+  for (const id of ["device", "year", "by-year","custom-width","custom-height","occupation-preview"]) get(id).oninput = () => { refreshPreview(); homeEditor.refresh(); roomEditor.refresh(); };
   const wide=matchMedia("(min-width: 1450px)"),panel=get("component-panel"),marker=document.createComment("component inspector");
   panel.before(marker);
   function positionInspector(){if(wide.matches)get("wide-inspector").append(panel);else marker.after(panel);}

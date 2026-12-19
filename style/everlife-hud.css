@@ -64,14 +64,14 @@ html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .ha
   & > .profile::before { filter: grayscale(1); opacity: .34; }
   & .fl-logsnow { filter: grayscale(1); opacity: .25; }
 
-  & > #log {
+  & > .evl-journal-panel > #log {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
     padding: 13px max(12px, var(--pccol, 0px)) 14px;
     scroll-padding-bottom: 14px;
   }
-  & > #log .year {
+  & #log .year {
     margin: 0 auto 12px;
     max-width: 860px;
     padding: 10px 14px 11px;
@@ -80,9 +80,9 @@ html:is(.everlife-modern, .era1800) .phone.flui:not(.gold, .rainbow, .y2018, .ha
     border-left-color: var(--evl-era-edge, #8e59ac);
     background: linear-gradient(120deg, var(--evl-era-panel, #261934b8), var(--evl-era-base, #140e20cd));
   }
-  & > #log .year h3 { margin: 0 0 6px; font-size: clamp(13px, 1.55cqw, 17px); color: var(--evl-era-ink, #ead3ff) !important; }
-  & > #log .year p { line-height: 1.5; margin-block: 2px; color: var(--evl-era-muted, #e3dbea) !important; }
-  & > #log .year p.none { color: var(--evl-muted) !important; }
+  & #log .year h3 { margin: 0 0 6px; font-size: clamp(13px, 1.55cqw, 17px); color: var(--evl-era-ink, #ead3ff) !important; }
+  & #log .year p { line-height: 1.5; margin-block: 2px; color: var(--evl-era-muted, #e3dbea) !important; }
+  & #log .year p.none { color: var(--evl-muted) !important; }
 
   & > .dock {
     --evl-orb: 72px;
@@ -314,16 +314,16 @@ html.era1800:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .hal
 }
 
 /* Let the era artwork show between the scrollable timeline cards on PC. */
-html.pc.era1800:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+html.pc.era1800:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) #log {
   --evl-side-art: url(../unsorted/eras/sides-1800.jpg?v=2);
   background: var(--evl-side-art) center / cover no-repeat var(--evl-era-base) !important;
 }
 
-html.pc.era1800.era1900:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+html.pc.era1800.era1900:not(.everlife-modern) .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) #log {
   --evl-side-art: url(../unsorted/eras/sides-1900.jpg?v=2);
 }
 
-html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) #log {
   background: transparent !important;
 }
 
@@ -344,13 +344,13 @@ html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .chris
     & .dock > .nav .tab[data-tab] .ic { width: 25px; height: 25px; }
     & .dock > #stats { padding: 7px 12px; }
     & .dock > #stats > .stat-l { height: 19px; }
-    & > #log { padding-top: 19px; }
+    & #log { padding-top: 19px; }
     & > .dock > .strip .comm-col { min-height: 23px; }
   }
 }
 
 @container (min-width: 1230px) {
-  html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) > #log {
+  html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) #log {
     background: url(../unsorted/freelife/favicon-256.png) right 26px center / clamp(110px, 13cqw, 190px) auto no-repeat !important;
   }
 }

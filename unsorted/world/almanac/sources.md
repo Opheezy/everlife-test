@@ -1,0 +1,286 @@
+# Dated flags
+
+Hata 1.36.0 and Fredrik Niemelä’s flags collection. Niemelä period metadata is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Artwork retains individual terms. Ranges use calendar years.
+
+- h-ar.png — National flag (with the Sun of May) | https://www.argentina.gob.ar/pais/simbolos/bandera | https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg | Manuel Belgrano | Public domain
+- h-au--union-flag.png — The Union Flag (the legal national flag) | https://www.nma.gov.au/defining-moments/resources/australian-flag-defined | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg | Original: Acts of Union 1800 Vector: Yaddah | Public domain
+- h-br--republic-22-stars.png — 22 stars (Guanabara) | https://www.planalto.gov.br/ccivil_03/decreto/antigos/d48124.htm | https://commons.wikimedia.org/wiki/File:Flag_of_Brazil_(1960%E2%80%931968).svg | Governo do Brasil | Public domain
+- h-br--republic-23-stars.png — 23 stars (Acre) | https://www2.camara.leg.br/legin/fed/lei/1960-1969/lei-5443-28-maio-1968-359040-publicacaooriginal-1-pl.html | https://commons.wikimedia.org/wiki/File:Flag_of_Brazil_(1968%E2%80%931992).svg | Governo do Brasil | Public domain
+- h-ca--union-flag.png — The Union Flag (the legal national flag) | https://www.canada.ca/en/canadian-heritage/services/flag-canada-history.html | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg | Original: Acts of Union 1800 Vector: Yaddah | Public domain
+- h-de--bwr-1933.png — Black-white-red (1933-1935, flown with the swastika flag) | https://www.servat.unibe.ch/dns/RGBl_1933_I_103_EP_Flaggenhissung_english.pdf | https://commons.wikimedia.org/wiki/File:Flag_of_Germany_(1867%E2%80%931918).svg | Original: Adolf Soetbeer, Otto von Bismarck Vector: B1mbo, Madden | Public domain
+- h-eg--khedivate-red.png — Red flag with three crescents and stars (Khedivate, Sultanate) | https://www.fotw.info/FLAGS/eg-ott.html | https://commons.wikimedia.org/wiki/File:Flag_of_Egypt_(1882%E2%80%931922).svg | Converted to svg by Daniel78 | Public domain
+- h-es--second-republic.png — Red-yellow-purple (Second Republic) | https://boe.es/gazeta/dias/1931/04/28/pdfs/GMD-1931-118.pdf | https://commons.wikimedia.org/wiki/File:Flag_of_the_Second_Spanish_Republic.svg | Marcos Felipe & Valadrem; SanchoPanzaXXI | Public domain
+- h-fr.png — Tricolore (bleu, blanc, rouge) | https://www.assemblee-nationale.fr/dyn/content/download/610831/file/EAT%201011.pdf | https://commons.wikimedia.org/wiki/File:Flag_of_France.svg | Original: Unknown Vector: SKopp | Public domain
+- h-gb.png — Union Flag (Union Jack) | https://www.flaginstitute.org/wp/uk-flags/union-flag-history/ | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg | Original: Acts of Union 1800 Vector: Yaddah | Public domain
+- h-ir--lion-sun-1933.png — Tricolour with lion and sun (1933 redrawing) | https://www.crwflags.com/fotw/flags/ir_imp25.html | https://commons.wikimedia.org/wiki/File:State_flag_of_Iran_(1933%E2%80%931964).svg | Orange Tuesday (talk) | Public domain
+- h-ir--lion-sun-tricolour-1907.png — Tricolour with lion and sun (1907 constitutional flag) | https://www.iranrights.org/library/document/205 | https://commons.wikimedia.org/wiki/File:State_flag_of_Persia_(1907%E2%80%931933).svg | SeNeKa | Public domain
+- h-ir--pahlavi-1964.png — Pahlavi tricolour with lion and sun (1964 form) | https://www.crwflags.com/fotw/flags/ir_imp25.html | https://commons.wikimedia.org/wiki/File:State_flag_of_Iran_(1964%E2%80%931980).svg | Original: Unknown Vector: Sodacan (added new emblem to this file), Pouya, Jooja, and ConflictFan (current version and standardisation) See https://iranflag.org/modern-iranian-flag-history/ for more information | Public domain
+- h-it.png — Tricolore (plain) | https://www.fotw.info/flags/it.html | https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg | See below. | Public domain
+- h-jp--hinomaru-1870.png — Hinomaru (1870 specification, 7:10) | https://laws.e-gov.go.jp/law/411AC0000000127 | https://commons.wikimedia.org/wiki/File:Flag_of_Japan_(1870%E2%80%931999).svg | kahusi - (Talk) | Public domain
+- h-kr--taegeukgi-1948.png — Taegeukgi of the First Republic (before the 1949 standard) | https://theme.archives.go.kr/next/symbolKorea/transitionFlag02.do | https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea_(1948%E2%80%931949).svg | Various | Public domain
+- h-kr.png — Taegeukgi (current standard design) | https://theme.archives.go.kr/next/koreaOfRecord/taegeukgi.do | https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg | Original: Government of the Republic of Korea Vector: Great Brightstar and others | Public domain
+- h-lu.png — Red-white-blue horizontal tricolour | https://data.legilux.public.lu/file/eli-etat-leg-memorial-1993-73-fr-pdf.pdf | https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg | Drawn by User:SKopp | Public domain
+- h-mx--carranza-1916.png — Profile eagle (Carranza, 1916) | https://es.wikisource.org/wiki/Decreto_del_20_de_septiembre_de_1916 | https://commons.wikimedia.org/wiki/File:Flag_of_Mexico_(1916%E2%80%931934).svg | SVG by TownDown | Public domain
+- h-no.png — Norwegian flag (red with blue Nordic cross edged white) | https://lovdata.no/dokument/NL/lov/1898-12-10-1 | https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg | Original: Fredrik Meltzer Vector: Gutten på Hemsen | Public domain
+- h-nz--union-flag.png — The Union Flag (the legal national flag) | https://nzhistory.govt.nz/politics/flags-of-new-zealand/union-jack | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg | Original: Acts of Union 1800 Vector: Yaddah | Public domain
+- h-pk.png — National flag (green with white hoist band, crescent and star) | https://www.dawn.com/news/451323/fact-file-pakistans-national-flag | https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg | User:Zscout370 | Public domain
+- h-pl.png — Polish national flag (white over red) | https://eli.gov.pl/eli/DU/1919/416/ogl/pol | https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg | See below. | Public domain
+- h-ru--tricolour-empire.png — White-blue-red tricolour (Russian Empire) | https://82.rosguard.gov.ru/news/article/flag-rossii--cveta-istoriya-vozniknoveniya-chto-oboznachaet?print=true | https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg | Peter the Great | Public domain
+- h-xah.png — The civil ensign with both coats of arms | https://en.wikipedia.org/wiki/Flag_of_Austria-Hungary | https://commons.wikimedia.org/wiki/File:Ensign_of_Austro-Hungarian_civil_fleet_(1869-1918).svg | Vectorization: Sgt_bilko / Original: Željko Heimer | Public domain
+- h-xba.png — The white and blue striped flag | https://en.wikipedia.org/wiki/Flag_of_Bavaria | https://commons.wikimedia.org/wiki/File:Flag_of_Bavaria_(striped).svg | Digitized by User:Boris23, | Public domain
+- h-xit.png — The tricolour with the Savoy arms | https://en.wikipedia.org/wiki/Flag_of_Italy | https://commons.wikimedia.org/wiki/File:Flag_of_Italy_(1861%E2%80%931946).svg | F l a n k e r | Public domain
+- h-xot.png — The flag of 1844 to 1922 | https://en.wikipedia.org/wiki/Flag_of_the_Ottoman_Empire | https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(1844%E2%80%931922).svg | User:Orwellianist | Public domain
+- h-xpr.png — Black over white | https://en.wikipedia.org/wiki/Flag_of_Prussia | https://commons.wikimedia.org/wiki/File:Civil_flag_of_Prussia_1701-1935.svg | R-41 | Public domain
+- h-xps.png — The yellow and white flag | https://en.wikipedia.org/wiki/Papal_States | https://commons.wikimedia.org/wiki/File:Flag_of_the_Papal_States_(1808-1870).svg | Thommy | Public domain
+- h-xqi--triangular-1862.png — The triangular Yellow Dragon Flag | https://en.wikipedia.org/wiki/Flag_of_China | https://commons.wikimedia.org/wiki/File:Flag_of_China_(1862%E2%80%931889).svg | Sodacan | Public domain
+- h-xqi.png — The rectangular Yellow Dragon Flag | https://en.wikipedia.org/wiki/Flag_of_China | https://commons.wikimedia.org/wiki/File:Flag_of_China_(1889%E2%80%931912).svg | Original: zh:清朝政府 Vector: Sodacan | Public domain
+- h-xsd--tricolour.png — The tricolour with the Savoy arms | https://en.wikipedia.org/wiki/Flag_of_Italy | https://commons.wikimedia.org/wiki/File:Flag_of_Italy_(1861%E2%80%931946).svg | F l a n k e r | Public domain
+- h-xsd.png — The state flag and war ensign of 1816 to 1848 | https://en.wikipedia.org/wiki/Kingdom_of_Sardinia | https://commons.wikimedia.org/wiki/File:State_Flag_and_War_Ensign_of_the_Savoyard_States_(1816-1848).svg | FDRMRZUSA | Public domain
+- h-xsm.png — The white elephant flag | https://en.wikipedia.org/wiki/Flag_of_Thailand | https://commons.wikimedia.org/wiki/File:Flag_of_Siam_(1855).svg | Xiengyod & Sodacan iThe source code of this SVG is valid. This vector image was created with Inkscape . | Public domain
+- h-xsx.png — The white and green flag | https://en.wikipedia.org/wiki/Flag_of_Saxony | https://commons.wikimedia.org/wiki/File:Flagge_K%C3%B6nigreich_Sachsen.svg | David Liuzzo | Public domain
+- h-za--orange-white-blue.png — 'Orange, White and Blue' flag (Oranje-Blanje-Blou) | https://www.scielo.org.za/pdf/hist/v56n1/v56n1a03.pdf | https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa_(1928%E2%80%931994,_dark_colors).svg | Parliament of South Africa (Vector graphics image by Denelson83) | Public domain
+- n-ad.png — Andorra | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/AD.json (original artwork sources)
+- n-batavian-republic.png — Batavian Republic | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/batavian-republic.json (original artwork sources)
+- n-be.png — Belgium | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BE.json (original artwork sources)
+- n-bg.png — Bulgaria | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BG.json (original artwork sources)
+- n-bo.png — Bolivia | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BO.json (original artwork sources)
+- n-bo_1851.png — Bolivia (1826–1851) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BO_1851.json (original artwork sources)
+- n-br_1853.png — Brazil (Empire, 19 stars, 1822–1853) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BR_1853.json (original artwork sources)
+- n-br_1889.png — Brazil (Empire, 1822–1889) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BR_1889.json (original artwork sources)
+- n-british-east-india_1801.png — British East India Company (1707–1801) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/british-east-india_1801.json (original artwork sources)
+- n-british-east-india_1858.png — British East India Company (1801–1858) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/british-east-india_1858.json (original artwork sources)
+- n-ca-ab.png — Alberta (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-AB.json (original artwork sources)
+- n-ca-bc-vancouver.png — Vancouver (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-BC-vancouver.json (original artwork sources)
+- n-ca-bc.png — British Columbia (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-BC.json (original artwork sources)
+- n-ca-mb.png — Manitoba (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-MB.json (original artwork sources)
+- n-ca-nb.png — New Brunswick (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NB.json (original artwork sources)
+- n-ca-nl.png — Newfoundland and Labrador (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NL.json (original artwork sources)
+- n-ca-nl_1949.png — Newfoundland (1904–1949) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NL_1949.json (original artwork sources)
+- n-ca-ns.png — Nova Scotia (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NS.json (original artwork sources)
+- n-ca-nt.png — Northwest Territories (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NT.json (original artwork sources)
+- n-ca-nu.png — Nunavut (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-NU.json (original artwork sources)
+- n-ca-on-toronto.png — Toronto (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-ON-toronto.json (original artwork sources)
+- n-ca-on.png — Ontario (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-ON.json (original artwork sources)
+- n-ca-pe.png — Prince Edward Island (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-PE.json (original artwork sources)
+- n-ca-qc-montreal.png — Montreal (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-QC-montreal.json (original artwork sources)
+- n-ca-qc.png — Quebec (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-QC.json (original artwork sources)
+- n-ca-sk.png — Saskatchewan (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-SK.json (original artwork sources)
+- n-ca-yt.png — Yukon (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-YT.json (original artwork sources)
+- n-ch.png — Switzerland | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CH.json (original artwork sources)
+- n-cl_1912.png — Chile (1818–1912) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CL_1912.json (original artwork sources)
+- n-co.png — Colombia | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CO.json (original artwork sources)
+- n-cr_1842.png — Costa Rica (1840–1842) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CR_1842.json (original artwork sources)
+- n-cr_1848.png — Costa Rica (1842–1848) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CR_1848.json (original artwork sources)
+- n-cr_1906.png — Costa Rica (state flag, 1848–1906) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CR_1906.json (original artwork sources)
+- n-ddde_1990.png — East Germany (1959-1990) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DDDE_1990.json (original artwork sources)
+- n-de_1945.png — Germany (1935–1945) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DE_1945.json (original artwork sources)
+- n-dk.png — Denmark | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DK.json (original artwork sources)
+- n-do.png — Dominican Republic | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DO.json (original artwork sources)
+- n-ec_1835.png — Ecuador (1830–1835) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/EC_1835.json (original artwork sources)
+- n-ec_1845.png — Ecuador (1835–1845) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/EC_1845.json (original artwork sources)
+- n-ec_1860.png — Ecuador (1845–1860) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/EC_1860.json (original artwork sources)
+- n-eg_1867.png — Egypt (Eyalet, 1844–1867) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/EG_1867.json (original artwork sources)
+- n-es_1931.png — Spain (1785–1873; 1875–1931) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/ES_1931.json (original artwork sources)
+- n-first-empire-of-haiti.png — First Empire of Haiti (1804–1806) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/first-empire-of-haiti.json (original artwork sources)
+- n-first-mexican-empire.png — First Mexican Empire (1821–1823) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/first-mexican-empire.json (original artwork sources)
+- n-fr.png — France | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/FR.json (original artwork sources)
+- n-fr_1830.png — France (Bourbon Restoration, 1814–1830) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/FR_1830.json (original artwork sources)
+- n-gb-eng.png — England (United Kingdom) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-ENG.json (original artwork sources)
+- n-gb-nir_1953.png — Northern Ireland (United Kingdom, 1924-1953) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-NIR_1953.json (original artwork sources)
+- n-gb-nir_1973.png — Northern Ireland (United Kingdom, 1953-1973) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-NIR_1973.json (original artwork sources)
+- n-gb-sct.png — Scotland (United Kingdom) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-SCT.json (original artwork sources)
+- n-gb-wls.png — Wales (United Kingdom) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-WLS.json (original artwork sources)
+- n-gb-wls_1959.png — Wales (1953–1959) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-WLS_1959.json (original artwork sources)
+- n-gb_1801.png — United Kingdom (pre-1801 Union Flag) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB_1801.json (original artwork sources)
+- n-gr_1978.png — Greece (land flag, 1822–1978) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GR_1978.json (original artwork sources)
+- n-gran-colombia.png — Gran Colombia (1821–1831) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/gran-colombia.json (original artwork sources)
+- n-gt.png — Guatemala | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GT.json (original artwork sources)
+- n-gt_1843.png — Guatemala (state flag, 1838–1843) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GT_1843.json (original artwork sources)
+- n-gt_1851.png — Guatemala (1843–1851) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GT_1851.json (original artwork sources)
+- n-gt_1858.png — Guatemala (1851–1858) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GT_1858.json (original artwork sources)
+- n-gt_1871.png — Guatemala (1858–1871) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GT_1871.json (original artwork sources)
+- n-hn.png — Honduras | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/HN.json (original artwork sources)
+- n-hn_1866.png — Honduras (1839–1866) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/HN_1866.json (original artwork sources)
+- n-ht.png — Haiti | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/HT.json (original artwork sources)
+- n-kg_1992.png — Kirghiz Soviet Socialist Republic (1952–1992) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/KG_1992.json (original artwork sources)
+- n-kingdom-of-haiti.png — Kingdom of Haiti (1811–1820) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/kingdom-of-haiti.json (original artwork sources)
+- n-kingdom-of-romania.png — Kingdom of Romania | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/kingdom-of-romania.json (original artwork sources)
+- n-kingdom-of-sardinia.png — Kingdom of Sardinia | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/kingdom-of-sardinia.json (original artwork sources)
+- n-kingdom-of-saxony.png — Kingdom of Saxony | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/kingdom-of-saxony.json (original artwork sources)
+- n-li_1852.png — Liechtenstein (1719–1852) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/LI_1852.json (original artwork sources)
+- n-li_1921.png — Liechtenstein (1852–1921) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/LI_1921.json (original artwork sources)
+- n-lr.png — Liberia | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/LR.json (original artwork sources)
+- n-lt.png — Lithuania | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/LT.json (original artwork sources)
+- n-ma.png — Morocco | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/MA.json (original artwork sources)
+- n-my_1963.png — Malaysia (Federation of Malaya, 1950–1963) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/MY_1963.json (original artwork sources)
+- n-ni_1893.png — Nicaragua (1889–1893) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NI_1893.json (original artwork sources)
+- n-ni_1908.png — Nicaragua (1896–1908) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NI_1908.json (original artwork sources)
+- n-no.png — Norway | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NO.json (original artwork sources)
+- n-no_1821.png — Norway (1814–1821) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NO_1821.json (original artwork sources)
+- n-pe_1822.png — Peru (1821–1822) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PE_1822.json (original artwork sources)
+- n-pe_1884.png — Peru (1825–1884) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PE_1884.json (original artwork sources)
+- n-pe_1950.png — Peru (1884–1950) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PE_1950.json (original artwork sources)
+- n-protectorate-of-bohemia-and-moravia.png — Protectorate of Bohemia and Moravia (1939–1945) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/protectorate-of-bohemia-and-moravia.json (original artwork sources)
+- n-prussia_1801.png — Kingdom of Prussia (1750–1801) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/prussia_1801.json (original artwork sources)
+- n-prussia_1892.png — Kingdom of Prussia (1803–1892) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/prussia_1892.json (original artwork sources)
+- n-py.png — Paraguay | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PY.json (original artwork sources)
+- n-py_1812.png — Paraguay (1811–1812) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PY_1812.json (original artwork sources)
+- n-qajar-iran.png — Qajar Iran (1789–1925) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/qajar-iran.json (original artwork sources)
+- n-republic-of-china_1928.png — Republic of China (1912–1928) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/republic-of-china_1928.json (original artwork sources)
+- n-ro.png — Romania | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/RO.json (original artwork sources)
+- n-ro_1952.png — Romania (1948–1952) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/RO_1952.json (original artwork sources)
+- n-ro_1965.png — Romania (1952–1965) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/RO_1965.json (original artwork sources)
+- n-se_1905.png — Sweden (1844-1905) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SE_1905.json (original artwork sources)
+- n-second-empire-of-haiti.png — Second Empire of Haiti (1849–1859) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/second-empire-of-haiti.json (original artwork sources)
+- n-second-mexican-empire.png — Second Mexican Empire (1864–1867) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/second-mexican-empire.json (original artwork sources)
+- n-sk_1945.png — Slovakia (1939–1945) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SK_1945.json (original artwork sources)
+- n-sv_1869.png — El Salvador (11 stars, 1865–1869) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SV_1869.json (original artwork sources)
+- n-sv_1873.png — El Salvador (12 stars, 1869–1873) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SV_1873.json (original artwork sources)
+- n-sv_1875.png — El Salvador (13 stars, 1873–1875) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SV_1875.json (original artwork sources)
+- n-sv_1912.png — El Salvador (14 stars, 1875–1912) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SV_1912.json (original artwork sources)
+- n-th_1817.png — Siam (1782–1817) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/TH_1817.json (original artwork sources)
+- n-th_1855.png — Siam (1817–1855) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/TH_1855.json (original artwork sources)
+- n-two-sicilies.png — Kingdom of the Two Sicilies (1816–1861) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/two-sicilies.json (original artwork sources)
+- n-us-ak.png — Alaska (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-AK.json (original artwork sources)
+- n-us-al.png — Alabama (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-AL.json (original artwork sources)
+- n-us-ar.png — Arkansas (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-AR.json (original artwork sources)
+- n-us-az.png — Arizona (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-AZ.json (original artwork sources)
+- n-us-ca-los-angeles.png — Los Angeles (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CA-los-angeles.json (original artwork sources)
+- n-us-ca-san-francisco.png — San Francisco (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CA-san-francisco.json (original artwork sources)
+- n-us-ca.png — California (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CA.json (original artwork sources)
+- n-us-co.png — Colorado (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CO.json (original artwork sources)
+- n-us-co_1907.png — Colorado (United States, 1876–1907) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CO_1907.json (original artwork sources)
+- n-us-co_1911.png — Colorado (United States, 1907–1911) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CO_1911.json (original artwork sources)
+- n-us-ct.png — Connecticut (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-CT.json (original artwork sources)
+- n-us-dc.png — District of Columbia (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-DC.json (original artwork sources)
+- n-us-de.png — Delaware (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-DE.json (original artwork sources)
+- n-us-fl.png — Florida (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-FL.json (original artwork sources)
+- n-us-ga.png — Georgia (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-GA.json (original artwork sources)
+- n-us-ga_2001.png — Georgia (United States, 1956–2001) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-GA_2001.json (original artwork sources)
+- n-us-hi.png — Hawaii (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-HI.json (original artwork sources)
+- n-us-ia.png — Iowa (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IA.json (original artwork sources)
+- n-us-id.png — Idaho (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-ID.json (original artwork sources)
+- n-us-il-chicago.png — Chicago (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IL-chicago.json (original artwork sources)
+- n-us-il.png — Illinois (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IL.json (original artwork sources)
+- n-us-il_1969.png — Illinois (United States, 1915–1969) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IL_1969.json (original artwork sources)
+- n-us-in.png — Indiana (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IN.json (original artwork sources)
+- n-us-ks.png — Kansas (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-KS.json (original artwork sources)
+- n-us-ky.png — Kentucky (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-KY.json (original artwork sources)
+- n-us-la.png — Louisiana (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-LA.json (original artwork sources)
+- n-us-ma-boston.png — Boston (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MA-boston.json (original artwork sources)
+- n-us-ma.png — Massachusetts (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MA.json (original artwork sources)
+- n-us-ma_1971.png — Massachusetts (United States, 1908–1971) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MA_1971.json (original artwork sources)
+- n-us-md.png — Maryland (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MD.json (original artwork sources)
+- n-us-me.png — Maine (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-ME.json (original artwork sources)
+- n-us-me_1909.png — Maine (United States, 1901–1909) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-ME_1909.json (original artwork sources)
+- n-us-mi.png — Michigan (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MI.json (original artwork sources)
+- n-us-mn.png — Minnesota (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MN.json (original artwork sources)
+- n-us-mn_1957.png — Minnesota (United States, 1893–1957) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MN_1957.json (original artwork sources)
+- n-us-mn_1983.png — Minnesota (United States, 1957–1983) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MN_1983.json (original artwork sources)
+- n-us-mn_2024.png — Minnesota (United States, 1983–2024) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MN_2024.json (original artwork sources)
+- n-us-mo.png — Missouri (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MO.json (original artwork sources)
+- n-us-ms.png — Mississippi (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MS.json (original artwork sources)
+- n-us-ms_1865.png — Mississippi (Magnolia Flag, 1861–1865) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MS_1865.json (original artwork sources)
+- n-us-ms_2020.png — Mississippi (United States, 1894-2020) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MS_2020.json (original artwork sources)
+- n-us-mt.png — Montana (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-MT.json (original artwork sources)
+- n-us-nc.png — North Carolina (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NC.json (original artwork sources)
+- n-us-nd.png — North Dakota (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-ND.json (original artwork sources)
+- n-us-ne.png — Nebraska (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NE.json (original artwork sources)
+- n-us-nh.png — New Hampshire (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NH.json (original artwork sources)
+- n-us-nj.png — New Jersey (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NJ.json (original artwork sources)
+- n-us-nm.png — New Mexico (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NM.json (original artwork sources)
+- n-us-nv.png — Nevada (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NV.json (original artwork sources)
+- n-us-ny-new-york.png — New York City (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NY-new-york.json (original artwork sources)
+- n-us-ny.png — New York (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NY.json (original artwork sources)
+- n-us-ny_1896.png — New York (United States, 1858–1896) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NY_1896.json (original artwork sources)
+- n-us-ny_1901.png — New York (United States, 1896–1901) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-NY_1901.json (original artwork sources)
+- n-us-oh.png — Ohio (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-OH.json (original artwork sources)
+- n-us-ok.png — Oklahoma (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-OK.json (original artwork sources)
+- n-us-ok_1925.png — Oklahoma (United States, 1911–1925) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-OK_1925.json (original artwork sources)
+- n-us-or.png — Oregon (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-OR.json (original artwork sources)
+- n-us-pa-philadelphia.png — Philadelphia (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-PA-philadelphia.json (original artwork sources)
+- n-us-pa.png — Pennsylvania (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-PA.json (original artwork sources)
+- n-us-ri.png — Rhode Island (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-RI.json (original artwork sources)
+- n-us-ri_1882.png — Rhode Island (United States, 1877–1882) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-RI_1882.json (original artwork sources)
+- n-us-ri_1897.png — Rhode Island (United States, 1882–1897) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-RI_1897.json (original artwork sources)
+- n-us-sc.png — South Carolina (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-SC.json (original artwork sources)
+- n-us-sd.png — South Dakota (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-SD.json (original artwork sources)
+- n-us-tn.png — Tennessee (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-TN.json (original artwork sources)
+- n-us-tn_1905.png — Tennessee (United States, 1897–1905) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-TN_1905.json (original artwork sources)
+- n-us-tx.png — Texas (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-TX.json (original artwork sources)
+- n-us-ut.png — Utah (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-UT.json (original artwork sources)
+- n-us-va.png — Virginia (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-VA.json (original artwork sources)
+- n-us-vt.png — Vermont (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-VT.json (original artwork sources)
+- n-us-wa.png — Washington (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-WA.json (original artwork sources)
+- n-us-wi.png — Wisconsin (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-WI.json (original artwork sources)
+- n-us-wv.png — West Virginia (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-WV.json (original artwork sources)
+- n-us-wy.png — Wyoming (United States) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-WY.json (original artwork sources)
+- n-uy.png — Uruguay | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/UY.json (original artwork sources)
+- n-uy_1830.png — Uruguay (1828–1830) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/UY_1830.json (original artwork sources)
+- n-ve_1836.png — Venezuela (1830–1836) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/VE_1836.json (original artwork sources)
+- n-ve_1859.png — Venezuela (1836–1859) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/VE_1859.json (original artwork sources)
+- n-ve_1863.png — Venezuela (1859–1863) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/VE_1863.json (original artwork sources)
+- n-ve_1871.png — Venezuela (state flag, 1864–1871) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/VE_1871.json (original artwork sources)
+- n-ve_1905.png — Venezuela (1863–1905) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/VE_1905.json (original artwork sources)
+- n-viceroyalty-of-new-spain.png — Viceroyalty of New Spain (1535–1821) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/viceroyalty-of-new-spain.json (original artwork sources)
+- n-za_1928.png — Union of South Africa (1910–1928) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/ZA_1928.json (original artwork sources)
+- commons-0.png — https://commons.wikimedia.org/wiki/File:Flag_of_the_Tokugawa_Shogunate.svg |  This vector image was created with Inkscape by TRAJAN 117, and then manually replaced. | Public domain 
+- commons-1.png — https://commons.wikimedia.org/wiki/File:Flag_of_Morocco_(1666%E2%80%931915).svg | Flad | Public domain 
+- commons-2.png — https://commons.wikimedia.org/wiki/File:Flag_of_Andorra_(1806%E2%80%931866).svg | 
+
+Graphic made by Carport 
+
+ | Public domain 
+- commons-3.png — https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(eight_pointed_star).svg | Dbl2010 | Public domain 
+- commons-4.png — https://commons.wikimedia.org/wiki/File:Flag_of_Paraguay_(1812-1826).svg | It Is Me Here (talk) | CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+- commons-5.png — https://commons.wikimedia.org/wiki/File:Flag_of_Paraguay_(1826-1842).svg | Orange Tuesday (talk)The original uploader was  at . | Public domain 
+- commons-6.png — https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua_(1839-1858).svg | Heraldry | Public domain 
+- commons-7.png — https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua_(1858-1889_and_1893-1896).svg | No machine-readable author provided. Fornax assumed (based on copyright claims). | Public domain 
+- commons-8.png — https://commons.wikimedia.org/wiki/File:Flag_of_El_Salvador_(1822%E2%80%931865).svg | Original: Manuel José Arce
+
+This file: Own work based on: Flag of the Federal Republic of Central America.svg by HansenBCN | Public domain 
+- commons-9.png — https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria_(1946%E2%80%931948).svg | B1mbo | Public domain 
+- commons-10.png — https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria_(1948%E2%80%931967).svg | Scroch | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+- commons-11.png — https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria_(1967%E2%80%931971).svg | Scroch | CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+- commons-12.png — https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria_(1971%E2%80%931990).svg | Scroch | CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0
+- commons-14.png — https://commons.wikimedia.org/wiki/File:Flag_of_Spain_(1873%E2%80%931874).svg | Ignacio Gavira (original image), B1mbo (modifications) | CC BY-SA 2.5 https://creativecommons.org/licenses/by-sa/2.5
+- commons-15.png — https://commons.wikimedia.org/wiki/File:Flag_of_Spain_(1977%E2%80%931981).svg | Miguillen | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+- commons-17.png — https://commons.wikimedia.org/wiki/File:Flag_of_Germany_(1935%E2%80%931945).svg | German government | Public domain 
+- commons-b-3.png — https://commons.wikimedia.org/wiki/File:Flag_of_San_Marino_(pre%E2%80%932011).svg | Flag_of_San_Marino.svg:
+derivative work: Fry1989 eh?  02:30, 10 September 2011 (UTC) | Public domain 
+- commons-b-6.png — https://commons.wikimedia.org/wiki/File:Flag_of_New_Granada.svg | Fibonacci | Public domain 
+- commons-b-9.png — https://commons.wikimedia.org/wiki/File:Flag_of_Spain_(1938%E2%80%931945).svg | SanchoPanzaXXI | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+- commons-b-10.png — https://commons.wikimedia.org/wiki/File:Flag_of_Poland_(1919%E2%80%931928).svg | Arvedui89 | Public domain 
+- commons-b-11.png — https://commons.wikimedia.org/wiki/File:Flag_of_the_Ottoman_Empire_(1844%E2%80%931922).svg | User:Orwellianist | Public domain 
+- commons-b-12.png — https://commons.wikimedia.org/wiki/File:Flag_of_Japan_(1870%E2%80%931999).svg | kahusi - (Talk) | Public domain 
+- commons-b-13.png — https://commons.wikimedia.org/wiki/File:Flag_of_the_Kingdom_of_Prussia_(1801-1803).svg | Drawing created by David Liuzzo | Attribution # Dated flags
+
+Hata 1.36.0 and Fredrik Niemelä’s flags collection. Niemelä period metadata is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Artwork retains individual terms. Ranges use calendar years.
+
+- n-at-9.png — Vienna (Austria) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/AT-9.json (original artwork sources)
+- n-au-nsw-sydney.png — Sydney (New South Wales, Australia) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/AU-NSW-sydney.json (original artwork sources)
+- n-au-vic-melbourne.png — Melbourne (Victoria, Australia) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/AU-VIC-melbourne.json (original artwork sources)
+- n-be-bru-brussels.png — Brussels (Belgium) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/BE-BRU-brussels.json (original artwork sources)
+- n-ca-on-ottawa.png — Ottawa (Canada) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CA-ON-ottawa.json (original artwork sources)
+- n-cz-pr.png — Prague (Czechia) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CZ-PR.json (original artwork sources)
+- n-de-be.png — Berlin (Germany) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DE-BE.json (original artwork sources)
+- n-de-by-munich.png — Munich (Bavaria, Germany) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DE-BY-munich.json (original artwork sources)
+- n-dk-copenhagen.png — Copenhagen (Denmark) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/DK-copenhagen.json (original artwork sources)
+- n-es-md-madrid.png — Madrid (Spain, city) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/ES-MD-madrid.json (original artwork sources)
+- n-fr-75c.png — Paris (France) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/FR-75C.json (original artwork sources)
+- n-gb-sct-edinburgh.png — Edinburgh (United Kingdom) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/GB-SCT-edinburgh.json (original artwork sources)
+- n-it-rm-rome.png — Rome (Italy) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/IT-RM-rome.json (original artwork sources)
+- n-mx-cmx.png — Mexico City (Mexico) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/MX-CMX.json (original artwork sources)
+- n-nl-nh-amsterdam.png — Amsterdam (Netherlands) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NL-NH-amsterdam.json (original artwork sources)
+- n-no-03.png — Oslo (Norway) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NO-03.json (original artwork sources)
+- n-no-03_2000.png — Oslo (Norway, 1924–2000) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/NO-03_2000.json (original artwork sources)
+- n-pe-lma.png — Lima (Peru) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PE-LMA.json (original artwork sources)
+- n-pl-14-warsaw.png — Warsaw (Mazowieckie, Poland) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PL-14-warsaw.json (original artwork sources)
+- n-pt-lisbon.png — Lisbon (Portugal) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/PT-lisbon.json (original artwork sources)
+- n-se-ab-stockholm.png — Stockholm (Sweden) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SE-AB-stockholm.json (original artwork sources)
+- n-ua-30.png — Kyiv (Ukraine) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/UA-30.json (original artwork sources)
+- n-za-wc-cape-town.png — Cape Town (Western Cape, South Africa) | https://github.com/niemela/flags/blob/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/ZA-WC-cape-town.json (original artwork sources)
+Images are resized PNG renderings for the EverLife picker. Historical territories may use the administering power’s colors and some former states use a documented civil or dynastic flag. Haiti’s southern civil bicolor is a geometric rendering.
+
+- world/almanac/ch-1815.png — locally drawn historical colors/emblem. https://www.bar.admin.ch/en/white-on-red-the-swiss-cross
+- world/almanac/sm-1800.png — locally drawn historical colors/emblem. https://fiav.org/wp-content/uploads/2021/06/icv24schmoeger.pdf

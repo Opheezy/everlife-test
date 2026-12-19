@@ -71,6 +71,14 @@
       desc: "Three special careers: illegal street racer with nationwide police heat and an underground exotic-car auction, judge with evidence, sentences, bribes and revenge, and artist with a real drawing canvas whose pieces persist in localStorage.",
     },
     {
+      id: "career-events-pro",
+      name: "Special Career Events",
+      icon: "emoji/1f4bc.png",
+      src: "../mod/content-packs/career-events-pro.js?v=1",
+      deps: ["../mod/content-packs/career-events-pro-data.js?v=1", "../mod/content-packs/career-events-pro-data2.js?v=1"],
+      desc: "Yearly decisions in supported special careers, with consequences for money, reputation and stats.",
+    },
+    {
       id: "political-career",
       name: "Political Career",
       icon: "special/politician.png",
@@ -96,7 +104,7 @@
       id: "football-career",
       name: "Football Career",
       icon: "emoji/26bd.png",
-      src: "../mod/content-packs/futbol.js?v=32",
+      src: "../mod/content-packs/futbol.js?v=35",
       deps: ["../mod/content-packs/futbol-data.js?v=1", "../mod/content-packs/futbol-events.js?v=2", "../mod/content-packs/futbol-events-life.js?v=2"],
       desc: "A full BitLife-style football life: high-school team, academy, first team, league/cup/continental/national-team competitions, key match decisions, transfers, loans, contracts and a permanent trophy cabinet. Find it in Occupation, Special Careers.",
     },
@@ -118,7 +126,7 @@
       id: "nba-career",
       name: "NBA Career",
       icon: "bball/ball.png",
-      src: "../mod/content-packs/nba.js?v=5",
+      src: "../mod/content-packs/nba.js?v=11",
       deps: ["../mod/content-packs/nba-data.js?v=1"],
       desc: "A full NBA life with all 30 teams, coaches, rosters and logos: high school, college offers, the draft lottery, rookie scale and free-agent contracts, playoffs, awards (All-Star, All-NBA, MVP, DPOY, ROY, Finals MVP), sneaker deals, trades, injuries, 25+ events, retirement and the Hall of Fame. Find it in Occupation, Special Careers, Pro Athlete.",
     },
@@ -126,7 +134,7 @@
       id: "nfl-career",
       name: "NFL Career",
       icon: "sports/nfl/leagues/nfl.png",
-      src: "../mod/content-packs/nfl.js?v=4",
+      src: "../mod/content-packs/nfl.js?v=6",
       deps: ["../mod/content-packs/nfl-data.js?v=1", "../mod/content-packs/nfl-events.js?v=1"],
       desc: "A full NFL life with all 32 teams and logos: pick one of 13 positions (your body decides what fits), high school, college and the portal, the combine, the 7-round draft or undrafted free agency, rookie deals, fifth-year options, extensions, the franchise tag and free agency under the salary cap. The real 17-game schedule formula, a 14-team playoff bracket and the Super Bowl (play the final drive), awards (MVP, OPOY, DPOY, rookies, All-Pro, Pro Bowl), injuries by weeks, the concussion protocol, 40+ events, position drills as training minigames, retirement and a Hall of Fame vote five years later.",
     },
@@ -134,7 +142,7 @@
       id: "track-career",
       name: "Track & Field",
       icon: "emoji/1f3c3.png",
-      src: "../mod/content-packs/track.js?v=20",
+      src: "../mod/content-packs/track.js?v=22",
       deps: ["../mod/content-packs/track-data.js?v=3", "../mod/content-packs/track-events.js?v=1", "../mod/content-packs/track-mini.js?v=9"],
       desc: "A track and field life: pick up to three of 20 events (100m to the marathon, hurdles, jumps, throws, decathlon / heptathlon). High school regionals and state, college conference and NCAA, then the pro circuit: Diamond League, National Championships or Olympic Trials, national team selection, World Championships and the Olympic Games. Real marks anchored on the world records, personal bests, national and world records, world rankings, rivals, sponsors, a pro contract, 10 career ranks from High School Athlete to Track & Field Legend, event minigames, retirement and the Hall of Fame.",
     },
@@ -142,7 +150,7 @@
       id: "sports-dock",
       name: "Sports in Occupation",
       icon: "emoji/1f3c3.png",
-      src: "../mod/content-packs/sports-dock.js?v=1",
+      src: "../mod/content-packs/sports-dock.js?v=3",
       desc: "Your active sports career (NFL, NBA, Track & Field, Footballer) shows up under Special Career in Occupation, even in high school or college before you have a job. Tap it to open the career.",
     },
     {
@@ -241,7 +249,7 @@
       id: "perks",
       name: "Perks",
       icon: "emoji/1f381.png",
-      src: "../mod/content-packs/perks.js?v=2",
+      src: "../mod/content-packs/perks.js?v=3",
       desc: "Gives the premium marketplace items real effects: a resume or diploma means you are never rejected for a job, the Golden Pacifier lets you pick your baby's sex, the potion blocks STDs, the wrench makes car upkeep free, the blade makes murder always succeed, plus yearly bonuses like interest on your cash, extra Looks and family goodwill. Each perk can be paused from Settings, Perks.",
     },
     {
@@ -283,7 +291,7 @@
       id: "game-features-v2",
       name: "Game Features v2",
       icon: "emoji/1f91d.png",
-      src: "../mod/content-packs/game-features-v2.js?v=2",
+      src: "../mod/content-packs/game-features-v2.js?v=5",
       desc: "Nine life additions in one pack. Exes: call, gift or have a booty call, with consequences (your partner can find out, and there is a pregnancy risk), and rekindle old relationships. Make Friends at school and after work. Email your family and get contextual replies. Celebrity Life in Activities: write a book (from age 10), TV interviews, commercials and photoshoots, with pay that follows your fame. Currency Exchange in Activities. Visit a Country in Activities: travel abroad for a while without moving, with time off depending on your job. A 2020-2022 pandemic with lockdowns, virtual classes, remote work and closed venues. Armed self-defense when you carry a firearm and get attacked. Country-based skin, eye and hair looks (better with Demographics on).",
     },
     {
@@ -428,7 +436,7 @@
       name: "Basketball Leagues",
       icon: "bball/ball.png",
       src: "../mod/content-packs/bball-leagues.js?v=1",
-      deps: ["../mod/content-packs/nba.js?v=9"],
+      deps: ["../mod/content-packs/nba.js?v=11"],
       desc: "Extra basketball leagues and international play: G-League, Euro-style leagues, WNBA route, and Olympics/FIBA tournaments tied to NBA careers.",
     },
     {
@@ -436,14 +444,21 @@
       name: "Basketball After Career",
       icon: "bball/ball.png",
       src: "../mod/content-packs/bball-after.js?v=1",
-      deps: ["../mod/content-packs/nba.js?v=9"],
+      deps: ["../mod/content-packs/nba.js?v=11"],
       desc: "Life after basketball: coach, GM, franchise owner, TV analyst, or academy owner.",
+    },
+    {
+      id: "luxury-activities",
+      name: "Luxury Activities",
+      icon: "mkt/luxury.png",
+      src: "../mod/content-packs/luxury-extras.js?v=1",
+      desc: "Activities → Premium Activities → Luxury. Visit the spa, donate, collect and wear watches, attend celebrity parties or customize cars you already own.",
     },
     {
       id: "lux-unified",
       name: "Lux Unified (Curated)",
       icon: "emoji/1f451.png",
-      src: "../mod/content-packs/lux/lux-unified-v89.js?v=2",
+      src: "../mod/content-packs/lux/lux-unified-v89.js?v=8",
       deps: ["../mod/content-packs/lux/lux-config.js?v=2"],
       desc: "Curated Lux bundle: historical economy, Heritage, relationships, business, world simulation, travel, crime and QoL. Player dictatorship menus, mod tools and the duplicate private-island base are excluded.",
     },
@@ -451,7 +466,7 @@
       id: "campus-life",
       name: "Campus Life",
       icon: "edu/university.png",
-      src: "../mod/content-packs/campus-life.js?v=2",
+      src: "../mod/content-packs/campus-life.js?v=3",
       desc: "University life: study abroad for a semester, rush a fraternity or sorority, join campus clubs, try out for varsity sports and land summer internships. Find it in School > Activities.",
     },
   ];
@@ -500,7 +515,10 @@
       // runs just before the mod's file, to note the game's functions as they are
       const marker = URL.createObjectURL(new Blob([`MOD_SWITCH.begin(${JSON.stringify(id)})`], { type: "text/javascript" }));
       addScript(marker, () => URL.revokeObjectURL(marker));
-      addScript(src, () => MOD_SWITCH.end(id));
+      addScript(src, () => {
+        MOD_SWITCH.end(id);
+        if(/(?:nba-data|nfl-data|futbol)\.js\?/.test(src) && typeof state!=="undefined" && state.job && window.EVL_Athletics?.refreshJobIcon()) renderJobLine();
+      });
       console.log(`[content-packs] loaded "${src}"`);
     } catch (e) {
       console.warn("[content-packs] failed to load", src, e);

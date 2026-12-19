@@ -905,7 +905,7 @@
             return a ? o : null;
           },
           a = (e) => {
-            const historicalColors = ".era1800:where(:not(.everlife-modern))";
+            const historicalColors = ".era1800:where(:not(.everlife-modern, .era-midcentury))";
             const t = [];
             let a = 0,
               o = "";
@@ -1045,32 +1045,41 @@
         }
       }
       function eraTheme() {
-        const e = isOldEra(),
-          t = document.documentElement,
-          a = document.querySelector(".phone");
-        e && e19Smoke(), t.classList.contains("era1800") !== e && t.classList.toggle("era1800", e);
-        const o = state.birthYear + state.age,
-          industrialLook = e && o >= 1900 && o < 1980,
-          n = industrialLook ? "1" : "0",
-          s = industrialLook ? "0.85" : "0";
-        t.classList.toggle("everlife-modern", o >= 1980);
-        t.classList.toggle("era1900", industrialLook);
-        window.EverlifeEraThemes?.selectYear(o);
-        t.style.getPropertyValue("--e1900") !== n && t.style.setProperty("--e1900", n),
-          t.style.getPropertyValue("--egray") !== s &&
-            (t.style.setProperty("--egray", s), t.style.setProperty("--egp", `${Math.round(100 * s)}%`));
+        const root = document.documentElement;
+        const phone = document.querySelector(".phone");
+        const year = state.birthYear + state.age;
+        // Keep the layout in step with the calendar skin and the Theme Studio preview.
+        // state.era is the gameplay ruleset and can differ between lives in the same year.
+        const historicalLook = year < 1980;
+        const industrialLook = year >= 1900 && historicalLook;
+        const midCenturyLook = year >= 1950 && historicalLook;
+        const monochrome = industrialLook && !midCenturyLook;
+        // Keep the historical layout through 1979, while ending the industrial
+        // grayscale and factory overlay at the 1950 calendar transition.
+        if (monochrome) e19Smoke();
+        root.classList.toggle("era1800", historicalLook);
+        root.classList.toggle("era1900", industrialLook);
+        root.classList.toggle("era-midcentury", midCenturyLook);
+        root.classList.toggle("everlife-modern", year >= 1980);
+        const gray = monochrome ? "0.85" : "0";
+        if (root.style.getPropertyValue("--egray") !== gray) {
+          root.style.setProperty("--e1900", monochrome ? "1" : "0");
+          root.style.setProperty("--egray", gray);
+          root.style.setProperty("--egp", monochrome ? "85%" : "0%");
+        }
+        window.EverlifeEraThemes?.selectYear(year);
         try {
-          a &&
-            !a.classList.contains("bl-locked") &&
-            ("1800s" === localStorage.getItem("fl-era")) !== e &&
-            localStorage.setItem("fl-era", e ? "1800s" : "");
+          const oldRules = isOldEra();
+          if (phone && !phone.classList.contains("bl-locked") &&
+            ("1800s" === localStorage.getItem("fl-era")) !== oldRules) {
+            localStorage.setItem("fl-era", oldRules ? "1800s" : "");
+          }
         } catch {}
-        a && a.classList.toggle("nosnow", e || !(window.blSettings && !1 !== blSettings.snow)),
-          e &&
-            !eraRecolor.done &&
-            ("complete" === document.readyState
-              ? eraRecolor()
-              : addEventListener("load", eraRecolor, { once: !0 }));
+        phone?.classList.toggle("nosnow", historicalLook || !(window.blSettings && !1 !== blSettings.snow));
+        if (historicalLook && !midCenturyLook && !eraRecolor.done) {
+          if (document.readyState === "complete") eraRecolor();
+          else addEventListener("load", eraRecolor, { once: true });
+        }
       }
       function openActivities() {
         syncProfile(),
@@ -1157,7 +1166,7 @@
             : "") +
           (isOldEra()
             ? '<div class="sec">1800s Activities</div>' +
-              ERA_ACTS.map((e) => {
+              ERA_ACTS.filter((activity) => activity.k !== "invent" || !window.EverLifeResearch).map((e) => {
                 const t = state.age < e.age;
                 return `<div class="row${t ? " dis" : ""}" data-era="${e.k}"><img src="${e.ico}"><div class="t"><b>${e.t}</b><span>${e.s}</span></div>${t ? "" : DOTS}</div>`;
               }).join("")
@@ -1290,17 +1299,25 @@
         document.getElementById("nlm")?.remove();
         const e = document.createElement("div");
         (e.id = "nlm"),
+          (e.dataset.evlWorldPicker = "emigrate"),
+          (e.dataset.evlTravel = "emigrate"),
+          e.setAttribute("role", "dialog"),
+          e.setAttribute("aria-modal", "true"),
+          e.setAttribute("aria-label", "Emigrate"),
           document.querySelector(".phone").append(e),
           (e.style.opacity = 0),
           e.offsetWidth,
           (e.style.transition = "opacity .25s"),
           (e.style.opacity = 1);
+        let closing = false;
         const t = () => {
+            if(closing) return;
+            closing = true;
             (e.style.opacity = 0), setTimeout(() => e.remove(), 250);
           },
-          a = Object.keys(COUNTRIES)
-            .filter((e) => e !== state.country)
-            .sort((e, t) => COUNTRIES[e][0].localeCompare(COUNTRIES[t][0])),
+          world = window.EverLifeWorld,
+          year = world.yearOf(state),
+          a = world.countries(year).filter(place => place.id !== world.location(state)?.id),
           o = document.createElement("div");
         (o.className = "nl-page");
         let mode = "legal";
@@ -1315,7 +1332,7 @@
           a
             .map(
               (e, t) =>
-                `<button class="nl-btn c-${NL_COLS[t % NL_COLS.length]}" data-c="${e}"><img class="nl-ico" src="flags/${e}.png" alt="">${COUNTRIES[e][0]}</button>`,
+                `<button class="nl-btn c-${NL_COLS[t % NL_COLS.length]}" data-dest="${t}"><img class="nl-ico" src="${e.flag}" alt="">${world.escape(e.name)}</button>`,
             )
             .join("")),
           e.append(o),
@@ -1365,14 +1382,64 @@
               (mode = m), play("choice"), update();
             }),
         ),
-          update(),
-          o.querySelectorAll("[data-c]").forEach(
+          update();
+        // Not data-c: Lux hooks [data-c] here and reads it as a modern country code.
+        const life = state, originCountry = state.country,
+          choosePlace = (destination, area) => {
+            if(closing || !e.isConnected) return;
+            const page = document.createElement("div"),
+              choices = area ? area.cities : destination.regions,
+              title = world.escape(area && "cities" !== area.code ? area.name : destination.name),
+              flag = world.localFlag(destination, area, null, year);
+            (page.className = "nl-page"),
+              (page.innerHTML =
+                `<button class="nl-back nl-x" data-back>${X_ICON}</button>\n      <div class="nl-head"><h2><img class="nl-ico" src="${flag}" alt="">${title}</h2><p>${area ? "Choose the city you want to live in." : "Choose a region to live in."}</p></div>\n      <button class="nl-btn c-green" data-random>Random city</button>\n      <div class="sec">${area ? "City" : "Region"}</div>` +
+                choices
+                  .map(
+                    (e, t) =>
+                      `<button class="nl-btn c-${NL_COLS[t % NL_COLS.length]}" data-place="${t}">${world.escape(area ? e.label : e.name)}</button>`,
+                  )
+                  .join(""));
+            const previous = e.lastElementChild;
+            if(!choices.length) return notice("Emigrate", "No destinations are available here for this year.", null, true);
+            (previous.style.display = "none"),
+              e.append(page),
+              (page.scrollTop = 0),
+              (page.querySelector("[data-back]").onclick = () => {
+                play("dismiss"), page.remove(), (previous.style.display = "");
+              }),
+              (page.querySelector("[data-random]").onclick = () => {
+                const region = area || pickR(destination.regions);
+                depart(destination, region, pickR(region.cities));
+              }),
+              page.querySelectorAll("[data-place]").forEach(
+                (b) =>
+                  (b.onclick = () => {
+                    const choice = choices[+b.dataset.place];
+                    if(!choice || closing || !page.isConnected) return;
+                    if (area) return depart(destination, area, choice);
+                    play("choice"), choosePlace(destination, choice);
+                  }),
+              );
+          };
+        o.querySelectorAll("[data-dest]").forEach(
             (c) =>
               (c.onclick = () => {
                 play("choice");
-                const a = c.dataset.c,
-                  dest = (window.CITIES && CITIES[a]) || [COUNTRIES[a][1]],
-                  fromCountry = state.country;
+                const destination = a[+c.dataset.dest];
+                if (!destination || year !== world.yearOf(state)) return openEmigrate();
+                choosePlace(destination, 1 === destination.regions.length ? destination.regions[0] : null);
+              }),
+          );
+        function depart(destination, area, candidate) {
+                play("choice");
+                if (closing || !e.isConnected) return;
+                if (life !== state || state.dead || state.country !== originCountry || year !== world.yearOf(state)) return t();
+                const selected = world.selection(destination, area, candidate);
+                if(!selected) return notice("Emigrate", "Choose a valid destination before leaving.", null, true);
+                const a = selected.country;
+                const fromCountry = state.country;
+                const destinationName = world.escape(destination.name);
                 if ("legal" === mode) {
                   if (state.money < legalCost)
                     return notice("Flat broke", `You can't afford the legal emigration fee.`, null, !1, brokeRows(legalCost));
@@ -1381,10 +1448,10 @@
                     return (
                       t(),
                       screen.classList.remove("open"),
-                      say(`My application to emigrate to ${COUNTRIES[a][0]} was denied.`),
+                      say(`My application to emigrate to ${destinationName} was denied.`),
                       notice(
                         "Application denied",
-                        `Your legal emigration application to ${COUNTRIES[a][0]} was denied. The fee was not refunded.`,
+                        `Your legal emigration application to ${destinationName} was denied. The fee was not refunded.`,
                         null,
                         !0,
                       ),
@@ -1402,10 +1469,10 @@
                       renderStats(),
                       t(),
                       screen.classList.remove("open"),
-                      say(`I was caught trying to enter ${COUNTRIES[a][0]} illegally and fined ${usd(fine)}.`),
+                      say(`I was caught trying to enter ${destinationName} illegally and fined ${usd(fine)}.`),
                       notice(
                         "Caught at the border",
-                        `You were caught trying to enter ${COUNTRIES[a][0]} illegally. You were fined ${usd(fine)} and now have a criminal record.`,
+                        `You were caught trying to enter ${destinationName} illegally. You were fined ${usd(fine)} and now have a criminal record.`,
                         null,
                         !1,
                       ),
@@ -1421,13 +1488,14 @@
                   );
                 leaveCountry(keepHousehold),
                   (state.country = a),
-                  (state.city = dest[Math.floor(Math.random() * dest.length)]),
+                  (state.city = selected.city),
+                  (state.worldRegion = selected.worldRegion),
+                  (state.usState = selected.usState),
                   (state.immigration = { method: mode, from: fromCountry, to: a, at: state.age });
-                const n = document.querySelector(".phone > .profile .pflag");
-                (n.src = `flags/${a}.png`),
-                  (n.alt = COUNTRIES[a][0]),
+                world.refreshFlag(state);
+                const localPlace = world.location(state);
                   say(
-                    `I emigrated to ${state.city}, ${COUNTRIES[a][0]} ${"golden" === mode ? "using my golden passport" : "legal" === mode ? "through the legal route" : "illegally"}.`,
+                    `I emigrated to ${world.escape(world.locationText(localPlace))} ${"golden" === mode ? "using my golden passport" : "legal" === mode ? "through the legal route" : "illegally"}.`,
                   ),
                   state.job &&
                     (say(
@@ -1439,11 +1507,12 @@
                     (state.job = null),
                     renderAvatar(),
                     "function" == typeof updateDockTab && updateDockTab()),
+                  renderStats(),
+                  syncProfile(),
                   t(),
                   screen.classList.remove("open"),
                   saveLife();
-              }),
-          );
+        }
       }
       new MutationObserver((e) => {
         isOldEra() &&

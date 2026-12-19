@@ -75,6 +75,8 @@
   const mk = (dir, files) => files.map((f) => `${dir}/${f}`);
   // startup = cost of one location (2026 dollars), rev = yearly revenue of one location, margin = operating margin
   const CATS = {
+    software: { name: "Software Studio", noun: "Software", staff: "developers", startup: 600, rev: 0, margin: 0, mult: 5, perLoc: 1, wage: 58000,
+      catalog: null, icons: ["emoji/1f4bb"], blurb: "Build and sell software products." },
     clothing: { name: "Clothing Store", noun: "Apparel", staff: "sales staff", startup: 180e3, rev: 520e3, margin: 0.17, mult: 5, perLoc: 7, wage: 32e3, catalog: "ropa", icons: mk("ropa2", ["hanger-clothing-store", "crown-clothing-store", "t-shirt-clothing-store", "red-hanger-clothing-store", "dress-boutique-store", "x-logo-clothing-store", "denim-jeans-store", "pink-bow-boutique", "skateboard-clothing-store", "gucci-store"]), blurb: "Tees, hoodies, jerseys and streetwear." },
     sneaker: { name: "Sneaker Store", noun: "Kicks", staff: "sales staff", startup: 220e3, rev: 760e3, margin: 0.16, mult: 5, perLoc: 6, wage: 33e3, catalog: "tenis", icons: mk("ropa2", ["sneaker-store", "adidas-store"]), blurb: "Jordans, Dunks and Yeezys. Hype sells." },
     food: { name: "Fast Food", noun: "Grill", staff: "cooks and cashiers", startup: 350e3, rev: 1.1e6, margin: 0.1, mult: 6, perLoc: 16, wage: 27e3, catalog: "comida", icons: mk("comida-business", ["mcdonalds-restaurant", "burger-king-restaurant", "taco-bell-restaurant", "dominos-pizza-restaurant", "starbucks-coffee-shop", "kfc-restaurant", "pepper-logo-grill-restaurant", "rooster-chicken-restaurant", "wendys-restaurant", "red-roof-pizza-restaurant", "subway-sandwich-shop", "dunkin-donuts-shop"]), blurb: "Burgers, tacos, pizza and fries. Volume is everything." },
@@ -92,6 +94,7 @@
   const CITIES = ["Miami", "Los Angeles", "Houston", "Chicago", "Atlanta", "Dallas", "Phoenix", "Seattle", "Denver", "Boston", "Brooklyn", "Las Vegas", "San Juan", "Toronto", "Mexico City", "Madrid", "London"];
   const PRE = ["Urban", "Prime", "Golden", "Metro", "Royal", "Iron", "Blue Moon", "Sunset", "Apex", "Nova", "Maple", "Harbor", "Crown", "Rocket", "Lucky"];
   const NOUN = {
+    software: ["Software", "Digital", "Systems"],
     clothing: ["Threads", "Apparel", "Wear", "Fits"], sneaker: ["Kicks", "Soles", "Sneakers", "Drip"], food: ["Grill", "Burger Co.", "Wraps", "Crispy"],
     icecream: ["Creamery", "Scoops", "Cones", "Gelato"], gym: ["Fitness", "Iron Gym", "Barbell Club", "Athletics"], dealer: ["Motors", "Auto Group", "Cars", "Autos"],
     jewelry: ["Jewelers", "Diamonds", "Gold & Co.", "Gems"], retail: ["Market", "Mart", "Corner Store", "Express"],
@@ -247,7 +250,7 @@
 
   // ------------------------------------------------------------------ market (businesses for sale)
   function makeListing() {
-    const cat = pick(Object.keys(CATS));
+    const cat = pick(Object.keys(CATS).filter(cat => cat !== "software"));
     const C = CATS[cat];
     const icon = pick(C.icons);
     const brand = isBrandIcon(icon);
@@ -303,7 +306,6 @@
   };
   const ccard = (c, o) => card({ iconSrc: img(c.icon), ...o, rows: [["Company", cname(c)], ...(o.rows || [])] });
   const noFunds = (back) => note("Not enough money", "You cannot cover that right now.", back);
-  const goBiz = () => (typeof openBusiness === "function" ? openBusiness() : screen.classList.remove("open"));
 
   // ------------------------------------------------------------------ builders: the game's own rows, sections and bars
   const logoRow = (data, ic, t, s_) => `<div class="row" ${data}><img src="${ic}" alt="" style="width:54px;height:38px;object-fit:contain"><div class="t"><b>${t}</b><span>${s_}</span></div>${chev()}</div>`;
@@ -316,24 +318,41 @@
   const injectCss = () => {};
 
   // ------------------------------------------------------------------ screens: overview
-  function openEmpire() {
-    const E_ = E();
-    const cos = E_.cos;
-    const prof = cos.reduce((s_, c) => s_ + (c.last ? c.last.profit * c.own : 0), 0);
-    const locs = cos.reduce((s_, c) => s_ + c.locs, 0);
-    let h = eSec("Empire");
-    h += infoRow(`${cos.length} compan${cos.length === 1 ? "y" : "ies"} · your stake ${money(tot())}`, `${locs} location${locs === 1 ? "" : "s"} · last year's profit (your share) ${money(prof)}`);
-    h += eSec("Your companies");
-    if (!cos.length) h += `<div class="row" style="cursor:default"><div class="t"><b>No companies yet</b><span>Buy a business on the market or start your own.</span></div></div>`;
-    cos.forEach((c, i) => {
-      h += logoRow(`data-co="${i}"`, img(c.icon), cname(c), `${STAGES[c.stage]} · ${c.locs} location${c.locs === 1 ? "" : "s"} · ${c.last ? `profit ${money(c.last.profit)}` : "just opened"}${c.pub ? " · public" : ""}${c.franchise ? " · franchise" : ""}`);
+  let portfolioBack;
+  function openEmpire(back) {
+    if (state.dead || state.prison || state.age < 18) return note("Business", "Business ownership opens at age 18 outside prison.");
+    if (typeof back === "function") portfolioBack = back;
+    const modern = enabled();
+    const companies = state.empire?.cos || [];
+    const industries = state.biz || [];
+    let h = eSec("Your Companies");
+    if (!companies.length && !industries.length) h += infoRow("No companies yet", "Choose a business below to get started.");
+    industries.forEach((company, index) => {
+      h += logoRow(`data-industry="${index}"`, bizIco(company), esc(company.name), `${company.type === "inv" ? "Patent factory" : "Independent business"} · ${esc(bizT(company).name)} · operating value ${usd(bizValue(company))}`);
     });
-    h += eSec("Grow");
-    h += row(`data-go="market"`, "freelife/apple/1f4b0.png", "Businesses for sale", `${E_.market.length} listings · make an offer`);
-    h += row(`data-go="found"`, "freelife/apple/1f3d7-fe0f.png", "Start a company", "Open your first location from scratch");
-    openScreen("BUSINESS EMPIRE", goBiz, h);
-    sList.querySelectorAll("[data-co]").forEach((el) => (el.onclick = () => openCo(cos[+el.dataset.co])));
-    sList.querySelectorAll("[data-go]").forEach((el) => (el.onclick = () => (el.dataset.go === "market" ? openMarket() : openFound())));
+    companies.forEach((company, index) => {
+      h += logoRow(`data-co="${index}"`, img(company.icon), cname(company), `${company.cat === "software" ? "Software studio" : "Commercial company"} · ${company.locs} locations · ${modern ? money(myValue(company)) + " stake" : "Management opens in 1990"}`);
+    });
+    h += eSec("Start or Buy a Business · " + yearNow());
+    h += row('data-start="industry"', "biz/foundry.png", "Independent Businesses & Industry", "Start a workshop, local business or industrial operation available this year");
+    if (modern) {
+      h += row('data-start="retail"', "freelife/apple/1f3d7-fe0f.png", "Start a Commercial Company", "Open a shop, restaurant or service chain");
+      h += row('data-start="market"', "freelife/apple/1f4b0.png", "Buy a Commercial Company", "Browse shops and franchises for sale");
+      if (window.EverLifeSoftware) h += row('data-start="software"', "emoji/1f4bb.png", "Software Studio", "Develop products and launch a software company");
+    }
+    openScreen("BUSINESS EMPIRE", portfolioBack || openActivities, h);
+    sList.querySelectorAll("[data-industry]").forEach(el => el.onclick = () => {
+      bizBack = openEmpire;
+      openBizDetail(industries[+el.dataset.industry]);
+    });
+    sList.querySelectorAll("[data-co]").forEach(el => el.onclick = () => modern ? openCo(companies[+el.dataset.co]) : note("Commercial company", "Management opens in 1990."));
+    sList.querySelector('[data-start="industry"]').onclick = () => { openIndustryCatalog(); sBack.onclick = openEmpire; };
+    if (modern) {
+      sList.querySelector('[data-start="retail"]').onclick = openFound;
+      sList.querySelector('[data-start="market"]').onclick = openMarket;
+      const studio = sList.querySelector('[data-start="software"]');
+      if (studio) studio.onclick = () => window.EverLifeSoftware.open();
+    }
   }
 
   // ------------------------------------------------------------------ market and offers
@@ -446,7 +465,7 @@
   // ------------------------------------------------------------------ found a company
   function openFound() {
     let h = eSec("Pick an industry");
-    Object.entries(CATS).forEach(([id, C]) => (h += logoRow(`data-c="${id}"`, img(C.icons.find((x) => !isBrandIcon(x)) || C.icons[0]), C.name, `${money(C.startup * K())} to open · ${esc(C.blurb)}`)));
+    Object.entries(CATS).filter(([id]) => id !== "software").forEach(([id, C]) => (h += logoRow(`data-c="${id}"`, img(C.icons.find((x) => !isBrandIcon(x)) || C.icons[0]), C.name, `${money(C.startup * K())} to open · ${esc(C.blurb)}`)));
     openScreen("START A COMPANY", openEmpire, h);
     sList.querySelectorAll("[data-c]").forEach((el) => (el.onclick = () => openFoundIcons(el.dataset.c)));
   }
@@ -491,7 +510,7 @@
   // ------------------------------------------------------------------ company screens
   const MKT = ["None", "Low", "High"];
   const PAY = [["Reinvest everything", 0], ["Pay 50% as dividends", 0.5], ["Pay everything out", 1]];
-  function openCo(c) {
+  function openCo(c, back = openEmpire) {
     if (!E().cos.includes(c)) return openEmpire();
     const C = C_(c);
     let h = eSec(`${cname(c)} · ${esc(c.city)}`);
@@ -499,20 +518,22 @@
     h += barsRow([["Reputation", c.rep, ""], ["Locations", Math.min(100, (c.locs / STAGE_MAX[Math.min(c.stage, 3)]) * 100), `${c.locs}`]]);
     if (c.last) h += infoRow(`Last year: revenue ${money(c.last.rev)} · profit ${money(c.last.profit)}`, `${c.hist.length} year${c.hist.length === 1 ? "" : "s"} of history`);
     h += `<div class="sec">Grow</div>`;
-    h += row(`data-a="expand"`, "freelife/apple/1f3d7-fe0f.png", "Expand", c.stage < 3 ? `${STAGES[c.stage]} → open locations or go ${STAGES[c.stage + 1]}` : "Open more locations worldwide");
+    if (c.cat === "software") h += row(`data-a="software"`, "emoji/1f4bb.png", "Software Products", "Manage releases, pricing and users");
+    else h += row(`data-a="expand"`, "freelife/apple/1f3d7-fe0f.png", "Expand", c.stage < 3 ? `${STAGES[c.stage]} → open locations or go ${STAGES[c.stage + 1]}` : "Open more locations worldwide");
     if (C.catalog && CATALOG[C.catalog]) h += row(`data-a="prod"`, prodOf(C.catalog, c.stock[0]) ? `${C.catalog}/${c.stock[0]}.png` : "", "Products", `${c.stock.length}/${3 + c.stage * 2} on the shelves · hype ${Math.round(avgHype(c))}`);
     h += row(`data-a="mkt"`, "freelife/apple/1f4e3.png", `Marketing: ${MKT[c.mkt]}`, "Tap to change the yearly budget");
-    h += row(`data-a="rivals"`, "freelife/apple/2694-fe0f.png", "Competition and acquisitions", `${rivalsFor(c.cat).length} rival chains · pressure ${Math.round(pressure(c.cat) * 100)}%`);
+    if (c.cat !== "software") h += row(`data-a="rivals"`, "freelife/apple/2694-fe0f.png", "Competition and acquisitions", `${rivalsFor(c.cat).length} rival chains · pressure ${Math.round(pressure(c.cat) * 100)}%`);
     h += `<div class="sec">Run it</div>`;
     h += row(`data-a="mgr"`, "freelife/apple/1f454.png", "Management", `Ops ${c.mgr.ops} · Marketing ${c.mgr.mkt} · Finance ${c.mgr.fin}`);
     h += row(`data-a="fin"`, "freelife/apple/1f4b5.png", "Finance", c.pub ? "Loans, buybacks and your shares" : "Loans, investors, cash, IPO");
     h += row(`data-a="pay"`, "freelife/apple/1f4b8.png", `Payout: ${PAY.find((p) => p[1] === c.pay)[0]}`, "Tap to change the dividend policy");
     h += row(`data-a="sell"`, "freelife/apple/1f4b0.png", "Sell the company", "Ask the market for offers");
-    openScreen(cname(c).toUpperCase().slice(0, 24), openEmpire, h);
+    openScreen(cname(c).toUpperCase().slice(0, 24), back, h);
     sList.querySelectorAll("[data-a]").forEach((el) => {
       el.onclick = () => {
         const a = el.dataset.a;
-        if (a === "expand") expandCard(c);
+        if (a === "software") window.EverLifeSoftware?.open();
+        else if (a === "expand") expandCard(c);
         else if (a === "prod") openProducts(c);
         else if (a === "mkt") {
           c.mkt = (c.mkt + 1) % 3;
@@ -751,11 +772,13 @@
   function sellCard(c) {
     const v = value(c);
     const bids = [0.88, 1.02, 1.22].map((f) => rN(v * f * (0.95 + rnd() * 0.1)));
-    const buyers = ["a regional chain", "a private equity firm", "a competitor"];
+    const buyers = [c.cat === "software" ? "a technology group" : "a regional chain", "a private equity firm", "a competitor"];
     const sellFor = (b) => () => {
+      if (!E().cos.includes(c)) return;
       earn(b * c.own);
       E().cos = E().cos.filter((x) => x !== c);
       logLine(`I sold ${c.name} for ${usdf(b * c.own)}.`);
+      if (c.cat === "software") saveLife();
       note("Sold", `${c.name} is no longer yours. You pocketed ${usdf(b * c.own)}.`, openEmpire);
     };
     ccard(c, {
@@ -957,15 +980,19 @@
   }
 
   function yearCo(c, out) {
+    const isSoftware = c.cat === "software";
+    if (isSoftware && (yearNow() < 1990 || c.softwareYear === yearNow() || !window.EverLifeSoftware)) return;
+    const software = isSoftware ? window.EverLifeSoftware.finances(c) : null;
+    if (isSoftware) c.softwareYear = yearNow();
     const C = C_(c);
     const k = K();
     const E_ = E();
     for (const f of c.stock) c.hype[f] = cl((c.hype[f] ?? 60) + ri(-14, 12), 10, 100);
     const prod = C.catalog && CATALOG[C.catalog] ? 0.82 + 0.5 * Math.min(1, c.stock.length / 3) * (avgHype(c) / 100) : 1;
     const comp = 1 - pressure(c.cat) * 0.22 + c.mgr.mkt * 0.025 + [0, 0.02, 0.05][c.mkt];
-    const rev = C.rev * k * Math.pow(c.locs, 0.94) * (0.55 + (c.rep / 100) * 0.75) * STAGE_MUL[c.stage] * prod * comp * E_.eco * (0.92 + rnd() * 0.2);
+    const rev = software?.revenue ?? C.rev * k * Math.pow(c.locs, 0.94) * (0.55 + (c.rep / 100) * 0.75) * STAGE_MUL[c.stage] * prod * comp * E_.eco * (0.92 + rnd() * 0.2);
     const margin = C.margin + c.mgr.ops * 0.012 - (c.franchise ? 0.06 : 0) - (c.union ? 0.012 : 0);
-    const opProfit = rev * margin;
+    const opProfit = software ? rev - software.cost : rev * margin;
     const marketing = rev * [0, 0.02, 0.05][c.mkt];
     const wages = (c.mgr.ops ? salary(c.mgr.ops) : 0) + (c.mgr.mkt ? salary(c.mgr.mkt) : 0) + (c.mgr.fin ? salary(c.mgr.fin) : 0);
     const interest = c.debt * 0.08 * (1 - c.mgr.fin * 0.1);
@@ -1004,14 +1031,16 @@
       later(() => note("Bankruptcy", `${c.name} could not pay its debts and closed. You lose your investment.`));
       return;
     }
-    if (rnd() < 0.6) {
+    if (!isSoftware && rnd() < 0.6) {
       const e = pickEvent(c);
       e && later(() => e.run(c));
     }
   }
 
   function tick(force) {
-    if (!enabled()) return;
+    const retail = enabled();
+    if (yearNow() < 1990) return;
+    if (!retail && (state.dead || !state.empire?.cos?.some(company => company.cat === "software"))) return;
     const E_ = E();
     if (E_.tickAge === state.age && !force) return;
     E_.tickAge = state.age;
@@ -1024,64 +1053,46 @@
         if (r.strength < 12) arr[i] = { name: `${pick(PRE)} ${pick(NOUN[cat])}`, strength: ri(30, 55), locs: ri(2, 10) };
       });
     });
-    refreshMarket();
+    if (retail) refreshMarket();
     const out = { rev: 0, profit: 0, div: 0 };
     for (const c of E_.cos.slice()) {
+      if (c.cat === "software" && c.softwareYear === yearNow()) continue;
+      if (!retail && c.cat !== "software") continue;
       try {
         yearCo(c, out);
       } catch (e) {
         warn("yearCo", e);
       }
     }
-    if (E_.cos.length) {
+    if (E_.cos.some(company => company.cat !== "software")) {
       logLine(`My companies made ${money(out.profit)} this year${out.div ? ` and paid me ${money(out.div)} in dividends` : ""}.`);
       later(() => note("Business Empire", `Your share of the profit: ${money(out.profit)}. Dividends paid to you: ${money(out.div)}. Your stake is worth ${money(tot())}.${E_.eco < 0.9 ? " The economy is in a slump." : ""}`));
     }
   }
 
   // ------------------------------------------------------------------ boot
-  function inject() {
-    if (!enabled() || sTitle.textContent !== "BUSINESS" || document.getElementById("flEmpRow")) return;
-    const E_ = E();
-    const n = E_.cos.length;
-    const html =
-      `<div class="sec" id="flEmpRow">Business Empire</div>` +
-      row(`data-emp="open"`, "freelife/apple/1f3e2.png", "Your empire", n ? `${n} compan${n === 1 ? "y" : "ies"} · stake ${money(tot())}` : "Chains, franchises and shops. Start small, think big.") +
-      row(`data-emp="market"`, "freelife/apple/1f4b0.png", "Businesses for sale", "Make an offer on a shop or a franchise") +
-      row(`data-emp="found"`, "freelife/apple/1f3d7-fe0f.png", "Start a company", "Clothing, sneakers, food, gyms, dealerships...");
-    sList.insertAdjacentHTML("afterbegin", html);
-    sList.querySelectorAll("[data-emp]").forEach((el) => {
-      el.onclick = () => {
-        try {
-          play("choice");
-        } catch {}
-        refreshMarket();
-        const a = el.dataset.emp;
-        a === "open" ? openEmpire() : a === "market" ? openMarket() : openFound();
-      };
-    });
-  }
   function boot() {
     if (typeof state === "undefined" || typeof openBusiness !== "function" || typeof jCard !== "function" || !document.getElementById("ageBtn") || typeof sList === "undefined") return setTimeout(boot, 150);
-    const orig = window.openBusiness;
-    window.openBusiness = function () {
-      const r = orig.apply(this, arguments);
-      try {
-        inject();
-      } catch (e) {
-        warn("inject", e);
+    document.getElementById("ageBtn").addEventListener("click", () => {
+      const studio = state.empire?.cos?.find(company => company.cat === "software");
+      if (!state.dead && studio && yearNow() >= 1990 && studio.softwareYear !== yearNow()) {
+        try {
+          const result = { rev: 0, profit: 0, div: 0 };
+          yearCo(studio, result);
+          logLine(`My software studio reported ${money(result.profit)} in profit for my share this year${result.div ? ` and paid ${money(result.div)} in dividends` : ""}.`);
+          saveLife();
+        } catch (error) {
+          warn("software accounts", error);
+        }
       }
-      return r;
-    };
-    document.getElementById("ageBtn").addEventListener("click", () =>
       setTimeout(() => {
         try {
           tick();
         } catch (e) {
           warn("tick", e);
         }
-      }, 1300),
-    );
+      }, 1300);
+    });
     // Occupation -> Special Careers -> "Business" job pack used to say "not available": open the empire instead
     const origSpecial = window.openSpecialCareers;
     if (typeof origSpecial === "function")
@@ -1095,10 +1106,7 @@
               try {
                 play("choice");
               } catch {}
-              if (!enabled()) return note("Not yet", "Business Empire opens at 18, from 1990 on.");
-              refreshMarket();
-              openEmpire();
-              sBack.onclick = () => (typeof openSpecialCareers === "function" ? openSpecialCareers() : screen.classList.remove("open"));
+              openEmpire(openSpecialCareers);
             };
           }
         } catch (e) {
@@ -1110,6 +1118,19 @@
     console.log("[bizempire] loaded");
   }
 
-  window.FL_EMP = { open: openEmpire, tick: () => tick(true), state: E, EVENTS, CATS, CATALOG, makeCo, makeListing, value, myValue, yearCo };
+  function startSoftwareCompany(cost) {
+    if (state.dead || state.prison || state.age < 18 || yearNow() < 1990) return null;
+    const companies = E().cos;
+    const existing = companies.find(company => company.cat === "software");
+    if (existing) return existing;
+    if (companies.length >= 8 || !spend(cost)) return null;
+    const company = makeCo({ cat: "software", name: "Independent Software Studio", city: state.city, icon: CATS.software.icons[0], rep: 35 });
+    companies.push(company);
+    return company;
+  }
+
+  window.FL_EMP = { open: openEmpire, tick: () => tick(true), state: E, EVENTS, CATS, CATALOG, makeCo, makeListing, value, myValue, yearCo,
+    startSoftwareCompany, openSoftwareCompany: openCo, fundSoftwareUpdate: (company, cost) => E().cos.includes(company) && payCo(company, cost),
+  };
   boot();
 })();

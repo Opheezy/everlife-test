@@ -447,6 +447,15 @@
         const e = state.job,
           t = nextRank();
         if (!t) return;
+        const requirement = window.EverLifeFields?.jobRequirement(t.t);
+        if (requirement) {
+          if (e.researchPromotionNotice !== state.age) {
+            e.researchPromotionNotice = state.age;
+            say(`I need ${requirement} before I can be promoted to ${t.t}.`);
+            whenClear(() => notice("Research promotion", `This promotion requires ${requirement}.`, null, !0));
+          }
+          return;
+        }
         const a = { t: e.t, pay: e.pay };
         Object.assign(e, {
           t: t.t,

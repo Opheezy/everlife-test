@@ -22,7 +22,7 @@ window.createEverlifeInspector = function({current,asset,picker,refresh,paths,up
     if(redraw)draw();refresh();
   }
   function assign(path,key="asset") {
-    if(path && ["asset","texture","frame"].includes(key) && (!effective().mode || effective().mode==="original" || effective().mode==="transparent"))source(true).mode="skin";
+    if(path && (!effective().mode || effective().mode==="original" || effective().mode==="transparent"))source(true).mode="skin";
     set(key,path,true); library();
   }
   function group(title,fields,open=false) {
@@ -55,21 +55,68 @@ window.createEverlifeInspector = function({current,asset,picker,refresh,paths,up
         if(value==="")value=null;
         else if(api.ranges[key])value=Number(value);
         else if(value==="true"||value==="false")value=value==="true";
-        set(key,value,key==="mode");
+        set(key,value,key==="mode" || key==="textBoxMode");
       };
       label.append(input);parent.append(label);
     };
+  }
+  function statisticTextColor(parent) {
+    const defaultInk=api.settings(current(),"stats",scope.value||"shared").ink||current().text;
+    const row=el("div");
+    row.className="inspector-color";
+    const label=el("label","Text color (hex)");
+    const hex=el("input");
+    hex.type="text";
+    hex.dataset.setting="ink";
+    hex.value=source()?.ink??"";
+    hex.placeholder=effective().ink??defaultInk;
+    const swatch=el("input");
+    swatch.type="color";
+    swatch.setAttribute("aria-label","Pick statistic label text color");
+    swatch.value=effective().ink??defaultInk;
+    hex.oninput=()=>{
+      const value=hex.value.trim().replace(/^#/,"");
+      if(!value){
+        set("ink",null);
+        swatch.value=effective().ink??defaultInk;
+      } else if(/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)){
+        const color="#"+(value.length===3?[...value].map(char=>char+char).join(""):value);
+        set("ink",color);
+        swatch.value=color;
+      }
+    };
+    hex.onchange=()=>{hex.value=source()?.ink??"";};
+    swatch.oninput=()=>{
+      hex.value=swatch.value;
+      set("ink",swatch.value);
+    };
+    label.append(hex);
+    row.append(label,swatch);
+    parent.append(row);
   }
   const bool=[["true","Yes"],["false","No"]];
   function draw() {
     panel.replaceChildren();
     const p=api.parts[select.value],s=effective();
     const journal=p.type==="journal",button=p.type==="button";
+    const statControl=api.statControl(select.value);
+    const statText=statControl==="statLabel" || statControl==="statValue";
+    const statBar=statControl==="statTrack" || statControl==="statFill";
     const modes=[["original","Original"],["skin",journal?"Artwork journal":"PNG skin"],["full",journal?"Layered journal":"Full image"],["transparent","Transparent"],["nine","Nine-slice"]];
     field("mode","Rendering",modes)(panel);
-    panel.append(picker("Surface artwork",s.asset,path=>assign(path)));
+    if(select.value==="occupation") {
+      group("Surface artwork",[
+        node=>node.append(picker("Default artwork",s.asset,path=>assign(path))),
+        ...Object.entries(api.occupationArtwork).map(([key,{label}])=>
+          node=>node.append(picker(label+" artwork",s[key],path=>assign(path,key)))
+        )
+      ],true);
+    }else panel.append(picker("Surface artwork",s.asset,path=>assign(path)));
     panel.append(action("Remove original visual styling",()=>{
-      const x=source(true);x.mode=s.asset?(s.mode==="nine"?"nine":"skin"):"transparent";
+      const hasArtwork=s.asset || s.texture || s.frame ||
+        (button && Object.keys(api.states).some(key=>s[key])) ||
+        (select.value==="occupation" && Object.keys(api.occupationArtwork).some(key=>s[key]));
+      const x=source(true);x.mode=hasArtwork?(s.mode==="nine"?"nine":"skin"):"transparent";
       for(const key of ["keepColor","keepGradient","keepRadius","keepShadow","keepBorder","keepDecor"])x[key]=false;
       delete x.backColor;draw();refresh();
     }),action("Reset this component"+(scope.value?" on "+scope.value:""),()=>{
@@ -86,17 +133,35 @@ window.createEverlifeInspector = function({current,asset,picker,refresh,paths,up
       ...["top","right","bottom","left"].map(k=>field(k,"Inset "+k+" (px)")),field("gap","Spacing (px)")
     ]);
     group("Content and typography",[
-      ...(p.icon?[field("hideIcon","Hide icon",bool),field("iconSize","Icon size (px)"),field("iconColor","Icon color (#hex)"),field("iconX","Icon X (px)"),field("iconY","Icon Y (px)")]:[]),
+      ...(p.icon?[field("hideIcon","Hide icon",bool),field("iconSize","Icon size (px)"),
+        ...(statText?[]:[field("iconColor","Icon color (#hex)")]),
+        field("iconX","Icon X (px)"),field("iconY","Icon Y (px)")]:[]),
       ...(button?[field("hideLabel","Hide label",bool)]:[]),
-      ...(p.label?[field("labelX","Label X (px)"),field("labelY","Label Y (px)")]:[]),
-      field("ink","Text color (#hex)"),field("fontSize","Font size (px)"),field("font","Font",["inherit","serif","sans-serif","monospace"]),field("weight","Weight",["normal","bold","600","800"]),field("align","Text alignment",["left","center","right"])
-    ]);
+      ...(statText?[field("labelX","Text X (px)"),field("labelY","Text Y (px)")]:
+        p.label?[field("labelX","Label X (px)"),field("labelY","Label Y (px)")]:[]),
+      statControl==="statLabel"?statisticTextColor:field("ink","Text color (#hex)"),
+      field("fontSize","Font size (px)"),field("font","Font",["inherit","serif","sans-serif","monospace"]),field("weight","Weight",["normal","bold","600","800"]),field("align","Text alignment",["left","center","right"])
+    ],statText);
+    if(statBar)group("Bar position and size",[
+      ...(statControl==="statTrack"?[field("barX","Bar X (px)"),field("barY","Bar Y (px)"),field("barWidth","Bar width (px)")]:[]),
+      field("barHeight",statControl==="statTrack"?"Bar height (px)":"Fill height (px)"),
+      field("backColor",statControl==="statTrack"?"Track color (#hex)":"Fill color (#hex)")
+    ],true);
     if(journal)group("Scrollable text area",[
-      field("textX","Text X (px, positive moves right)"),
-      field("textY","Text Y (px, positive moves down)"),
+      field("textBoxMode","Text layout",[["legacy","Original layout"],["inset","Independent text box"]]),
+      ...(s.textBoxMode==="inset"?[
+        node=>node.append(el("p","Inset each edge from the artwork panel. Larger values bring that edge inward.")),
+        field("textBoxTop","Top inset (%)"),field("textBoxLeft","Left inset (%)"),
+        field("textBoxRight","Right inset (%)"),field("textBoxBottom","Bottom inset (%)"),
+        field("textBoxPadding","Space inside text box (px)"),
+        field("textBoxRadius","Text box corner radius (px)")
+      ]:[
+        field("textX","Text X (px, positive moves right)"),
+        field("textY","Text Y (px, positive moves down)"),
+        field("overlayClearance","Overlay clearance (px, blank = automatic)"),
+        field("textWidth","Text width (px)"),field("textHeight","Scroll area height (px)")
+      ]),
       field("textLayer","Text Z (layer)",[["front","In front of artwork"],["behind","Behind artwork"]]),
-      field("overlayClearance","Overlay clearance (px, blank = automatic)"),
-      field("textWidth","Text width (px)"),field("textHeight","Scroll area height (px)"),
       field("fontSize","Text size (px)"),field("ink","Text color (#hex)"),
       field("font","Text font",["inherit","serif","sans-serif","monospace"]),
       node=>node.append(picker("Upload text font (WOFF2, WOFF, TTF, OTF)",s.fontAsset,path=>set("fontAsset",path,true))),
@@ -108,9 +173,12 @@ window.createEverlifeInspector = function({current,asset,picker,refresh,paths,up
       node=>node.append(picker("Texture",s.texture,path=>assign(path,"texture"))),
       node=>node.append(picker("Independent frame",s.frame,path=>assign(path,"frame"))),
       field("slices","Slices · top right bottom left"),field("thickness","Edge thickness (px)"),field("repeat","Edge pattern",["stretch","repeat","round"]),field("emptyCenter","Transparent center",bool),
-      field("backColor","Base color (#hex)"),...["Color","Gradient","Border","Radius","Shadow","Decor"].map(k=>field("keep"+k,"Keep original "+k.toLowerCase(),bool))
+      ...(statBar?[]:[field("backColor","Base color (#hex)")]),
+      ...["Color","Gradient","Border","Radius","Shadow","Decor"].map(k=>field("keep"+k,"Keep original "+k.toLowerCase(),bool))
     ]);
-    if(button)group("Interaction artwork",Object.keys(api.states).map(k=>node=>node.append(picker(k,s[k],path=>assign(path,k)))));
+    if(button)group("Interaction artwork",Object.keys(api.states).map(k=>
+      node=>node.append(picker(k[0].toUpperCase()+k.slice(1),s[k],path=>assign(path,k)))
+    ));
     highlight();
   }
   function library(){
@@ -138,6 +206,9 @@ window.createEverlifeInspector = function({current,asset,picker,refresh,paths,up
     if(!sheet){sheet=doc.createElement("style");sheet.id="studio-guides";doc.head?.append(sheet);}
     const selector=api.parts[select.value].selector;
     sheet.textContent=get("guides").checked?(selector==="&"?".phone":".phone "+selector)+"{outline:2px dashed #42e6cd!important;outline-offset:-2px!important}":"";
+    if(get("guides").checked && select.value==="journal") {
+      sheet.textContent+=".evl-journal-panel > #log{outline:2px dashed #ffc851!important;outline-offset:-2px!important}";
+    }
   }
   function bindPreview(doc) {
     highlight();

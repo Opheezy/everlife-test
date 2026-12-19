@@ -41,7 +41,7 @@
           e("settings", t("gear"), "Settings", "", CHEV, "") +
           e("themes", t("moon-crescent"), "Themes", "") +
           e("redeem", t("star"), "Redeem Code", "Redeem a gift code", DOTS) +
-          '<div class="mm-foot">EverLife v1<br>Made by Blockboyy<br>The world is yours.</div>';
+          '<div class="mm-foot" data-evl-main-footer>EverLife v1<br>Made by Blockboyy<br>The world is yours.</div>';
         const o = document.querySelector(".phone"),
           n = o.classList.contains("flui") && !o.classList.contains("y2018");
         if (n) {
@@ -2239,6 +2239,13 @@
               `You are now ${u}${t ? `, ${s}'s ${t}` : ""}.<br><br>${s}'s life was saved. You can switch back any time from My Lives.`,
             ]);
         }
+        if (a && n === "child") {
+          const archive = window.EverLifeResearchLegacy?.makeArchive();
+          if (archive?.length) {
+            h.researchArchive = archive;
+            h.intro.push("I received the family's research archive and can read it through Research &amp; Innovation.");
+          }
+        }
         const w = {
           g: c,
           first: e.first,
@@ -2405,6 +2412,7 @@
         const a = document.querySelector(".phone"),
           o = document.createElement("div");
         (o.id = "nlm"),
+          (o.dataset.evlWorldPicker = "1"),
           o.classList.add("nl-v2"),
           a.append(o),
           (o.style.opacity = 0),
@@ -2420,21 +2428,13 @@
             return (t.beard = 0), (t.accRoll = t.hatRoll = 1), t;
           },
           r = chance(0.5) ? "m" : "f",
-          i = (e) => {
-            const t = (window.CITIES && CITIES[e]) || [COUNTRIES[e][1]];
-            return t[Math.floor(Math.random() * t.length)];
-          },
-          l = (() => {
-            try {
-              return localStorage.getItem("bitlifepp-spawn");
-            } catch {
-              return null;
-            }
-          })(),
-          c =
-            l && COUNTRIES[l]
-              ? l
-              : Object.keys(COUNTRIES)[Math.floor(Math.random() * Object.keys(COUNTRIES).length)],
+          initialYear = rint(1990, 2026),
+          world = window.EverLifeWorld,
+          originOptions = world.countries(initialYear),
+          preferred = (() => { try { return localStorage.getItem("bitlifepp-spawn"); } catch { return null; } })(),
+          origin = originOptions.find(place => place.id === preferred || place.regions.some(area => area.country === preferred)) || pickR(originOptions),
+          startPlace = world.selection(origin, origin.regions.find(area => area.country === preferred) || pickR(origin.regions)),
+          c = startPlace.country,
           d = {
             g: r,
             first: uname(r, c),
@@ -2444,14 +2444,50 @@
             species: "human",
             nkRuling: !1,
             country: c,
-            city: i(c),
-            usState: null,
+            city: startPlace.city,
+            worldRegion: startPlace.worldRegion,
+            usState: startPlace.usState,
+            year: initialYear,
+            era: null,
             talent: null,
             attrs: null,
             royal: null,
+            birthClass: null,
           },
           u = t;
-        if (d.country === "us") d.usState = window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null;
+        if (!u) {
+          // Heritage uses the actual New Life draft, independently of the active save.
+          o.evlBirthDraft = d;
+          o.evlRefreshBirth = () => x(0);
+        }
+        let catalogYear = initialYear;
+        let catalog = originOptions;
+        const birthCatalog = () => {
+          if (catalogYear !== d.year) { catalogYear = d.year; catalog = world.countries(d.year); }
+          return catalog;
+        };
+        const setPlace = place => {
+          if (!place) return;
+          const changedCountry = d.country !== place.country;
+          Object.assign(d, { country: place.country, city: place.city, worldRegion: place.worldRegion, usState: place.usState });
+          if (changedCountry) {
+            if (!d.typed) { d.first = uname(d.g, d.country); d.last = ulast(d.country); }
+            if (!ROYAL_LANDS.includes(d.country)) d.royal = null;
+          }
+        };
+        const freshPlace = group => {
+          const area = pickR(group.regions);
+          return world.selection(group, area, pickR(area.cities));
+        };
+        const setBirthYear = year => {
+          d.year = year;
+          d.era = year < 1900 ? "1800s" : null;
+          const options = birthCatalog();
+          const same = world.find(options, d.country, d.city, d.worldRegion);
+          const nearby = options.find(group => group.regions.some(area => area.country === d.country));
+          setPlace(same || freshPlace(nearby || options.find(group => group.id === "us") || options[0]));
+        };
+        const birthplace = () => world.location(d, d.year);
         u &&
           (o.classList.add("nl-edit"),
           Object.assign(d, {
@@ -2535,6 +2571,7 @@
                 country: d.country,
                 city: d.city,
                 usState: d.usState || null,
+                worldRegion: d.worldRegion,
                 talent: d.talent,
                 species: d.species || "human",
                 nkRuling: "kp" === d.country && !!d.nkRuling,
@@ -2559,9 +2596,10 @@
                 ...e,
               };
             o.lookMods = ["hairPack", ...TAT_GANGS.map((e) => e.mod)].filter((e) => mods[e]);
+            window.HeritageMod?.prepareBirth?.(o);
             const n = () => {
               try {
-                localStorage.setItem("bitlifepp-pick", JSON.stringify(o)),
+                localStorage.setItem("bitlifepp-pick", JSON.stringify({ ...o, birthArrival: true })),
                   localStorage.removeItem(ACTIVE_KEY);
               } catch {}
               blReload();
@@ -2571,6 +2609,11 @@
           $ = (e, t, a) =>
             `<button class="nl-btn ${"f" === d.g ? "c-pink" : "c-blue"} nl-two" data-go="${e}"><b>${t}</b><small>${a}</small></button>`,
           S = '<img class="nl-god" src="newlife/godmode.png" alt="God Mode">',
+          birthClassHelp = () => ({
+            high: d.era === "1800s" ? "Wealthy family with starting savings." : "Born to a famous parent. A trust fund is possible.",
+            middle: "An ordinary family without the famous or struggling start.",
+            low: "Born into a struggling family.",
+          })[d.birthClass] || "Pick a class for your new life, or leave it random.",
           x = (t = 0) => {
             if (u)
               return ((e = 0) => {
@@ -2625,7 +2668,7 @@
             <h2>${m(d.first)} ${m(d.last)}</h2>
             <div class="nl-meta">
               <span><span class="nl-sym">${"f" === d.g ? "&#9792;" : "&#9794;"}</span>${"f" === d.g ? "Female" : "Male"}</span>
-              <span>${p(`flags/${d.country}.png`)}${m(COUNTRIES[d.country][0])}</span>
+              <span>${p(birthplace().flag)}${m(birthplace().name)}</span>
               <span>${d.year ? `Born ${d.year}` : "Age 0"}</span>
             </div>
           </div>
@@ -2641,9 +2684,9 @@
         <section class="nl-section">
           <h3 class="nl-sec-title">Origin</h3>
           <div class="nl-cards">
-            ${$("country", `${p(`flags/${d.country}.png`)}${m(COUNTRIES[d.country][0])}`, "Country")}
-            ${$("city", `${p(`flags/${d.country}.png`)}${m(d.city)}`, "City")}
-            ${$("year", `${p("emoji/1f4c5.png")}${d.year || "Random"}`, "Birth Year")}
+            ${$("year", `${p("emoji/1f4c5.png")}${d.year}`, "Birth Year")}
+            ${$("country", `${p(birthplace().flag)}${m(birthplace().name)}`, "Country or Territory")}
+            ${$("city", `${p(birthplace().localFlag || birthplace().flag)}${m([birthplace().city, birthplace().region].filter(Boolean).join(", "))}`, "Region & City")}
           </div>
         </section>
         <section class="nl-section">
@@ -2659,9 +2702,18 @@
           <h3 class="nl-sec-title">Status</h3>
           <div class="nl-cards">
             ${ROYAL_LANDS.includes(d.country) ? `<button class="nl-btn c-purple nl-two" data-go="royal"><b>${p(d.royal ? ROY_RANKS[d.royal].ico : "royal/broom.png")}${d.royal ? royWord(d.royal, d.g) : "Commoner"}<img class="nl-god nl-god-w" src="royal/godmode.png" alt="God Mode"></b><small>Royal Status</small></button>` : ""}
-            ${"kp" === d.country ? `<button class="nl-btn c-purple nl-two" data-go="nkfam"><b>${p(`flags/${d.country}.png`)}${d.nkRuling ? "Child of the Leader" : "Ordinary Citizen"}</b><small>National Status</small></button>` : ""}
+            ${"kp" === d.country ? `<button class="nl-btn c-purple nl-two" data-go="nkfam"><b>${p(birthplace().flag)}${d.nkRuling ? "Child of the Leader" : "Ordinary Citizen"}</b><small>National Status</small></button>` : ""}
           </div>
         </section>` : ""}
+        <section class="nl-section" aria-labelledby="nl-birth-class-title">
+          <h3 class="nl-sec-title" id="nl-birth-class-title">Birth Class</h3>
+          <div class="nl-class-options">
+            ${[["high", "High Class"], ["middle", "Middle Class"], ["low", "Low Class"]].map(([value, label]) =>
+              `<button type="button" class="nl-btn nl-class" data-birth-class="${value}" aria-pressed="${d.birthClass === value}">${label}</button>`
+            ).join("")}
+          </div>
+          <p class="nl-class-help">${birthClassHelp()}</p>
+        </section>
         <section class="nl-section nl-modes">
           <h3 class="nl-sec-title">Special Starting Modes</h3>
           <div class="nl-mode-grid">
@@ -2678,7 +2730,7 @@
               av && av.replaceWith(npcFace({ ...d.look, accRoll: 0, hatRoll: 0, beard: "m" === d.g ? d.look.wantBeard || 0 : 0 }, d.g, 25, "happy", "nl-avatar"));
             } catch {}
             const o = {
-              start: () => k(),
+              start: () => k(d.birthClass ? { birthClass: d.birthClass } : {}),
               million: () => k({ money: 1e6 }),
               famous: () => k({ famous: !0 }),
               genes: I,
@@ -2698,13 +2750,24 @@
               const t = e.dataset.go;
               "start" === t || "million" === t || "famous" === t ? o[t]() : o[t](1);
             }),
+              w("[data-birth-class]", (button) => {
+                const value = button.dataset.birthClass;
+                d.birthClass = d.birthClass === value ? null : value;
+                if (d.birthClass === "low" && (d.royal || d.nkRuling)) {
+                  d.royal = null;
+                  d.nkRuling = false;
+                  x();
+                  b.querySelector('[data-birth-class="low"]').focus({ preventScroll: true });
+                  return;
+                }
+                for (const option of page.querySelectorAll("[data-birth-class]"))
+                  option.setAttribute("aria-pressed", option.dataset.birthClass === d.birthClass);
+                page.querySelector(".nl-class-help").textContent = birthClassHelp();
+              }),
               w("[data-reroll]", () => {
                 (() => {
-                  const e = Object.keys(COUNTRIES);
-                  (d.g = chance(0.5) ? "m" : "f"),
-                    (d.country = e[Math.floor(Math.random() * e.length)]),
-                    (d.city = i(d.country)),
-                    (d.usState = d.country === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
+                  d.g = chance(0.5) ? "m" : "f";
+                  setPlace(freshPlace(pickR(birthCatalog())));
                     (d.first = uname(d.g, d.country)),
                     (d.last = ulast(d.country)),
                     (d.typed = !1),
@@ -2716,7 +2779,6 @@
                       ]),
                     )),
                     (d.talent = null),
-                    (d.year = d.era = null),
                     (d.royal = null);
                 })(),
                   x();
@@ -2724,19 +2786,19 @@
           },
           C = (e = 0) => {
             const t = v(
-              `${f()}<div class="nl-panel">${g("Birth Year", "Pick the year you're born (1800-1899 or 1980-2026)!", "emoji/1f4c5.png")}\n        <div class="nl-form"><label>Birth Year</label><input id="nlYear" type="number" inputmode="numeric" min="1800" max="2026" placeholder="Random" value="${d.year || ""}"></div></div>\n        ${y('data-y="save"', "green nl-save", "Save")}${y('data-y="random"', "yellow", `${p("emoji/1f3b2.png")}Random year`)}`,
-              x,
-              e,
-            );
-            w("[data-y]", (e) => {
-              if ("random" === e.dataset.y) return (d.year = d.era = null), x(-1);
-              let a = parseInt(t.querySelector("#nlYear").value, 10);
-              Number.isFinite(a) &&
-                ((a = Math.max(1800, Math.min(2026, a))),
-                a >= 1900 && a < 1980 && (a = a < 1940 ? 1899 : 1980)),
-                (d.year = Number.isFinite(a) ? a : null),
-                (d.era = d.year && d.year < 1900 ? "1800s" : null),
+              `${f()}<div class="nl-panel">${g("Birth Year", "Choose a year from 1800 to 2026. Your birthplace choices follow this year.", "emoji/1f4c5.png")}<div class="nl-form"><label for="nlYear">Birth Year</label><input id="nlYear" type="number" inputmode="numeric" min="1800" max="2026" value="${d.year}"></div></div>
+              ${y('data-y="save"', "green nl-save", "Save Birth Year")}${y('data-y="1800"', "yellow", "Random year · 1800–1899")}${y('data-y="1900"', "blue", "Random year · 1900–1979")}${y('data-y="1980"', "purple", "Random year · 1980–2026")}`, x, e);
+            w("[data-y]", button => {
+              const selected = button.dataset.y;
+              const ranges = { 1800: [1800, 1899], 1900: [1900, 1979], 1980: [1980, 2026] };
+              const value = selected === "save" ? t.querySelector("#nlYear").valueAsNumber : rint(...ranges[selected]);
+              if (!Number.isInteger(value)) return t.querySelector("#nlYear").focus();
+              const prev = [d.country, d.city];
+              setBirthYear(Math.max(1800, Math.min(2026, value)));
+              if (prev[0] !== d.country || prev[1] !== d.city) {
                 x(-1);
+                b.querySelector('.nl-meta')?.insertAdjacentHTML('afterend', '<p class="nl-birth-note" role="status">Birthplace updated for the selected year. You can choose a different place below.</p>');
+              } else x(-1);
             });
           },
           I = (e = 0) => {
@@ -2764,96 +2826,35 @@
             a(e);
           },
           T = (e = 0) => {
-            const t = Object.keys(COUNTRIES).sort((e, t) => COUNTRIES[e][0].localeCompare(COUNTRIES[t][0]));
-            v(
-              `${f()}${g("Country", "Pick your country!")}` +
-                t
-                  .map((e, t) =>
-                    y(
-                      `data-c="${e}"`,
-                      NL_PICK_COLS[t % NL_PICK_COLS.length],
-                      `${p(`flags/${e}.png`)}${COUNTRIES[e][0]}`,
-                    ),
-                  )
-                  .join(""),
-              x,
-              e,
-            ),
-              w("[data-c]", (e) => {
-                const t = e.dataset.c;
-                t !== d.country &&
-                  ((d.country = t),
-                  (d.city = i(t)),
-                  (d.usState = t === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
-                  ROYAL_LANDS.includes(t) || (d.royal = null),
-                  d.typed || ((d.first = uname(d.g, t)), (d.last = ulast(t)))),
-                  x(-1);
-              });
+            const options = birthCatalog();
+            const page = v(`${f()}${g("Country or Territory", "Choose where to be born in " + d.year + ".")}<div class="nl-form"><label for="nlCountrySearch">Find a country or territory</label><input id="nlCountrySearch" type="search" placeholder="Search by name"></div>` +
+              options.map((place, i) => y(`data-c="${i}"`, NL_PICK_COLS[i % NL_PICK_COLS.length], `${p(place.flag)}${m(place.name)}`)).join(""), x, e);
+            page.querySelector("#nlCountrySearch").addEventListener("input", event => {
+              const query = event.target.value.trim().toLowerCase();
+              page.querySelectorAll("[data-c]").forEach(node => node.style.display = options[+node.dataset.c].name.toLowerCase().includes(query) ? "" : "none");
+            });
+            w("[data-c]", node => {
+              const next = options[+node.dataset.c];
+              const previous = world.find([next], d.country, d.city, d.worldRegion);
+              setPlace(previous || freshPlace(next));
+              A(next, 1, null, () => T(-1));
+            });
           },
-          A = (e, t = 0, sel = null) => {
-            const us = window.USStatesCities;
-            if (e === "us" && us && Array.isArray(us.states) && us.states.length) {
-              const known = new Set(us.cities ? us.cities() : []);
-              const extra = ((window.CITIES && CITIES.us) || []).filter((c) => !known.has(c));
-              const states = extra.length
-                ? us.states.concat([{ code: "__custom", name: "Other US Cities", cities: extra }])
-                : us.states;
-              const flag = (code) => (code === "__custom" ? "flags/us.png" : us.flag(code));
-              if (sel) {
-                const cities = sel.cities.slice().sort((a, b) => a.localeCompare(b));
-                v(
-                  `${f()}${g(sel.name, "Pick your city or town!")}` +
-                    cities
-                      .map((city, i) =>
-                        y(`data-i="${i}"`, NL_PICK_COLS[i % NL_PICK_COLS.length], `${p(flag(sel.code))}${m(city)}`),
-                      )
-                      .join(""),
-                  () => A(e, -1, null),
-                  t,
-                ),
-                  w("[data-i]", (node) => {
-                    (d.city = cities[+node.dataset.i]),
-                      (d.usState =
-                        sel.code === "__custom"
-                          ? window.BitLifeTaxEngine?.stateFor?.(d.city) || null
-                          : sel.code),
-                      x(-1);
-                  });
-                return;
-              }
-              v(
-                `${f()}${g("States & Cities", "Pick your state!")}` +
-                  states
-                    .map((st, i) =>
-                      y(`data-s="${i}"`, NL_PICK_COLS[i % NL_PICK_COLS.length], `${p(flag(st.code))}${m(st.name)}`),
-                    )
-                    .join(""),
-                x,
-                t,
-              ),
-                w("[data-s]", (node) => {
-                  A(e, 1, states[+node.dataset.s]);
-                });
-              return;
-            }
-            const a = ((window.CITIES && CITIES[e]) || [COUNTRIES[e][1]])
-              .slice()
-              .sort((e, t) => e.localeCompare(t));
-            v(
-              `${f()}${g("City", "Pick your place or city!")}` +
-                a
-                  .map((t, a) =>
-                    y(`data-i="${a}"`, NL_PICK_COLS[a % NL_PICK_COLS.length], `${p(`flags/${e}.png`)}${t}`),
-                  )
-                  .join(""),
-              x,
-              t,
-            ),
-              w("[data-i]", (node) => {
-                (d.city = a[+node.dataset.i]),
-                  (d.usState = e === "us" ? window.USStatesCities?.stateForCity?.(d.city) || window.BitLifeTaxEngine?.stateFor?.(d.city) || null : null),
-                  x(-1);
-              });
+          A = (choice = 0, direction = 0, area = null, parent = x) => {
+            const options = birthCatalog();
+            const place = typeof choice === "object" ? choice : options.find(item => item.id === birthplace().id);
+            if (!place) return T(1);
+            if (!area && place.regions.length === 1) area = place.regions[0];
+            const back = area && place.regions.length > 1 ? () => A(place, -1, null, parent) : parent;
+            const rows = area ? [...area.cities].sort((a, b) => a.label.localeCompare(b.label)) : place.regions;
+            v(`${f()}${g(m(area?.name || place.name), area ? "Pick your city or town in " + d.year + "." : "Pick a state, province, or region in " + d.year + ".")}` +
+              rows.map((item, index) => y(`data-location="${index}"`, NL_PICK_COLS[index % NL_PICK_COLS.length], `${p(world.localFlag(place, area || item, area ? item : null, d.year))}${m(item.label || item.name)}`)).join(""), back, direction || (typeof choice === "number" ? choice : 0));
+            w("[data-location]", node => {
+              const item = rows[+node.dataset.location];
+              if (!area) return A(place, 1, item, parent);
+              setPlace(world.selection(place, area, item));
+              x(-1);
+            });
           },
           M = (e = 0) => {
             v(
@@ -2869,7 +2870,9 @@
               e,
             ),
               w("[data-r]", (e) => {
-                (d.royal = e.dataset.r || null), x(-1);
+                d.royal = e.dataset.r || null;
+                if (d.royal && d.birthClass === "low") d.birthClass = null;
+                x(-1);
               });
           },
           L = (e = 0) => {
@@ -3518,7 +3521,9 @@
               e,
             ),
               w("[data-nkf]", (e) => {
-                (d.nkRuling = "1" === e.dataset.nkf), x(-1);
+                d.nkRuling = "1" === e.dataset.nkf;
+                if (d.nkRuling && d.birthClass === "low") d.birthClass = null;
+                x(-1);
               });
           };
         x();

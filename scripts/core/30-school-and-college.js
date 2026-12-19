@@ -1179,6 +1179,7 @@
         });
       }
       function openCollege() {
+        window.EVL_Athletics?.schoolSync();
         const e = state.school;
         if (!e || !e.college) return openOccupation();
         syncProfile(),
@@ -1210,6 +1211,7 @@
           ) +
           '<div class="sec">Activities</div>' +
           t("clubs", "xc/soccer.png", "Activities", "<span>Join an extracurricular activity</span>", CHEV) +
+          (window.EverLifeOccupation ? t("publicService", "emoji/1f3db-fe0f.png", "Public Service", "<span>Explore research and public service paths</span>", CHEV) : "") +
           t("class", "edu/pencil.png", "Class", sBar("Popularity", e.popularity), CHEV) +
           t("drop", "edu/drop.png", "Drop Out", `<span>Drop out of ${e.level.toLowerCase()}</span>`, DOTS) +
           t("faculty", "edu/faculty.png", "Faculty", "<span>Interact with your teachers</span>", CHEV) +
@@ -1222,6 +1224,7 @@
       }
       function collegeAction(e) {
         const t = state.school;
+        if ("publicService" === e) return play("choice"), window.EverLifeOccupation?.openPublicService(openCollege);
         if (t) {
           if ("class" === e) return openClass();
           if ("faculty" === e) return openFaculty();

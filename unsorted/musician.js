@@ -734,6 +734,7 @@
       r("concert", e("concert"), "Concert", "<span>Put on a live concert</span>") +
       r("disco", e("disc"), "Discography", "<span>View your discography</span>", CHEV, !n.releases.length) +
       r("practice", e("mic"), "Practice", "<span>Work on your skills</span>") +
+      r("awards", e("notes"), "Music Awards", `<span>${musicTrophyCount(n.awards?.length || 0)} on your shelf</span>`, CHEV) +
       r(
         "quit",
         "cars/ui-hand-waving.png",
@@ -752,6 +753,7 @@
       concert: oe,
       disco: z,
       practice: q,
+      awards: () => openMusicAwards(D),
       quit: se,
       tour: re,
     };
@@ -876,6 +878,138 @@
       [5e5, "Gold", "gold"],
     ],
     U = (e) => V.find((t) => e >= t[0]) || null;
+
+  // Award order matches the four trophy images per ceremony in musician/awards/.
+  const MUSIC_CEREMONIES = [
+    ["grammy", "Grammy Awards", 1959, 55],
+    ["ama", "American Music Awards", 1974, 40],
+    ["billboard", "Billboard Music Awards", 1990, 35],
+    ["vma", "MTV Video Music Awards", 1984, 45],
+    ["brit", "BRIT Awards", 1977, 50, ["Pop", "Rock", "Alternative"]],
+    ["bet", "BET Awards", 2001, 40, ["Rap", "Rhythm and Blues"]],
+    ["soultrain", "Soul Train Music Awards", 1987, 35, ["Rhythm and Blues", "Rap"]],
+    ["cma", "CMA Awards", 1967, 30, ["Country"]],
+    ["dove", "GMA Dove Awards", 1969, 25, ["Worship"]],
+    ["metal", "Metal Hammer Awards", 2003, 35, ["Heavy Metal", "Rock", "Alternative"]],
+    ["mama", "MAMA Awards", 1999, 30, ["K-Pop"]],
+    ["mercury", "Mercury Prize", 1992, 30, ["Alternative", "Folk"]],
+  ];
+  const MUSIC_AWARD_CATEGORIES = ["Best New Artist", "Best Song", "Best Album", "Artist of the Year"];
+
+  function musicNominations(music, year, age, ceremony) {
+    const [id, name, debut, minimum, genres] = ceremony;
+    const popularity = music.pop || 0;
+    if (year < debut || popularity < minimum || (genres && !genres.includes(music.genre))) return [];
+    const releases = music.releases || [];
+    const recent = releases.filter(release => release.age <= age && release.age >= age - 2);
+    const eligible = [
+      releases.length >= 1 && releases.length <= 3,
+      recent.some(release => release.single && !release.flop),
+      recent.some(release => !release.single),
+      popularity >= minimum + 15,
+    ];
+    return MUSIC_AWARD_CATEGORIES.filter((category, index) => eligible[index] &&
+      !music.awards?.some(award => award.id === id && award.cat === category)
+    ).map(cat => ({ id, name, cat, age, year }));
+  }
+
+  function musicTrophyCount(count) {
+    return count + (count === 1 ? " trophy" : " trophies");
+  }
+
+  function musicAward(award) {
+    const ceremony = MUSIC_CEREMONIES.findIndex(([id]) => id === award.id);
+    const category = MUSIC_AWARD_CATEGORIES.indexOf(award.cat);
+    const art = ceremony < 0 || category < 0 ? e("notes") :
+      e("awards/aw-" + String(ceremony * MUSIC_AWARD_CATEGORIES.length + category + 1).padStart(2, "0"));
+    return window.EverLifeAwards?.musicAward(award, art) || {
+      art, title: award.name, category: award.cat, year: award.year ?? state.birthYear + award.age,
+    };
+  }
+
+  function musicTrophies(awards) {
+    return awards.map(award => {
+      const { art, title, category, year } = musicAward(award);
+      return `<div style="text-align:center"><img src="${art}" alt="" width="72" height="72" style="object-fit:contain"><br><b>${category}</b><br><small>${title} · ${year}</small></div>`;
+    }).join("");
+  }
+
+  function trophyGrid(awards) {
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">${musicTrophies(awards)}</div>`;
+  }
+
+  function openMusicAwards(back) {
+    const awards = state.music?.awards || [];
+    syncProfile();
+    sTitle.textContent = "MUSIC AWARDS";
+    sSub.style.display = "none";
+    sBack.innerHTML = BACK_ICON;
+    sBack.onclick = back;
+    sList.innerHTML = awards.length
+      ? `<div class="sec">${musicTrophyCount(awards.length)} on your shelf</div>${trophyGrid([...awards].reverse())}`
+      : '<div class="sec">Your trophy shelf is empty.</div>';
+    screen.classList.add("open");
+    sList.scrollTop = 0;
+  }
+
+  function resolveMusicAwards(music, nominations) {
+    const sales = (music.releases || []).reduce((total, release) => total + (release.copies || 0), 0);
+    const skill = y(music.role);
+    const won = nominations.filter(({ id }) => {
+      const ceremony = MUSIC_CEREMONIES.findIndex(([key]) => key === id);
+      const odds = 0.1 + (music.pop || 0) / 180 + skill / 500 + Math.min(0.2, sales / 5e7) - ceremony / 100;
+      return chance(Math.max(0.03, Math.min(0.85, odds)));
+    });
+    const show = nominations[0].name;
+    if (won.length) {
+      (music.awards ||= []).push(...won);
+      music.pop = clamp((music.pop || 0) + won.length * rint(2, 4));
+      $();
+      renderStats();
+      say(`I won ${won.map(award => musicAward(award).category).join(", ")} at the ${show}.`);
+    } else {
+      say(`I went home without a trophy from the ${show}.`);
+    }
+    const results = nominations.map(award => `<li>${musicAward(award).category} · ${won.includes(award) ? "Won" : "Nominated"}</li>`).join("");
+    if (won.length) {
+      const trophies = won.map(musicAward);
+      jCard({ tag: "Music", title: trophies[0].title, iconSrc: trophies[0].art,
+        lead: `You won ${musicTrophyCount(won.length)} at the ${show}.<ul style="text-align:left">${results}</ul>`,
+        award: { entries: trophies, reveal: true },
+        choices: window.EverLifeAwards ? [["View Awards", () => window.EverLifeAwards.open()]] : [], ok: () => {} });
+    } else {
+      notice("Awards Results", `${show} · ${musicTrophyCount(won.length)} won`, null, !0, `<ul style="text-align:left">${results}</ul>`);
+    }
+    if (typeof saveLife === "function") saveLife();
+  }
+
+  function queueMusicAwards(music) {
+    const age = state.age;
+    const year = state.birthYear + age;
+    if (!music.signed || state.prison || music.awYear === age || (music.pop || 0) < 25) return;
+    music.awYear = age;
+    const eligible = MUSIC_CEREMONIES.map(ceremony => musicNominations(music, year, age, ceremony)).filter(list => list.length);
+    if (!eligible.length || !chance(0.75)) return;
+    const nominations = ne(pickR(eligible)).slice(0, 3);
+    const show = nominations[0].name;
+    let decided = false;
+    const current = () => state.music === music && state.age === age && !state.dead && !state.prison;
+    function decide(attend) {
+      if (decided || !current()) return;
+      decided = true;
+      if (attend) resolveMusicAwards(music, nominations);
+      else say(`I skipped the ${show}.`);
+    }
+    queuePopup(() => {
+      if (!current() || !h() || !music.signed) return;
+      jCard({
+        tag: "Music", iconSrc: e("notes"), title: "Awards Season",
+        lead: `The ${show} nominated you. Will you attend the ceremony?`,
+        rows: nominations.map(award => ["Nomination", musicAward(award).category]),
+        choices: [["Attend the ceremony", () => decide(true)], ["Skip it", () => decide(false)]],
+      });
+    });
+  }
   function J(a) {
     const o = p(),
       n = t[o.genre].subs;
@@ -1355,6 +1489,7 @@
         (t.pop = clamp((t.pop || 0) - rint(2, 6))),
         $(),
         t.band && chance(0.2) && (t.band.rel = clamp(t.band.rel - rint(1, 5)));
+      queueMusicAwards(t);
       const n = { label: t.label, role: t.role, band: t.band },
         r = state.age >= t.start + t.term,
         s = state.age > t.start && t.released !== state.age - 1;
@@ -1433,6 +1568,7 @@
     ),
     (window.MUSICIAN = {
       openMusician: C, openMusicJob: D, state: p,
+      awardRecords: () => (state.music?.awards || []).map(musicAward),
       offerSoundCloud({ genre, title, isValid, onDecision }) {
         const eligible = () => !state.dead && !state.prison && state.age >= 18 && !h() && !state.music?.signed && isValid();
         if (!eligible() || !Object.hasOwn(t, genre)) return;

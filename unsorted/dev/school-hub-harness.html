@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Stubbed game page for unsorted/everlife-school-hub.js. Serve the repo root over http and open
+     /unsorted/dev/school-hub-harness.html. Same <base> as game.html; openSchool/openCollege mimic core/29 and core/30. -->
+<base href="../">
+<link rel="stylesheet" href="../style/everlife-assets-home.css">
+<link rel="stylesheet" href="../style/everlife-school-hub.css">
+<style>
+html,body{margin:0;height:100%;background:#000;font-family:Nunito,system-ui,sans-serif}
+.phone{position:relative;height:100%;max-width:520px;margin:0 auto;background:#0d1b2a;display:flex;flex-direction:column}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#141518;visibility:hidden}
+.screen.open{visibility:visible}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(145deg,#503864,#110b1c);color:#fff}
+.s-head h2{margin:0;font-size:16px}
+.circ{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;display:grid;place-items:center;cursor:pointer}
+.s-list{flex:1;overflow-y:auto;padding:8px}
+.row{padding:10px 12px;color:#fff;display:flex;gap:10px;align-items:center;background:#222;margin:4px 0;border-radius:10px;cursor:pointer}.row img{width:34px;height:34px}
+.row .t{display:flex;flex-direction:column;flex:1}.row .t span{font-size:12px;color:#aaa}
+.sec{background:#222;color:#aaa;padding:4px 10px}
+.home{flex:1;color:#fff;padding:20px}
+</style></head><body>
+<div class="phone"><div class="home"><button id="tab">School</button></div>
+<div class="screen" id="screen"><div class="s-head"><div class="circ" id="sBack">x</div><h2 id="sTitle">X</h2></div><div class="s-sub" id="sSub"></div><div class="s-list" id="sList"></div></div></div>
+<script>
+const CHEV='<div class="chev">›</div>', DOTS="…";
+var state = {};
+const log = [];
+function play(){}
+const STAGES = [
+  { age: 8, school: { level: "Elementary School", type: "Public", name: "Maple Elementary", grades: 82, popularity: 60 } },
+  { age: 12, school: { level: "Middle School", type: "Public", name: "Lincoln Middle", grades: 31, popularity: 50 } },
+  { age: 16, school: { level: "High School", type: "Private", name: "St. Jude Academy", grades: 70, popularity: 22, club: "Chess" } },
+  { age: 19, school: { college: 1, level: "University", type: "Public", name: "State University", major: "Biology", grades: 66, popularity: 55, stress: 74, years: 4, start: 18 } },
+];
+function setStage(i) { state = { age: STAGES[i].age, money: 200, stats: { Smarts: 50, Happiness: 60 }, school: JSON.parse(JSON.stringify(STAGES[i].school)) }; }
+setStage(0);
+const SCHOOL_LEVELS = [{ min: 5, max: 10 }, { min: 11, max: 13 }, { min: 14, max: 17 }];
+const levelFor = a => SCHOOL_LEVELS.find(t => a >= t.min && a <= t.max);
+const yearsLeft = () => levelFor(state.age).max - state.age + 1;
+const nav = t => { log.push(t); sTitle.textContent = t; sList.innerHTML = '<div class="row">' + t + "</div>"; };
+const row = (attr, key, ico, b, s, extra = "") => `<div class="row" data-${attr}="${key}"><img src="school/${ico}.png"><div class="t"><b>${b}</b><span>${s}</span>${extra}</div>${CHEV}</div>`;
+function openSchool() {
+  const e = state.school;
+  if (e.college) return openCollege();
+  sTitle.textContent = "SCHOOL";
+  sBack.onclick = () => screen.classList.remove("open");
+  let h = row("s", "info", "logo", `${e.type} ${e.level}`, "Grades " + e.grades);
+  if (e.club) h += row("s", "myclub", "club", e.club, "Your club");
+  h += '<div class="sec">Activities</div>' + row("s", "change", "change", "Change Schools", "Transfer");
+  if (state.age >= 6 && state.age <= 17) h += row("s", "science", "science", "Youth Science Club", "Experiments");
+  if (state.age >= 12) h += row("s", "publicService", "ps", "Public Service", "Cadets");
+  if (state.age >= 11) h += row("s", "clubs", "clubs", "Extracurricular Activities", "Join a club");
+  if (state.age >= 14) h += row("s", "parttime", "job", "Part-Time Jobs", "Earn money");
+  if (state.age >= 12) h += row("s", "gigs", "gigs", "Freelance Gigs", "Side hustles");
+  h += row("s", "class", "class", "Class", "Popularity " + e.popularity) + row("s", "drop", "drop", "Drop Out", "Leave school") +
+    row("s", "faculty", "faculty", "Faculty", "Teachers") + row("s", "nurse", "nurse", "Nurse", "Feel better") +
+    row("s", "skip", "skip", "Skip School", "Ditch") + row("s", "study", "study", "Study Harder", "Hit the books");
+  sList.innerHTML = h;
+  sList.querySelectorAll("[data-s]").forEach(r => r.onclick = () => r.dataset.s === "info" ? nav("CARD") : nav("S:" + r.dataset.s));
+  screen.classList.add("open");
+}
+function openCollege() {
+  sTitle.textContent = "SCHOOL";
+  sBack.onclick = () => screen.classList.remove("open");
+  const e = state.school;
+  let h = row("cs", "info", "uni", e.level, "Grades " + e.grades) + row("cs", "schedule", "sched", "Schedule", "Stress " + e.stress) +
+    row("cs", "golden", "gold", "Golden Diploma", "Honors") + '<div class="sec">Activities</div>' + row("cs", "clubs", "clubs", "Clubs", "Join") +
+    row("cs", "publicService", "ps", "Public Service", "ROTC") + row("cs", "class", "class", "Class", "Popularity") +
+    row("cs", "drop", "drop", "Drop Out", "Leave") + row("cs", "faculty", "faculty", "Faculty", "Professors") +
+    row("cs", "nurse", "nurse", "Nurse", "Health") + row("cs", "skip", "skip", "Skip School", "Ditch") + row("cs", "study", "study", "Study Harder", "Books");
+  sList.innerHTML = h;
+  sList.querySelectorAll("[data-cs]").forEach(r => r.onclick = () => r.dataset.cs === "info" ? nav("CARD") : nav("C:" + r.dataset.cs));
+  screen.classList.add("open");
+}
+// cliques.js (loaded before the module): Cliques after clubs/change
+(() => { const p = window.openSchool; window.openSchool = function () { const t = p.apply(this, arguments); if (sTitle.textContent !== "SCHOOL" || state.school.college) return t; const a = sList.querySelector('[data-s="clubs"]') || sList.querySelector('[data-s="change"]'); a && a.insertAdjacentHTML("afterend", row("s", "cliques", "nerds", "Cliques", "Join a school clique")); const c = sList.querySelector('[data-s="cliques"]'); c && (c.onclick = () => nav("CLIQUES")); return t; }; })();
+// acting.js (loaded before the module): Special Careers before Class
+(() => { const p = window.openSchool; window.openSchool = function () { const e = p.apply(this, arguments); if (sTitle.textContent !== "SCHOOL" || state.age < 5) return e; const t = `<div class="row" id="kaRow"><img src="occ/special.png"><div class="t"><b>Special Careers</b><span>Find a special career</span></div>${CHEV}</div>`, a = sList.querySelector('[data-s="class"]'); a ? a.insertAdjacentHTML("beforebegin", t) : sList.insertAdjacentHTML("beforeend", t); document.getElementById("kaRow").onclick = () => nav("SPECIAL CAREERS"); return e; }; })();
+const screen = document.getElementById("screen");
+document.getElementById("tab").onclick = () => window.openSchool();
+</script>
+<script src="everlife-school-hub.js"></script>
+<script>
+// campus-life.js content pack (loaded later, wraps the module): Campus Life after clubs
+(() => { const o = window.openCollege; window.openCollege = function () { const r = o.apply(this, arguments); if (document.getElementById("flCampusSchool") || !state.school.college) return r; const c = sList.querySelector('[data-cs="clubs"]'); c && c.insertAdjacentHTML("afterend", '<div class="row" id="flCampusSchool" data-cs="campus"><img src="edu/university.png"><div class="t"><b>Campus Life</b><span>Greek life</span></div></div>'); document.getElementById("flCampusSchool").onclick = () => nav("CAMPUS"); return r; }; })();
+</script>
+</body></html>

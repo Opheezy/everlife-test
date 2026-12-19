@@ -1,3 +1,75 @@
+/* A fixed viewport layer keeps the effects above game artwork, even in desktop mode. */
+.evl-fame-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at top left, #ffbf483b, transparent 68%) top left / 110px 125px no-repeat,
+    radial-gradient(ellipse at top right, #ffbf483b, transparent 68%) top right / 110px 125px no-repeat,
+    radial-gradient(ellipse at bottom left, #ffbf483b, transparent 68%) bottom left / 110px 125px no-repeat,
+    radial-gradient(ellipse at bottom right, #ffbf483b, transparent 68%) bottom right / 110px 125px no-repeat;
+}
+
+.evl-fame-effects[hidden] { display: none; }
+
+.evl-fame-sweep {
+  position: absolute;
+  inset: 15% 0;
+  opacity: 0;
+  --fame-sweep-width: clamp(15px, 5%, 54px);
+  background:
+    radial-gradient(ellipse at left, #ffd37ac9, transparent 72%) left center / var(--fame-sweep-width) 100% no-repeat,
+    radial-gradient(ellipse at right, #ffd37ac9, transparent 72%) right center / var(--fame-sweep-width) 100% no-repeat;
+}
+
+.evl-fame-corner {
+  position: absolute;
+  width: clamp(18px, 5%, 52px);
+  height: 60px;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(4px, env(safe-area-inset-left));
+}
+
+.evl-fame-corner:nth-of-type(even) { left: auto; right: max(4px, env(safe-area-inset-right)); --fame-drift: -6px; }
+.evl-fame-corner:nth-of-type(n+3) { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
+.evl-fame-corner:nth-of-type(2) { --fame-delay: -3s; }
+.evl-fame-corner:nth-of-type(3) { --fame-delay: -5s; }
+.evl-fame-corner:nth-of-type(4) { --fame-delay: -1s; }
+
+.evl-fame-corner::before,
+.evl-fame-corner::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  top: 51%;
+  width: 6px;
+  height: 6px;
+  background: #ffe2a0;
+  box-shadow: 0 0 8px #f7bf59d6;
+  animation: evl-fame-glint 8s var(--fame-delay, 0s) ease-in-out infinite;
+}
+
+.evl-fame-corner::after {
+  left: 65%;
+  top: 74%;
+  width: 3px;
+  height: 3px;
+  animation-delay: calc(var(--fame-delay, 0s) - 2.2s);
+}
+
+@keyframes evl-fame-glint {
+  0%, 16% { opacity: .18; transform: rotate(45deg) translate(0, 0) scale(.6); }
+  38% { opacity: .9; }
+  63%, 100% { opacity: .18; transform: rotate(45deg) translate(var(--fame-drift, 6px), -10px) scale(.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evl-fame-sweep, .evl-fame-corner::after { display: none; }
+  .evl-fame-corner::before { animation: none; opacity: .35; transform: rotate(45deg); }
+}
+
 /* Accent the existing effect surfaces in EverLife's modern themes. */
 html.everlife-modern .phone.flui:not(.gold, .rainbow, .y2018, .halloween, .christmas, .famous-theme) {
   --evl-spark-line: linear-gradient(90deg, transparent, #a359e9 20%, #e7c7ff 50%, #c755cd 80%, transparent);

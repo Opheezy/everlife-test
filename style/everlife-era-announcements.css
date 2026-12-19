@@ -1,0 +1,32 @@
+/* The celebration uses the current era's existing dialog artwork and colors. */
+#ev .jcw[data-evl-era-announcement] {
+  --evl-era-celebration: #d5ad70;
+}
+#ev .jcw[data-evl-era-announcement="1980"] {
+  --evl-era-celebration: #df7bd9;
+}
+#ev .jcw[data-evl-era-announcement="2000"] {
+  --evl-era-celebration: #73d5e6;
+}
+#ev .jcw[data-evl-era-announcement] h4 {
+  padding: 10px 4px 12px;
+  background: linear-gradient(90deg, transparent, var(--evl-era-celebration), transparent) bottom center / 100% 1px no-repeat;
+}
+#ev .jcw[data-evl-era-announcement] h4 img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+#ev .jcw[data-evl-era-announcement] .lead {
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ev .jcw[data-evl-era-announcement] h4 img {
+    animation: evl-era-icon-arrive 550ms cubic-bezier(.2,.75,.22,1) both;
+  }
+  @keyframes evl-era-icon-arrive {
+    0% { opacity: 0; scale: .87; translate: 0 5px; }
+    100% { opacity: 1; scale: 1; translate: 0 0; }
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Stubbed game page for unsorted/everlife-assets-home.js. Serve the repo root over http (fetch needs it):
+     python -m http.server 8765  ->  http://localhost:8765/unsorted/dev/assets-home-harness.html
+     Same <base> as game.html, real era-theme scripts and themes/eras.json, fake state and screens. -->
+<base href="../">
+<link rel="stylesheet" href="../style/everlife-assets-home.css">
+<style>
+html,body{margin:0;height:100%;background:#000;font-family:Nunito,system-ui,sans-serif}
+.phone{position:relative;height:100%;max-width:520px;margin:0 auto;background:#0d1b2a;display:flex;flex-direction:column}
+.phone.wide{max-width:none}
+#log{display:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#141518;visibility:hidden}
+.screen.open{visibility:visible}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(145deg,#503864,#110b1c);color:#fff}
+.s-head h2{margin:0;font-size:16px;letter-spacing:1px}
+.circ{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;display:grid;place-items:center;cursor:pointer}
+.s-list{flex:1;overflow-y:auto}
+.row{padding:12px;border-bottom:1px solid #333;color:#fff;display:flex;gap:8px;align-items:center}.row img{width:30px;height:30px}
+.sec{background:#222;color:#aaa;padding:4px 10px}
+.shopbtn{padding:12px;background:#25c3dd;color:#002;margin:8px;border-radius:10px;font-weight:800;text-align:center}
+.home{flex:1;color:#fff;padding:20px}
+</style></head><body>
+<div class="phone" id="ph"><div id="log"></div><div class="home"><button id="tab">Assets</button></div>
+<div class="screen" id="screen"><div class="s-head"><div class="circ" id="sBack">x</div><h2 id="sTitle">X</h2></div><div class="s-sub" id="sSub"></div><div class="s-list" id="sList"></div></div></div>
+<script>
+const X_ICON="x", CHEV="›", DOTS="…";
+var state={lifeId:"A1",first:"Alexis",age:34,birthYear:1990,country:"us",birthCountry:"jm",money:7250000,homeless:false,
+ props:[{sprite:"mansion-05",name:"Hillside Mansion",addr:"12 Ridge Rd",price:4200000,cond:88,ll:{mode:"live"}},
+        {sprite:"house3",name:"Downtown Condo",addr:"400 Main St",price:610000,cond:70,ll:{mode:"rent",tenant:{name:"Sam"},rent:3100}},
+        {sprite:"home-03",name:"Beach Bungalow",addr:"9 Shore Ln",price:890000,cond:30,ll:{mode:"off",issues:[{}]},forSale:{price:900000}}],
+ cars:[{make:"Ford",model:"Mustang",sprite:"mustang"},{make:"Tesla",model:"S",sprite:"tesla"}],
+ medals:[{ico:"medal1",name:"Bronze Star"}],paintings:[{sprite:"x",title:"Sunset"}],heirlooms:[{name:"pocket watch",value:4000}],acting:{films:[1,2,3]}};
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US"), carImg=c=>`cars/${c.sprite}.png`, artImg=p=>`art/art-${p.sprite}.png`;
+const netWorth=()=>state.money+state.props.reduce((a,p)=>a+p.price,0), homeValue=p=>p.price;
+const log=[]; function play(){}
+const nav=t=>{log.push(t);sTitle.textContent=t;sBack.onclick=()=>window.openAssets();sList.innerHTML='<div class="row">'+t+' screen</div>'};
+function openProperties(){nav("PROPERTIES")} function openPropertyScreen(p){nav("PROPERTY "+p.name)}
+function openAssets(){
+  sTitle.textContent="ASSETS";sBack.onclick=()=>screen.classList.remove("open");
+  const r=(id,img,b,sp,attr="")=>`<div class="row" ${id?`id="${id}"`:""} ${attr}><img src="${img}"><div class="t"><b>${b}</b><span>${sp}</span></div>${CHEV}</div>`;
+  sList.innerHTML=r("assetBank","emoji/1f3e6.png","Bank","Wells Fargo")+r("assetPay","emoji/1f4b3.png","Payment Apps","PayPal")+
+   '<div class="sec">Real Estate</div>'+r("","houses/house3.png","Landlord","1 tenant",'data-soon="Landlord"')+r("propsRow","houses/mansion-05.png","Properties","Manage your properties")+
+   '<div class="sec">Garage</div>'+r("flGarageRow","cars/x.png","Garage","2 cars")+
+   '<div class="sec">Art</div>'+r("","art/x.png",'"Sunset"',"Oil",'data-art="0"')+
+   '<div class="sec">Heirlooms</div>'+r("","heirloom/x.png","Pocket watch","worth $4,000",'data-heir="0"')+
+   '<div class="sec">Medals</div>'+r("","mil/x.png","Bronze Star","Army",'data-medal="0"')+
+   '<div class="sec">Family</div>'+r("ftRow","emoji/1f333.png","View Family Tree","Your bloodline")+
+   r("hfFarmRow","horse/x.png","Horse Farm","6 horses")+r("","biz/x.png","Taco Shop","Business",'data-bizrow="0"')+
+   '<div class="sec">Misc.</div>'+r("assetEmail","x.png","Email","Gmail")+r("assetSocial","x.png","Social Media","Manage")+r("assetGaming","x.png","Gaming Platforms","Manage")+r("assetSubs","x.png","Subscription Services","Hulu")+
+   '<div class="shopbtn" id="goShop"><span>Go Shopping...</span></div>';
+  sList.querySelectorAll(".row").forEach(e=>e.onclick=()=>nav("OPEN "+(e.querySelector("b").textContent)));
+  document.getElementById("goShop").onclick=()=>nav("SHOPPING");
+  document.getElementById("propsRow").onclick=openProperties;
+  screen.classList.add("open");
+}
+// wrappers loaded before the module (like acting.js / invest.js / jewelry.js in game.html)
+(()=>{const o=openAssets;openAssets=function(){const r=o.apply(this,arguments);const m=[...sList.querySelectorAll(".sec")].find(e=>e.textContent==="Misc.");m&&m.insertAdjacentHTML("beforebegin",'<div class="sec">Jewelry</div><div class="row" id="jewelRow"><img src="x.png"><div class="t"><b>Jewelry</b><span>1 piece</span></div></div><div class="row" id="acFilmo"><img src="x.png"><div class="t"><b>Filmography</b><span>3 movies</span></div></div><div class="row" id="invRow"><img src="x.png"><div class="t"><b>Investments</b><span>Portfolio</span></div></div>');sList.querySelectorAll("#jewelRow,#acFilmo,#invRow").forEach(e=>e.onclick=()=>nav("OPEN "+e.querySelector("b").textContent));return r};})();
+const screen=document.getElementById("screen");
+document.getElementById("tab").onclick=()=>window.openAssets();
+window.addEventListener("error",e=>{window.__err=(window.__err||[]).concat(e.message)});
+</script>
+<script src="../scripts/tools/everlife-art-surfaces.js"></script>
+<script src="../scripts/tools/everlife-era-themes.js"></script>
+<script src="../scripts/tools/everlife-home-scene.js"></script>
+<script src="everlife-assets-home.js"></script>
+<script>
+// a content pack loaded later (like zoo.js / commodities.js): wraps the module and inserts after #assetPay
+(()=>{const o=window.openAssets;window.openAssets=function(){const r=o.apply(this,arguments);const a=sList.querySelector("#assetPay");a&&a.insertAdjacentHTML("afterend",'<div class="row" data-soon="Zoo"><img src="x.png"><div class="t"><b>Zoo</b><span>Purchase a zoo</span></div></div><div class="row" id="cmdRow"><img src="x.png"><div class="t"><b>Metals &amp; Minerals</b><span>Gold</span></div></div>');sList.querySelectorAll('[data-soon="Zoo"],#cmdRow').forEach(e=>e.onclick=()=>nav("OPEN "+e.querySelector("b").textContent));return r};})();
+// a late async addition (like Lux intervals)
+setInterval(()=>{if(sTitle.textContent==="ASSETS"&&!sList.querySelector("[data-late]")){sList.insertAdjacentHTML("beforeend",'<div class="row" data-late="1"><img src="x.png"><div class="t"><b>Private Island</b><span>Fiji</span></div></div>');}},400);
+window.EverlifeEraThemes.ready?.then(()=>window.EverlifeEraThemes.selectYear(state.birthYear+state.age));
+</script>
+</body></html>

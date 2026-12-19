@@ -673,7 +673,9 @@
     });
   }
   function x(e, t) {
-    if (e.g === BIO() || (state.babies || []).length || E(e)) return 0;
+    if (e.g === BIO() || (state.babies || []).length) return 0;
+    const birthControl = E(e);
+    if (birthControl && t) return 0;
     const o = "f" === BIO(),
       r = o ? state.age : loverAge(e);
     if (r < 16 || r > 45) return 0;
@@ -683,7 +685,7 @@
           : 50
         : (e.fertility ??= rint(20, 100)),
       n = r <= 30 ? 1 : r <= 35 ? 0.8 : r <= 40 ? 0.5 : 0.2;
-    return Math.min(0.7, (t ? 0.03 : 0.3) * Math.max(0.2, a / 50) * n);
+    return Math.min(0.7, (t ? 0.03 : 0.6) * Math.max(0.2, a / 50) * n * (birthControl ? 0.1 : 1));
   }
   function B(e) {
     l(e);
@@ -728,7 +730,8 @@
     const s = chance(x(e, t));
     notice(
       a ? "Rite of passage" : any(["Steamy", "Hot stuff", "Sparks flew"]),
-      a ? `You lost your virginity to your ${r}, ${e.first}.` : `You made love to your ${r}, ${e.first}.`,
+      (a ? `You lost your virginity to your ${r}, ${e.first}.` : `You made love to your ${r}, ${e.first}.`) +
+        (!s && !t && E(e) ? `<br><br>${"f" === BIO() ? "You are" : "Your partner is"} on birth control.` : ""),
       s ? () => queuePopup(() => N(e, { partner: e })) : f(e),
       !0,
       ((e, t, o) =>

@@ -13,6 +13,7 @@
       bitlifeLoader: !1,
       bitlifeMode: !1,
       snow: !0,
+      fameEffects: !0,
       soundPack: "auto",
       iconPack: "auto",
     },
@@ -108,6 +109,7 @@
     ["pcMode", "emoji/1f5a5-fe0f.png", "PC Mode", "Fit the game to your computer screen"],
     ["pray", "emoji/1f64f.png", "Pray Button", "Display the Pray button"],
     ["snow", "emoji/2744-fe0f.png", "Snow & Ice", "Falling snow, snow caps and icicles in EverLife"],
+    ["fameEffects", "emoji/1f31f.png", "Fame Effects", "Gold spotlight and corner stardust while famous"],
     ["sound", "settings/sound.png", "Sound Effects", ""],
     ["languages", "emoji/1f30e.png", "Languages", "", { dots: !0 }],
   ];
@@ -144,6 +146,7 @@
       e.classList.toggle("set-noboost", !t.boosts),
       e.classList.toggle("set-nopray", !t.pray),
       e.classList.toggle("nosnow", !t.snow || document.documentElement.classList.contains("era1800")),
+      e.classList.toggle("set-nofamefx", !t.fameEffects),
       e.classList.toggle("flui", !t.bitlifeMode);
     const n = document.querySelector(".topbar .logo-text");
     n &&

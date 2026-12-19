@@ -1666,6 +1666,11 @@
       i
     );
   }
+  function releaseFightOverlay() {
+    evWrap.classList.remove("open");
+    ev.style.overflow = "";
+    ev.style.overflowX = "";
+  }
   function ie(e, a) {
     const o = e.opp,
       n = [{ last: SURNAME, look: state.look, g: PG(), age: state.age }, o];
@@ -1787,6 +1792,8 @@
                     function s(t) {
                       (a.plan = t), ie(e, a);
                     }
+                    // The ring and corner card share evWrap. Close the ring before opening the card.
+                    releaseFightOverlay();
                     jCard({
                       tag: "Corner",
                       iconSrc: t.box,
@@ -1859,10 +1866,8 @@
       i = 0 === r.w,
       s = r.w < 0,
       l = r.how;
-    evWrap.classList.remove("open"),
-      (ev.style.overflow = ""),
-      (ev.style.overflowX = ""),
-      UFM("BettingFightEnds");
+    releaseFightOverlay();
+    UFM("BettingFightEnds");
     const c = i ? "W" : s ? "D" : "L",
       d = Math.max(0, 100 - a.hp[0]);
     i ? o.rec.w++ : s ? o.rec.d++ : o.rec.l++,
@@ -1978,9 +1983,11 @@
         j.splice(e, 1), j.splice(Math.min(j.length, e + rint(2, 4)), 0, M);
       }
     let F = "";
+    let titleAward;
     if (j && i && e.title && j[0] && j[0].me && (!e.cross || e.belt)) {
       const t = e.belt || f().belts[0],
         a = o.belts.includes(t);
+      if (!a) titleAward = fighterTitle(o.disc, o.wc, t);
       a || o.belts.push(t),
         o.titles.includes(o.wc) || o.titles.push(o.wc),
         (F = a
@@ -2034,7 +2041,8 @@
         () =>
           jCard({
             tag: e.title ? "Title Fight" : "Fight Result",
-            iconSrc: i ? (e.title ? t.belt : t.cool) : s ? t.judge : t.sad,
+            award: titleAward ? { entries: [titleAward], reveal: true } : undefined,
+            iconSrc: titleAward?.art || (i ? (e.title ? t.belt : t.cool) : s ? t.judge : t.sad),
             title: i
               ? A
                 ? "And still..."
@@ -3007,7 +3015,8 @@
           jCard({
             tag: "Fighter",
             iconSrc: t.star,
-            title: "Hall of Fame",
+            title: fightingHallOfFame(e.disc).title,
+            award: { entries: [fightingHallOfFame(e.disc)], reveal: true },
             lead: `You were inducted into the ${n[e.disc].n} Hall of Fame! Your ${b(e.rec)} record will be remembered forever.`,
             ok: () => showAchievement("Hall of Famer", "Get inducted into a fighting Hall of Fame"),
           }),
@@ -3159,6 +3168,22 @@
       e
     );
   };
+  function fighterTitle(discipline, division, belt) {
+    return { group: "Sports", title: belt || `${n[discipline].n} World Championship`,
+      work: division, art: "awards/championship-belt.svg", major: true };
+  }
+
+  function fightingHallOfFame(discipline) {
+    return { group: "Sports", title: `${n[discipline].n} Hall of Fame`, art: "awards/championship-belt.svg", major: true };
+  }
+
+  function awardRecords() {
+    const career = g();
+    if (!n[career?.disc]) return [];
+    return [...(career.titles || []).map(division => fighterTitle(career.disc, division)),
+      ...(career.hof ? [fightingHallOfFame(career.disc)] : [])];
+  }
+
   const we = window.openJobScreen;
   window.openJobScreen = function () {
     return m() ? N() : we.apply(this, arguments);
@@ -3173,6 +3198,7 @@
     return a && (a.outerHTML = `<span>${f().n} · ${b(g().rec)} · ${L()}</span>`), e;
   }),
     (window.FIGHTER = {
+      awardRecords,
       open: q,
       job: N,
       start: E,

@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Stubbed game page for unsorted/everlife-activities-hub.js. Serve the repo root over http and open
+     /unsorted/dev/activities-hub-harness.html. Same <base> as game.html, fake state and screens. -->
+<base href="../">
+<link rel="stylesheet" href="../style/everlife-assets-home.css">
+<link rel="stylesheet" href="../style/everlife-activities-hub.css">
+<style>
+html,body{margin:0;height:100%;background:#000;font-family:Nunito,system-ui,sans-serif}
+.phone{position:relative;height:100%;max-width:520px;margin:0 auto;background:#0d1b2a;display:flex;flex-direction:column}
+.phone.wide{max-width:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#141518;visibility:hidden}
+.screen.open{visibility:visible}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(145deg,#503864,#110b1c);color:#fff}
+.s-head h2{margin:0;font-size:16px}
+.circ{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;display:grid;place-items:center;cursor:pointer}
+.s-list{flex:1;overflow-y:auto}
+.row{padding:12px;border-bottom:1px solid #333;color:#fff;display:flex;gap:8px;align-items:center}.row img{width:30px;height:30px}
+.sec{background:#222;color:#aaa;padding:4px 10px}
+.act-surrender,.shopbtn{padding:12px;background:#25c3dd;color:#002;margin:8px;border-radius:10px;font-weight:800;text-align:center}
+.home{flex:1;color:#fff;padding:20px}
+</style></head><body>
+<div class="phone" id="ph"><div class="home"><button id="tab">Activities</button></div>
+<div class="screen" id="screen"><div class="s-head"><div class="circ" id="sBack">x</div><h2 id="sTitle">X</h2></div><div class="s-sub" id="sSub"></div><div class="s-list" id="sList"></div></div></div>
+<script>
+const DOTS="…";
+var state={age:16,money:6050000000,stats:{Happiness:31,Health:28,Smarts:70,Looks:80},addictions:[],lovers:[]};
+const log=[]; function play(){} function driveAge(){return 16}
+const nav=t=>{log.push(t);sTitle.textContent=t;sBack.onclick=()=>window.openActivities();sList.innerHTML='<div class="row">'+t+' screen</div>'};
+const ACTS=[["accessories","Accessories","Accessorize yourself"],["adoption","Adoption","Adopt a child (21+)"],["crime","Crime","Commit a crime"],["doctor","Doctor","Visit the doctor"],["emigrate","Emigrate","Move to another country"],["fertility","Fertility","Visit a fertility clinic"],["gamble","Gamble","Visit a local casino"],["hunting","Hunting & Fishing","Hunt game"],["identity","Identity","Define your identity"],["licenses","Licenses","Manage your licenses"],["lottery","Lottery","Play the lottery"],["love","Love","Find someone to love"],["mindbody","Mind & Body","Work on self-improvement"],["movies","Movie Theater","Go to the movies"],["nightlife","Nightlife","Go clubbing"],["pets","Pets","Get a pet"],["rehab","Rehab","Battle your addictions"],["salon","Salon & Spa","Take time for yourself"],["shopping","Shopping","Go shopping"],["vacation","Vacation","Go on a vacation"],["will","Will & Testament","Manage your legacy"],["timemachine","Time Machine","Travel back in time"],["pray","Pray","Pray to the devs"]];
+const AGE={adoption:21,emigrate:18,fertility:18,gamble:18,lottery:18,nightlife:18,rehab:18,shopping:18,vacation:18,will:18,pray:18,love:14,salon:14};
+function openActivities(){
+  sTitle.textContent="ACTIVITIES";sBack.onclick=()=>screen.classList.remove("open");
+  sList.innerHTML='<div class="sec">1800s Activities</div><div class="row" data-era="quilt"><img src="x.png"><div class="t"><b>Quilting Bee</b><span>Sew with neighbors</span></div></div><div class="sec">All</div>'+
+   ACTS.map(([k,n,s])=>`<div class="row${state.age<(AGE[k]||0)?" dis":""}" data-act="${k}"><img src="x.png"><div class="t"><b>${n}</b><span>${s}</span></div>${DOTS}</div>`).join("")+
+   '<div class="act-surrender" id="actSurrender"><img src="act/surrender.png" alt=""><span>Surrender...</span></div>';
+  sList.querySelectorAll("[data-act]:not(.dis),[data-era]").forEach(e=>e.onclick=()=>nav("OPEN "+e.querySelector("b").textContent));
+  document.getElementById("actSurrender").onclick=()=>nav("SURRENDER");
+  screen.classList.add("open");
+}
+// wrapper loaded before the module (like vampire / luxury rows in unsorted scripts)
+(()=>{const o=openActivities;openActivities=function(){const r=o.apply(this,arguments);sList.querySelector("#actSurrender").insertAdjacentHTML("beforebegin",'<div class="row" id="actVamp"><img src="x.png"><div class="t"><b>Vampire Mode</b><span>Become a vampire</span></div></div><div class="row" id="actLuxury"><img src="x.png"><div class="t"><b>Luxury</b><span>Spa, charity</span></div></div>');sList.querySelectorAll("#actVamp,#actLuxury").forEach(e=>e.onclick=()=>nav("OPEN "+e.querySelector("b").textContent));return r};})();
+const screen=document.getElementById("screen");
+document.getElementById("tab").onclick=()=>window.openActivities();
+</script>
+<script src="everlife-activities-hub.js"></script>
+<script>
+// content pack loaded later: wraps the module and adds a row next to Crime
+(()=>{const o=window.openActivities;window.openActivities=function(){const r=o.apply(this,arguments);const c=sList.querySelector('[data-act="crime"]');c&&c.insertAdjacentHTML("afterend",'<div class="row" id="bmRow"><img src="x.png"><div class="t"><b>Black Market</b><span>Dealers, loot</span></div></div>');const b=sList.querySelector("#bmRow");b&&(b.onclick=()=>nav("OPEN Black Market"));return r};})();
+// a late async row from a community mod
+setTimeout(()=>{if(sTitle.textContent==="ACTIVITIES")sList.insertAdjacentHTML("beforeend",'<div class="row" id="modRow"><div class="t"><b>Skateboarding</b><span>Hit the skate park</span></div></div>');document.getElementById("modRow")&&(document.getElementById("modRow").onclick=()=>nav("OPEN Skateboarding"))},900);
+</script>
+</body></html>

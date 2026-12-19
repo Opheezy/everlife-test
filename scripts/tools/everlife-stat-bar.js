@@ -3,7 +3,16 @@ window.EverlifeIdentifyStatBars = panel => {
   for (const label of panel.querySelectorAll(".stat-l")) {
     const bar = label.nextElementSibling;
     if (!bar?.classList.contains("bar")) continue;
-    const name = [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
+    let caption = label.querySelector(":scope > .evl-stat-caption");
+    if (!caption) {
+      const textNodes = [...label.childNodes].filter(node => node.nodeType === 3);
+      if (!textNodes.some(node => node.textContent.trim())) continue;
+      caption = document.createElement("span");
+      caption.className = "evl-stat-caption";
+      textNodes[0].before(caption);
+      caption.append(...textNodes);
+    }
+    const name = caption.textContent.trim();
     if (name) bar.dataset.statSurface = name.toLowerCase().replace(/\s+/g,"-");
   }
 };

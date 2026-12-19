@@ -40,7 +40,8 @@
     },
   ];
   const active = () => SPORTS.filter((d) => { try { return d.on(); } catch (e) { return false; } });
-  const rowsHtml = (list) => list.map((d) => `<div class="row" id="flsport_${d.id}"><img src="${d.icon}" alt="" style="object-fit:contain"><div class="t"><b>${esc(d.name)}</b><span>${esc(d.sub())}</span></div>${chev()}</div>`).join("");
+  const sportTitle = d => ["nba","nfl"].includes(d.id) && window.EVL_Athletics ? EVL_Athletics.leagueLabel(d.id) : d.name;
+  const rowsHtml = (list) => list.map((d) => `<div class="row" id="flsport_${d.id}"><img src="${((state.job?.[d.id] || d.id==="futbol" && state.job?.football) ? window.EVL_Athletics?.jobLogo() || d.icon : d.icon)}" alt="" style="object-fit:contain"><div class="t"><b>${esc(sportTitle(d))}</b><span>${esc(window.EVL_Athletics?.summary(d.id) || d.sub())}</span></div>${chev()}</div>`).join("");
   function bind(list) {
     list.forEach((d) => {
       const el = document.getElementById("flsport_" + d.id);

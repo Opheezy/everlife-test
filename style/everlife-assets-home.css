@@ -1,0 +1,299 @@
+/* EverLife Assets: Home + Estate Map (unsorted/everlife-assets-home.js). Colors follow the active era skin. */
+#sList[data-evl-assets-home] {
+  display: flex !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+#sList[data-evl-assets-home] > :not(.ah-root) { display: none !important; }
+.ah-vars, .ah-root {
+  --ah-base: var(--evl-era-base, #120d1d);
+  --ah-panel: var(--evl-era-panel, var(--evl-panel, #1c142c));
+  --ah-edge: var(--evl-era-edge, var(--evl-edge, #51396b));
+  --ah-accent: var(--evl-era-accent, #a77bff);
+  --ah-ink: var(--evl-era-ink, var(--evl-text, #f5f3ff));
+  --ah-muted: color-mix(in srgb, var(--ah-ink) 62%, transparent);
+}
+.ah-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  color: var(--ah-ink);
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--ah-accent) 18%, var(--ah-base)), var(--ah-base) 75%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ah-root [hidden] { display: none !important; }
+.ah-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ah-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ah-panel) 88%, transparent);
+  border: 1px solid var(--ah-edge);
+}
+.ah-tabs button, .ah-maptools button {
+  border: 0;
+  border-radius: 9px;
+  padding: 7px 11px;
+  background: transparent;
+  color: var(--ah-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ah-tabs button.on, .ah-maptools button.on { background: var(--ah-accent); color: #fff; }
+.ah-worth { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.ah-worth span { font-size: 10.5px; color: var(--ah-muted); font-weight: 700; }
+.ah-worth b { font-size: 15px; font-weight: 900; }
+.ah-where { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.ah-where img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: color-mix(in srgb, var(--ah-panel) 80%, transparent); border: 1px solid var(--ah-edge); padding: 3px; }
+.ah-where div { display: flex; flex-direction: column; min-width: 0; }
+.ah-where b { font-size: 14px; font-weight: 900; }
+.ah-where span { font-size: 11.5px; color: var(--ah-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-stage { position: relative; flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+
+/* Home scene: era texture behind, room layout on top, live room content above that */
+.ah-scene {
+  position: relative;
+  width: min(100cqw, 80cqh);
+  height: min(100cqh, 125cqw);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ah-layout) center / 100% 100% no-repeat, var(--ah-texture) 0 0 / 22% auto repeat, var(--ah-panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.ah-rooms { position: absolute; inset: 0; }
+.ah-room {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.18s, background-color 0.18s, transform 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ah-room:hover, .ah-room:focus-visible, .ah-room.sel { border-color: var(--ah-accent); background: color-mix(in srgb, var(--ah-accent) 14%, transparent); outline: none; }
+.ah-room:active { transform: scale(0.985); }
+.ah-plaque {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 12px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ah-base) 82%, transparent);
+  border: 1px solid var(--ah-edge);
+  font-size: 11.5px;
+  line-height: 1.1;
+  z-index: 2;
+}
+.ah-plaque b { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ah-count { font-style: normal; font-size: 10.5px; font-weight: 900; min-width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; background: var(--ah-accent); color: #fff; }
+.ah-count:empty { display: none; }
+.ah-room.empty .ah-plaque { opacity: 0.8; border-style: dashed; }
+.ah-prop { position: absolute; pointer-events: none; object-fit: contain; }
+.ah-desk { left: 50%; bottom: 3%; width: 62%; max-height: 66%; transform: translateX(-50%); }
+.ah-safe { right: 8%; bottom: 4%; width: 40%; max-height: 62%; }
+.ah-window { position: absolute; inset: 22% 8% 8%; border-radius: 6px; background: center / cover no-repeat; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ah-base) 70%, transparent); pointer-events: none; }
+.ah-frame {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1.4;
+  transform: translate(-50%, -20%);
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.ah-frame-pics { position: absolute; inset: 22% 18%; display: flex; align-items: center; justify-content: center; gap: 6%; }
+.ah-frame-pics img { max-width: 30%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.ah-cars { position: absolute; left: 4%; right: 4%; bottom: 6%; display: flex; justify-content: center; align-items: flex-end; gap: 4%; pointer-events: none; }
+.ah-cars img { width: 30%; max-height: 70%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+
+/* Room drawer */
+.ah-sheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  max-height: 64%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ah-panel) 96%, transparent);
+  border: 1px solid var(--ah-edge);
+  box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.5);
+  z-index: 6;
+  animation: ah-slide 0.2s ease-out;
+}
+.ah-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 6px; }
+.ah-sheet-head b { font-size: 15px; font-weight: 900; }
+.ah-sheet-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--ah-edge); background: transparent; color: var(--ah-ink); cursor: pointer; font: inherit; }
+.ah-sheet-body { overflow-y: auto; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ah-drawer { display: flex; flex-direction: column; gap: 6px; }
+.ah-drawer > * {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  min-height: 0 !important;
+  border: 1px solid var(--ah-edge) !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--ah-base) 55%, var(--ah-panel)) !important;
+  color: var(--ah-ink) !important;
+  cursor: pointer;
+}
+.ah-drawer img { width: 34px !important; height: 34px !important; object-fit: contain; flex: none; }
+.ah-drawer img.seal { display: none; }
+.ah-drawer .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ah-drawer .t b { font-size: 13px; color: var(--ah-ink) !important; }
+.ah-drawer .t span, .ah-drawer .rel { font-size: 11px; color: var(--ah-muted) !important; }
+.ah-empty { margin: 4px 2px 8px; font-size: 12.5px; color: var(--ah-muted); }
+.ah-tomap, .ah-card-go {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ah-accent);
+  background: color-mix(in srgb, var(--ah-accent) 25%, transparent);
+  color: var(--ah-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ah-cta:empty { display: none; }
+.ah-cta .shopbtn { margin: 0 !important; }
+.ah-root.sheet-open .ah-cta { visibility: hidden; }
+
+/* Estate map: city drawn in code (no artwork). Your roads use the era accent. */
+.ah-mapwrap { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; }
+.ah-mapview {
+  --ah-land: #1b2230;
+  --ah-road: #3a4458;
+  --ah-road-edge: #11161f;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--ah-edge);
+  background: var(--ah-land);
+  touch-action: none;
+  cursor: grab;
+}
+.ah-mapview.dragging { cursor: grabbing; }
+.ah-cityworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.ah-city { position: absolute; overflow: visible; pointer-events: none; }
+.ah-land { fill: var(--ah-land); }
+.ah-hill { fill: #232c3b; }
+.ah-hill2 { fill: #2a3546; }
+.ah-field { fill: #243a2b; stroke: #2e4a36; stroke-width: 4; }
+.ah-river { fill: none; stroke: #23476b; stroke-width: 70; stroke-linecap: round; }
+.ah-tree { fill: #1f3b2c; }
+.ah-downtown { fill: #212a39; }
+.ah-park { fill: #22402f; }
+.ah-bld { fill: #2d384b; }
+.ah-bld.tall { fill: #364459; }
+.ah-road { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ah-road.hw { stroke: var(--ah-road); stroke-width: 26; }
+.ah-road.avenue { stroke: var(--ah-road); stroke-width: 22; }
+.ah-road.street { stroke: #2b3446; stroke-width: 12; }
+.ah-road.own { stroke: var(--ah-accent); stroke-width: 16; opacity: 0.9; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ah-accent) 60%, transparent)); }
+.ah-road.own.live { stroke-width: 18; }
+.ah-road.own.fresh { stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); animation: ah-road-draw 1.4s 0.25s ease-out forwards; }
+.ah-maptools { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.ah-maptools button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--ah-edge);
+  background: color-mix(in srgb, var(--ah-panel) 90%, transparent);
+  color: var(--ah-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.ah-pin {
+  position: absolute;
+  transform: translate(-50%, -100%) scale(calc(1 / var(--ah-s, 1)));
+  transform-origin: 50% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ah-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.ah-pin.fresh { animation: ah-pin-pop 0.5s 1.4s ease-out backwards; }
+.ah-pin img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--ah-panel);
+  border: 3px solid var(--ah-edge);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.ah-pin span {
+  max-width: 110px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ah-base) 85%, transparent);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ah-mapview.far .ah-pin span { display: none; }
+.ah-pin.s-earning img { border-color: #3ddc97; }
+.ah-pin.s-vacant img { border-color: #f4b740; }
+.ah-pin.s-repair img { border-color: #ff6464; }
+.ah-pin.live img { border-color: var(--ah-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ah-accent) 35%, transparent), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.ah-pin i { font-style: normal; font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 5px; background: #f4b740; color: #2a1d00; }
+.ah-pin.sel img { outline: 3px solid #fff; }
+.ah-mapempty { position: absolute; left: -120px; top: -10px; width: 240px; text-align: center; font-size: 13px; color: var(--ah-muted); }
+.ah-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ah-panel) 96%, transparent);
+  border: 1px solid var(--ah-edge);
+  animation: ah-slide 0.2s ease-out;
+}
+.ah-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ah-card-head img { width: 38px; height: 38px; object-fit: contain; }
+.ah-card-head div { display: flex; flex-direction: column; min-width: 0; }
+.ah-card-head b { font-size: 14px; font-weight: 900; }
+.ah-card-head span { font-size: 11.5px; color: var(--ah-muted); }
+.ah-card-go { align-self: center; flex: none; }
+.evl-assets-toggle { display: flex; align-items: center; justify-content: center; }
+@keyframes ah-slide { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ah-road-draw { to { stroke-dashoffset: 0; } }
+@keyframes ah-pin-pop { from { opacity: 0; transform: translate(-50%, -60%) scale(calc(0.4 / var(--ah-s, 1))); } }
+@media (prefers-reduced-motion: reduce) { .ah-sheet, .ah-card, .ah-pin.fresh { animation: none; } .ah-road.own.fresh { animation: none; stroke-dashoffset: 0; } .ah-room { transition: none; } }

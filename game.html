@@ -124,13 +124,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Mulish:wght@400;500;600;700;800;900&family=Bungee&family=Kaushan+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Mulish:wght@400;500;600;700;800;900&family=Bungee&family=Kaushan+Script&display=swap" rel="stylesheet" /></noscript>
-    <link rel="stylesheet" href="../style/game.css?v=10" />
+    <link rel="stylesheet" href="../style/game.css?v=14" />
     <link rel="stylesheet" href="../style/everlife-dark.css?v=12" />
-    <link rel="stylesheet" id="everlifeHudStyles" href="../style/everlife-hud.css?v=10" />
-    <link rel="stylesheet" href="../style/everlife-era-themes.css?v=3" />
-    <link rel="stylesheet" href="../style/everlife-effects.css?v=2" />
+    <link rel="stylesheet" id="everlifeHudStyles" href="../style/everlife-hud.css?v=11" />
+    <link rel="stylesheet" href="../style/everlife-era-themes.css?v=5" />
+    <link rel="stylesheet" href="../style/everlife-effects.css?v=4" />
     <link rel="stylesheet" href="../style/device-picker.css?v=1" />
-    <link rel="stylesheet" href="../style/everlife-menu-dashboard.css?v=5" />
+    <link rel="stylesheet" href="../style/everlife-menu-dashboard.css?v=8" />
+    <link rel="stylesheet" href="../style/everlife-awards.css?v=2" />
+    <link rel="stylesheet" href="../style/everlife-immersive-stories.css?v=1" />
+    <link rel="stylesheet" href="../style/everlife-motion.css?v=1" />
+    <link rel="stylesheet" href="../style/everlife-era-announcements.css?v=1" />
+    <link rel="stylesheet" href="../style/everlife-relationship-web.css?v=2" />
+    <link rel="stylesheet" href="../style/everlife-assets-home.css?v=2" />
+    <link rel="stylesheet" href="../style/everlife-activities-hub.css?v=3" />
+    <link rel="stylesheet" href="../style/everlife-school-hub.css?v=3" />
+    <link rel="stylesheet" href="../style/everlife-career-rooms.css?v=3" />
   </head>
   <body>
     <dialog id="evlDevicePicker" aria-labelledby="evlDeviceTitle">
@@ -145,6 +154,11 @@
     </dialog>
     <script src="device-picker.js?v=1"></script>
     <div id="topSafeBar"></div>
+    <div class="evl-fame-effects" aria-hidden="true" hidden>
+      <div class="evl-fame-sweep"></div>
+      <i class="evl-fame-corner"></i><i class="evl-fame-corner"></i>
+      <i class="evl-fame-corner"></i><i class="evl-fame-corner"></i>
+    </div>
     <div class="phone bl-locked">
       <div id="splash">
         <img class="sp-a sp-sperm" src="splash/sperm0.png" alt="" />
@@ -253,6 +267,7 @@
         </div>
       </section>
 
+      <div class="evl-journal-panel">
       <main class="log" id="log">
         <div class="year">
           <h3>Age: 80 years</h3>
@@ -288,6 +303,7 @@
           <p>I attended his funeral in Bogotá, Colombia.</p>
         </div>
       </main>
+      </div>
 
       <div class="dock">
         <div class="strip">
@@ -497,7 +513,7 @@
     <script src="devtools.js?v=1"></script>
     <script src="countries.js"></script>
     <script src="cities.js"></script>
-    <script src="jobs.js?v=11"></script>
+    <script src="jobs.js?v=13"></script>
     <script src="milev-general.js?v=1"></script>
     <script src="milev-greenberets.js?v=1"></script>
     <script src="milev-rangers.js?v=1"></script>
@@ -533,26 +549,40 @@
     <script src="job-events-adult-3.js?v=1"></script>
     <script src="job-events-careers-1.js?v=1"></script>
     <script src="job-events-careers-2.js?v=1"></script>
+    <script src="job-events-careers-3.js?v=1"></script>
+    <script src="job-events-careers-4.js?v=1"></script>
+    <script src="job-events-careers-5.js?v=1"></script>
+    <script src="job-events-1800s.js?v=1"></script>
+    <script src="job-events-1800s-b.js?v=1"></script>
+    <script src="job-events-1800s-c.js?v=1"></script>
+    <script src="job-events-1800s-d.js?v=1"></script>
+    <script src="job-events-1800s-e.js?v=1"></script>
     <script src="walmart-role-events.js?v=r1"></script>
     <script src="coworker-events.js?v=r1"></script>
     <script src="acc/manifest.js"></script>
     <script src="heirlooms.js"></script>
     <script src="tax-engine.js?v=2"></script>
+    <script src="us-states.js?v=1"></script>
+    <script src="everlife-world-regions.js?v=1"></script>
+    <script src="everlife-world-flags.js?v=2"></script>
+    <script src="everlife-world.js?v=6"></script>
     <script src="life-events.js?v=1"></script>
     <script src="cars.js?v=18"></script>
     <script src="school-events.js?v=r2"></script>
     <script src="emoji2018.js?v=8"></script>
-    <script src="blscroll.js?v=1"></script>
+    <script src="blscroll.js?v=motion-1"></script>
     <script src="fame-core.js?v=1"></script>
-<script src="../scripts/tools/everlife-stat-bar.js"></script>
-<script src="../scripts/core/01-setup-and-stats.js?v=5"></script>
-    <script src="../scripts/core/02-avatar-and-faces.js?v=2"></script>
-    <script src="../scripts/core/03-jobs-and-hiring.js?v=5"></script>
-    <script src="../scripts/core/04-my-job-and-military.js"></script>
-    <script src="../scripts/core/05-war-and-coworkers.js?v=2"></script>
-    <script src="../scripts/core/06-relationships.js"></script>
-    <script src="../scripts/core/07-housing-cars-and-assets.js?v=trade-school"></script>
-    <script src="../scripts/core/08-money-and-banking.js?v=soundcloud"></script>
+<script src="../scripts/tools/everlife-stat-bar.js?v=2"></script>
+<script src="../scripts/tools/everlife-motion.js?v=1"></script>
+<script src="../scripts/core/01-setup-and-stats.js?v=motion-1"></script>
+    <script src="../scripts/core/02-avatar-and-faces.js?v=6"></script>
+    <script src="birth-atlas/arrival.js?v=3"></script>
+    <script src="../scripts/core/03-jobs-and-hiring.js?v=8"></script>
+    <script src="../scripts/core/04-my-job-and-military.js?v=2"></script>
+    <script src="../scripts/core/05-war-and-coworkers.js?v=motion-1"></script>
+    <script src="../scripts/core/06-relationships.js?v=2"></script>
+    <script src="../scripts/core/07-housing-cars-and-assets.js?v=era-announcements-1"></script>
+    <script src="../scripts/core/08-money-and-banking.js?v=soundcloud-2"></script>
     <script src="../scripts/core/09-banking-and-email.js"></script>
     <script src="../scripts/core/10-social-accounts.js?v=soundcloud"></script>
     <script src="../scripts/core/11-web-and-gaming-signups.js"></script>
@@ -561,24 +591,25 @@
     <script src="../scripts/core/14-market-horses-and-outlaws.js"></script>
     <script src="../scripts/core/15-era-activities-and-hunting.js"></script>
     <script src="../scripts/core/16-mining-and-farming.js"></script>
-    <script src="../scripts/core/17-businesses-and-inventing.js?v=3"></script>
-    <script src="../scripts/tools/everlife-art-surfaces.js?v=3"></script>
-    <script src="../scripts/tools/everlife-era-themes.js?v=2"></script>
-    <script src="../scripts/core/18-timber-metals-and-activities.js?v=8"></script>
-    <script src="../scripts/core/19-fertility-art-and-crime.js?v=5"></script>
-    <script src="../scripts/core/20-prison.js"></script>
+    <script src="everlife-invention-catalog.js?v=1"></script>
+    <script src="../scripts/core/17-businesses-and-inventing.js?v=7"></script>
+    <script src="../scripts/tools/everlife-art-surfaces.js?v=9"></script>
+    <script src="../scripts/tools/everlife-era-themes.js?v=10"></script>
+    <script src="../scripts/core/18-timber-metals-and-activities.js?v=15"></script>
+    <script src="../scripts/core/19-fertility-art-and-crime.js?v=era-announcements-1"></script>
+    <script src="../scripts/core/20-prison.js?v=3"></script>
     <script src="../scripts/core/21-hacking-and-crimes.js?v=3"></script>
     <script src="../scripts/core/22-love-and-pets.js"></script>
-    <script src="../scripts/core/23-salon-surgery-and-yearly-life.js?v=3"></script>
-    <script src="../scripts/core/24-life-and-family-events.js?v=3"></script>
-    <script src="../scripts/core/25-health-and-event-picker.js?v=4"></script>
-    <script src="../scripts/core/26-menus-and-saves.js?v=12"></script>
-    <script src="../scripts/core/27-family-tree-data.js?v=2"></script>
+    <script src="../scripts/core/23-salon-surgery-and-yearly-life.js?v=6"></script>
+    <script src="../scripts/core/24-life-and-family-events.js?v=motion-1"></script>
+    <script src="../scripts/core/25-health-and-event-picker.js?v=motion-1"></script>
+    <script src="../scripts/core/26-menus-and-saves.js?v=21"></script>
+    <script src="../scripts/core/27-family-tree-data.js?v=motion-1"></script>
     <script src="../scripts/core/28-family-tree-view.js?v=2"></script>
-    <script src="../scripts/core/29-death-and-school.js?v=3"></script>
-    <script src="../scripts/core/30-school-and-college.js?v=trade-school"></script>
-    <script src="../scripts/core/31-royalty-and-property.js?v=everlife"></script>
-    <script src="../scripts/core/32-spirits-and-mind-body.js"></script>
+    <script src="../scripts/core/29-death-and-school.js?v=athletics2"></script>
+    <script src="../scripts/core/30-school-and-college.js?v=research5"></script>
+    <script src="../scripts/core/31-royalty-and-property.js?v=motion-1"></script>
+    <script src="../scripts/core/32-spirits-and-mind-body.js?v=motion-1"></script>
     <script src="everlife-events-child.js?v=1"></script>
     <script src="everlife-events-teen.js?v=1"></script>
     <script src="everlife-events-adult.js?v=1"></script>
@@ -588,7 +619,8 @@
 <script src="everlife-events-pack1.js?v=1"></script>
 <script src="everlife-events-pack2.js?v=1"></script>
 <script src="everlife-events-pack3.js?v=1"></script>
-<script src="../scripts/core/33-everlife-events.js?v=2"></script>
+<script src="everlife-immersive-stories.js?v=1"></script>
+<script src="../scripts/core/33-everlife-events.js?v=3"></script>
     <script src="church.js?v=12"></script>
     <script src="mafia.js?v=11"></script>
     <script src="cliques.js?v=2"></script>
@@ -604,30 +636,32 @@
     <script src="marriage-nag.js?v=1"></script>
     <script src="syndromes.js?v=1"></script>
     <script src="drug-use.js?v=4"></script>
-    <script src="poor-family.js?v=1"></script>
+    <script src="poor-family.js?v=2"></script>
     <script src="homeless-life.js?v=1"></script>
     <script src="instruments.js?v=3"></script>
     <script src="bikes.js?v=4"></script>
     <script src="zxcvbn.js"></script>
     <script src="cemetery.js?v=7"></script>
-    <script src="settings.js?v=88"></script>
-    <script src="musician.js?v=11"></script>
+    <script src="settings.js?v=89"></script>
+    <script src="everlife-fame-effects.js?v=2"></script>
+    <script src="musician.js?v=14"></script>
     <script src="invest.js?v=57"></script>
     <script src="stocks1900.js?v=6"></script>
     <script src="ww.js?v=11"></script>
     <script src="life1900.js?v=3"></script>
     <script src="invest-brag.js?v=4"></script>
     <script src="crypto-rich.js?v=3"></script>
-    <script src="week.js?v=2"></script>
+    <script src="week.js?v=3"></script>
+    <script src="everlife-research.js?v=6"></script>
     <script src="ward.js?v=6"></script>
     <script src="bootcamp.js?v=1"></script>
     <script src="wars.js?v=1"></script>
     <script src="sof.js?v=1"></script>
     <script src="war-events.js?v=1"></script>
     <script src="kids-media.js?v=1"></script>
-    <script src="acting.js?v=24"></script>
+    <script src="acting.js?v=29"></script>
     <script src="police-events.js?v=1"></script>
-    <script src="marriage.js?v=6"></script>
+    <script src="marriage.js?v=7"></script>
     <script src="rentals.js?v=15"></script>
     <script src="arttheft.js?v=73"></script>
     <script src="counterfeit.js?v=8"></script>
@@ -637,7 +671,9 @@
     <script src="mods.js?v=20"></script>
     <script src="../scripts/tools/mod-switch.js?v=1"></script>
     <script src="../scripts/tools/modloader.js?v=36"></script>
-    <script src="../scripts/tools/content-packs.js?v=46"></script>
+    <script src="../scripts/tools/sports-season-rosters.js?v=1"></script>
+    <script src="../scripts/tools/school-athletics.js?v=5"></script>
+    <script src="../scripts/tools/content-packs.js?v=travel1"></script>
     <script src="../scripts/tools/update-log.js?v=5"></script>
     <script src="../scripts/tools/modsources.js?v=6"></script>
     <!-- core: one special career at a time, special careers inside Occupation, Main Menu > Custom -->
@@ -646,8 +682,8 @@
     <script src="../scripts/core/custom-content.js?v=1"></script>
     <script src="elite-life.js?v=9"></script>
     <script src="vip.js?v=6"></script>
-    <script src="basketball.js?v=32"></script>
-    <script src="fighter.js?v=9"></script>
+    <script src="basketball.js?v=37"></script>
+    <script src="fighter.js?v=11"></script>
     <script src="vampire.js?v=8"></script>
     <script src="serial-clues.js?v=2"></script>
     <script src="serial-killer.js?v=41"></script>
@@ -665,20 +701,27 @@
     <script src="barbershop.js?v=1"></script>
     <script src="social-nan-fix.js?v=1"></script>
     <script src="soundcloud-expansion.js?v=1"></script>
-    <script src="event-juice.js?v=2"></script>
+    <script src="event-juice.js?v=motion-1"></script>
     <script src="casino-games.js?v=2"></script>
     <script src="adoption.js?v=1"></script>
     <script src="crime-extra.js?v=2"></script>
     <script src="genetics.js?v=1"></script>
     <script src="sound-fix.js?v=1"></script>
-    <script src="fame-bar.js?v=1"></script>
+    <script src="fame-bar.js?v=2"></script>
     <script src="mobile-fix.js?v=3"></script>
-    <script src="juice-plus.js?v=10"></script>
+    <script src="juice-plus.js?v=13"></script>
     <script src="easy-stats.js?v=2"></script>
     <script src="jewelry-wear.js?v=10"></script>
     <script src="family-gifts.js?v=1"></script>
     <script src="landlord.js?v=5"></script>
-    <script src="bizempire.js?v=9"></script>
+    <script src="bizempire.js?v=13"></script>
+    <script src="everlife-workshop.js?v=3"></script>
+    <script src="everlife-research-catalog.js?v=1"></script>
+    <script src="everlife-research-fields.js?v=4"></script>
+    <script src="everlife-software.js?v=3"></script>
+    <script src="everlife-youth-science.js?v=1"></script>
+    <script src="everlife-research-legacy.js?v=5"></script>
+    <script src="everlife-awards.js?v=3"></script>
     <script src="penalty.js?v=5"></script>
     <script src="bball-sfx.js?v=2"></script>
     <script src="bball-shot.js?v=5"></script>
@@ -687,6 +730,8 @@
     <script src="barber-all.js?v=1"></script>
     <script src="student-loans.js?v=1"></script>
     <script src="trade-careers.js?v=5"></script>
+    <script src="old-ladders.js?v=1"></script>
+    <script src="career-life.js?v=1"></script>
   <script>
 /* [mod] tall popups: the base CSS forces overflow:visible on any popup with an X button (so the X is not clipped),
    which makes long popups (Adoption, etc.) impossible to scroll. Turn scrolling on only when the content does not fit. */
@@ -724,6 +769,14 @@
   <script src="../scripts/tools/fullscreen.js?v=2"></script>
   <script src="../scripts/tools/install-app.js"></script>
   <script src="everlife-hud.js?v=1"></script>
-  <script src="everlife-menu-dashboard.js?v=7"></script>
+  <script src="everlife-career-rooms.js?v=3"></script>
+  <script src="everlife-occupation-hub.js?v=6"></script>
+  <script src="everlife-menu-dashboard.js?v=13"></script>
+  <script src="everlife-relationship-web.js?v=2"></script>
+  <script src="../scripts/tools/everlife-home-scene.js?v=1"></script>
+  <script src="everlife-assets-home.js?v=2"></script>
+  <script src="everlife-activities-hub.js?v=3"></script>
+  <script src="everlife-school-hub.js?v=2"></script>
+  <script src="everlife-workplace.js?v=2"></script>
   </body>
 </html>

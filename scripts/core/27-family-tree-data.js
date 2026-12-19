@@ -96,6 +96,8 @@
           a.bankOpen || (a.bankOpen = "custodial");
         for (const e of Object.keys(state)) delete state[e];
         Object.assign(state, a);
+        // Older timelines already record May 3 as the character's birthday.
+        state.bday ??= { m: 4, d: 3 };
         const n = (e) => {
           if (e && "object" == typeof e && !o.has(e)) {
             if ((o.add(e), e instanceof Set)) {
@@ -143,7 +145,7 @@
         for (const e of [faceCache, previewCache]) for (const t of Object.keys(e)) delete e[t];
         (faceKey = ""),
           (log.innerHTML = t.log || ""),
-          (log.scrollTop = log.scrollHeight),
+          (window.EverlifeMotion.followJournal(true)),
           (document.getElementById("pname").textContent = `${state.first} ${SURNAME}`);
         const s = document.querySelector(".phone > .profile .pflag");
         (s.src = `flags/${state.country}.png`),
@@ -176,43 +178,9 @@
         window.addEventListener("pagehide", () => {
           saveLife();
         });
-      let slideDone = null;
-      function slideList(e, t) {
-        slideDone?.();
-        const a = [...sList.childNodes],
-          o = sList.scrollTop;
-        e();
-        const n = document.createElement("div"),
-          s = document.createElement("div");
-        (n.className = "sl-pane"),
-          (s.className = "sl-pane"),
-          n.append(...sList.childNodes),
-          s.append(...a),
-          (s.style.marginTop = -o + "px");
-        const r = getComputedStyle(screen).background,
-          i = sList.clientHeight + "px";
-        for (const e of [s, n]) (e.style.background = r), (e.style.minHeight = i);
-        (s.style.minHeight = sList.clientHeight + o + "px"),
-          sList.classList.add("sl-run"),
-          sList.append(s, n),
-          (sList.scrollTop = 0),
-          (n.style.transform = `translateX(${100 * t}%)`),
-          n.offsetWidth,
-          (n.style.transform = ""),
-          (s.style.transform = `translateX(${100 * -t}%)`);
-        const l = () => {
-            clearTimeout(d),
-              (slideDone = null),
-              sList.classList.remove("sl-run"),
-              c.disconnect(),
-              n.parentNode === sList && (s.remove(), sList.append(...n.childNodes), n.remove());
-          },
-          c = new MutationObserver(() => {
-            n.parentNode !== sList && l();
-          });
-        c.observe(sList, { childList: !0 });
-        const d = setTimeout(l, 340);
-        slideDone = l;
+      function slideList(render, direction) {
+        window.EverlifeMotion.noteDirection(direction);
+        render();
       }
       function openPastLives(e) {
         if (!0 !== e) return play("choice"), slideList(() => openPastLives(!0), 1);
@@ -674,7 +642,8 @@
                 ? Math.round(e / 1e3) + "K"
                 : "" + e;
       function ftMakeCeleb(e, t, a) {
-        const o = a ? FT_CELEB.find((e) => e[0] === any(FT_MEGA_JOBS)) : any(FT_CELEB),
+        const megaJob = a ? any(FT_MEGA_JOBS) : null,
+          o = megaJob ? FT_CELEB.find(([name]) => name === megaJob) : any(FT_CELEB),
           [n, s, r, i] = o,
           l = a
             ? chance(0.35)
@@ -741,13 +710,13 @@
                 : "The family name opens doors everywhere.",
           });
       }
-      function ftRollCelebs() {
+      function ftRollCelebs(forced = false) {
         if (state.celebRolled) return;
         state.celebRolled = !0;
-        if (PICK && PICK.heir) return;
-        const e = !(!PICK || !PICK.famous);
-        if ((e && (state.famousStart = !0), e || chance(0.2))) {
-          if (chance(e ? 0.25 : 0.05)) {
+        if (PICK?.heir || (PICK?.birthClass && !forced)) return;
+        if (forced) state.famousStart = !0;
+        if (forced || chance(0.2)) {
+          if (chance(forced ? 0.25 : 0.05)) {
             const [e, t] = [...state.parents].sort(() => Math.random() - 0.5);
             ftMakeCeleb(e, e.gender, !0), chance(0.25) && ftMakeCeleb(t, t.gender, !0);
           }
@@ -841,9 +810,10 @@
           );
       }
       setTimeout(() => {
-        if (!(mods.famousLife || (PICK && PICK.famous))) return;
+        const forceFamous = !!PICK?.famous || (PICK?.birthClass === "high" && !isOldEra());
+        if (!(mods.famousLife || forceFamous)) return;
         if (document.querySelector(".phone").classList.contains("picking")) return;
-        ftRollCelebs();
+        ftRollCelebs(forceFamous);
         const { score: e, who: t } = ftFamilyFame();
         if (!e) return;
         const a = t.filter((e) => state.parents.includes(e)),

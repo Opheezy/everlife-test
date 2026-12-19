@@ -1065,6 +1065,7 @@
           const e = document.querySelector("#money + .lbl");
           e && (e.textContent = "1800s" === state.era ? "Savings" : "Bank Balance");
         }
+        const previousStatValues = window.EverlifeMotion.captureStats(stats);
         stats.innerHTML = "";
         for (const [e, t] of Object.entries(state.stats)) {
           const a = statIcon(e, t),
@@ -1124,6 +1125,7 @@
           );
         }
         window.EverlifeIdentifyStatBars(stats);
+        window.EverlifeMotion.animateStats(stats, previousStatValues);
         const e = document.getElementById("money"),
           t = (e) => {
             const r = fxRate();
@@ -1161,9 +1163,7 @@
           (a.ins = clamp(a.ins + e)), (a.mh = clamp(a.mh + t));
         },
         log = document.getElementById("log");
-      new MutationObserver(() => {
-        log.scrollTop = log.scrollHeight;
-      }).observe(log, { childList: !0, subtree: !0 });
+
       const STAT_DRIFT = {
         Health: (e) =>
           e < 30
@@ -1201,12 +1201,23 @@
             window.FL_VISIT_COUNTRY && packOn("game-features-v2") && window.FL_VISIT_COUNTRY._yearTick(),
             `<div class="year"><h3>Age: ${state.age} years<span class="yr"> (${state.birthYear + state.age})</span></h3></div>`),
           );
+        if (!state.dead && window.EverLifeWorld) {
+          const world = window.EverLifeWorld;
+          world.refreshFlag(state);
+          const story = world.localStory(state, world.yearOf(state));
+          if (story && log.lastElementChild) {
+            const line = document.createElement("p");
+            line.dataset.evlWorldEvent = world.yearOf(state);
+            line.textContent = story;
+            log.lastElementChild.append(line);
+          }
+        }
         for (const e in state.stats)
           state.stats[e] = clamp(
             state.stats[e] +
               (STAT_DRIFT[e] ? STAT_DRIFT[e](state.age, state.stats[e]) : Math.floor(3 * Math.random()) - 1),
           );
-        renderStats(), (log.scrollTop = log.scrollHeight);
+        renderStats(), (window.EverlifeMotion.followJournal());
       });
       const toast = document.getElementById("toast");
       function show(e, t) {

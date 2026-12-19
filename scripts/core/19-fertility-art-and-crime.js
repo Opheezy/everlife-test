@@ -1196,6 +1196,10 @@
           overlayOpen() || deathQueue.length || state.funeralPending
             ? setTimeout(() => whenClear(e), 450)
             : e();
+      function afterPopupFade(finish) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+        else setTimeout(finish, window.EverlifeMotion.popupExitMs);
+      }
       function jCard({
         tag: e = "Justice",
         brick: t,
@@ -1211,15 +1215,19 @@
         surprise: u,
         close: h,
         ok: p,
+        award,
+        lifeStory,
+        eraAnnouncement,
       }) {
         if (state.dead) return;
-        if (runPopupQueue.auto && isModernText([e, s, r, ...d.map((e) => e[0])].join(" "))) return;
+        const isEraAnnouncement = [1950, 1980, 2000].includes(eraAnnouncement);
+        if (!isEraAnnouncement && runPopupQueue.auto && isModernText([e, s, r, ...d.map((e) => e[0])].join(" "))) return;
         {
           // another event card is already on screen: wait for it to close instead of overwriting it
           const _w = document.getElementById("evWrap"),
             _ev = window.event,
             _chain = _ev && _ev.target && _w && _w.contains(_ev.target);
-          if (_w && _w.classList.contains("open") && !_chain) {
+          if (_w && _w.classList.contains("open") && !ev.firstElementChild?.classList.contains("jcw-out") && !_chain) {
             const _a = arguments[0],
               _t0 = Date.now(),
               _try = () =>
@@ -1239,16 +1247,30 @@
             ev.querySelector(".ev-av").replaceWith(npcFace(o.look, o.g, o.age, o.mood || "happy", "ev-av")),
           ev.classList.remove("death18"),
           (ev.style.overflow = h ? "visible" : "");
+        const card = ev.firstElementChild;
+        if (isEraAnnouncement) card.dataset.evlEraAnnouncement = String(eraAnnouncement);
+        if (["School", "Work", "Family", "Money", "Social", "result"].includes(lifeStory)) card.dataset.evlStory = lifeStory;
+        let dismissed = false;
         const f = () => {
-            evWrap.classList.remove("open"), (ev.style.overflow = "");
+            if (dismissed || card !== ev.firstElementChild || !evWrap.classList.contains("open")) return false;
+            dismissed = true;
+            card.classList.add("jcw-out");
+            afterPopupFade(() => {
+              // A choice can replace the card before the fade completes.
+              if (ev.firstElementChild === card) {
+                evWrap.classList.remove("open");
+                ev.style.overflow = "";
+              }
+              card.classList.remove("jcw-out");
+            });
+            return true;
           },
           g = (t) => {
-            f(),
-              "ok" !== t &&
-                d[t] &&
-                window.noteChoice &&
-                noteChoice({ tag: e, title: s, lead: r, person: o, choice: d[t][0] }),
-              ("ok" === t ? p : d[t][1])();
+            if (!f()) return;
+            if ("ok" !== t && d[t] && window.noteChoice) {
+              noteChoice({ tag: e, title: s, lead: r, person: o, choice: d[t][0] });
+            }
+            ("ok" === t ? p : d[t][1])();
           };
         ev.querySelectorAll("[data-c]").forEach(
           (e) => (e.onclick = () => g("ok" === e.dataset.c ? "ok" : +e.dataset.c)),
@@ -1257,9 +1279,13 @@
         y && (y.onclick = () => g(rint(0, d.length - 1))),
           h &&
             (document.getElementById("jcX").onclick = () => {
-              play("dismiss"), f(), "function" == typeof h && h();
+              if (!f()) return;
+              play("dismiss");
+              if ("function" == typeof h) h();
             }),
           evWrap.classList.add("open"),
+          window.FL_EVENT_JUICE?.onCard(card, arguments[0]),
+          award && window.EverLifeAwards?.renderCard(card, award),
           h &&
             queueMicrotask(() => {
               const e = document.getElementById("jcX");

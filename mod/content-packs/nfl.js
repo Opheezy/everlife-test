@@ -456,10 +456,11 @@
 
   // ------------------------------------------------------------------ start
   function startCareer() {
+    if (window.EVL_Athletics && !EVL_Athletics.canStart("nfl")) return;
     const n = N();
     if (n.active && !n.retired) return openNfl();
     if (state.prison) return note("NFL Career", "You cannot start from prison.");
-    if (state.age < 14) return note("NFL Career", "You need to be 14 or older to join a team.");
+    if (state.age < (window.EVL_Athletics ? 6 : 14)) return note("NFL Career", "You need to be 14 or older to join a team.");
     if (state.age > 28) return note("NFL Career", "It is too late to start a playing career.");
     if (window.FL_CAREERS && !window.FL_CAREERS.canStart("Pro Athlete")) return;
     if (state.job && state.job.athlete && !state.job.nfl) return note("NFL Career", "You are already a pro athlete.");
@@ -468,7 +469,7 @@
     const b = bodyOf();
     const best = bestPosFor();
     card({
-      iconSrc: ICON, title: "NFL Career",
+      iconSrc: ICON, title: window.EVL_Athletics ? "American Football · Choose position" : "NFL Career",
       lead: b ? `Pick your position. At ${b.h} cm and ${b.w} kg your body fits ${POSN[best].toLowerCase()} best. Size matters a lot here: a lineman cannot be 75 kg and a corner cannot be 150.` : "Pick your position. From here it is high school, college, the draft and, if you are good enough, the league.",
       choices: [...POSK.map((k) => [POSN[k] + (best === k ? " (best fit)" : ""), () => begin(k)]), ["Not now", () => {}]],
     });
@@ -495,6 +496,7 @@
     n.sk.dura = cl(Math.round(52 + hl * 28 + ri(-8, 8)), 25, 90);
     n.sk.lead = cl(ri(35, 62), 20, 90);
     n.fit = cl(55 + hl * 35);
+    if (window.EVL_Athletics) return EVL_Athletics.begin("nfl", n);
     if (state.age >= 18) { n.stage = state.age <= 21 ? "college" : "undrafted"; n.collegeYr = state.age - 17; }
     sayIt("I decided to chase an NFL career.");
     snd("achievement");
@@ -568,6 +570,7 @@
     });
   }
   function runDraft(n) {
+    if (window.EVL_Athletics && state.school?.club?.id === "football") state.school.club = null;
     const o = ovr(n);
     const score = o + (n.pot - o) * 0.35 + n.hype * 0.25 + (n.fame - 10) * 0.1 + (DRAFTVAL[n.pos] || 0) + gauss() * 3;
     const cls = Array.from({ length: 330 }, () => 36 + Math.abs(gauss()) * 17 + rnd() * 14);
@@ -603,7 +606,7 @@
     stat("Happiness", 8);
     addHL(n, { type: "draft", text: `Drafted #${pickNo} by the ${t.name}` });
     card({
-      iconSrc: t.logo, title: `Pick #${pickNo} · Round ${round}`,
+      iconSrc: t.logo, award: {entries:[{group:"Sports",title:"Draft selection · Pick #"+pickNo,year:yr(),work:t.name,major:true,art:t.logo}],reveal:true,sound:true}, title: `Pick #${pickNo} · Round ${round}`,
       lead: `With the ${ord(pickNo)} pick in the NFL draft, the ${t.name} select you. ${pickNo === 1 ? "The first name called. You are the face of the league." : pickNo <= 10 ? "Top ten. Your family is losing it." : first ? "First round. The green room erupts." : round <= 3 ? "Day two. A real chance to start." : "Day three. A long shot, but you are in."}`,
       rows: [["Team", t.name], ["Contract", `${c.yrs} yr · ${money(c.apy)}/yr · ${Math.round(c.guaranteed * 100)}% guaranteed`], ["Signing bonus", money(c.bonus)], ["Salary cap", money(CAP(yr()))]],
       ok: () => chain([(nx) => draftEvent(n, nx), (nx) => { n.stage = "pro"; n.team = t.abbr; syncJob(n); nx(); }, () => openNfl()]),
@@ -674,7 +677,8 @@
     const n = N();
     if (n.last === state.age) return;
     n.last = state.age;
-    n.trainLeft = 4;
+    if (window.EVL_Athletics?.season("nfl", n)) return;
+    n.trainLeft = window.EVL_Athletics ? 5 : 4;
     n.intLeft = 2;
     const steps = [];
     if (n.stage === "hs" && state.age >= 18) {
@@ -718,7 +722,7 @@
     }));
     injuryStep(n, ij, steps);
     eventsStep(n, steps, "hs");
-    if (state.age >= 17) steps.push((next) => { n.collegeYr = 1; collegeOffers(next); });
+    if (!window.EVL_Athletics && state.age >= 17) steps.push((next) => { n.collegeYr = 1; collegeOffers(next); });
   }
   function injuryStep(n, ij, steps) {
     if (!ij.got) return;
@@ -813,7 +817,7 @@
       n.collegeYr++;
       const go = () => chain([(nx) => combineStep(n, nx), () => runDraft(n)]);
       if (yrc >= 4) return go();
-      if (yrc >= 3 || (yrc >= 2 && state.age >= 20)) {
+      if ((window.EVL_Athletics && state.age >= 18) || yrc >= 3 || (yrc >= 2 && state.age >= 20)) {
         const proj = o + (n.pot - o) * 0.35 + n.hype * 0.25 + (DRAFTVAL[n.pos] || 0);
         return card({
           iconSrc: ICON, title: "Declare for the draft?",
@@ -1162,6 +1166,7 @@
   const wire = (map) => sList.querySelectorAll("[data-n]").forEach((el) => { el.onclick = () => { snd("choice"); const f = map[el.dataset.n]; if (f) f(); }; });
   const potLabel = (n) => (n.pot >= 85 ? "Extraordinary" : n.pot >= 72 ? "High" : "Solid");
   function openNfl() {
+    if (window.EVL_Athletics?.showPath("nfl")) return;
     const n = N();
     if (!n.active || n.retired) return openHub0();
     snd("choice");
@@ -1184,9 +1189,11 @@
     h += row("records", "emoji/1f4cb.png", "Records", "Compare your career with the legends");
     h += row("retire", "emoji/1f6aa.png", "Retire", "Hang up the helmet");
     sList.innerHTML = h;
+    window.EVL_Athletics?.proRows("nfl");
     wire({ train: openTrain, interview: openInterview, skills: openSkills, stats: openStats, sched: openSched, table: openTable, deal: openDeal, awards: openAwards, records: openRecords, retire: () => retireCard(n, false) });
   }
   function openHub0() {
+    if (window.EVL_Athletics && !N().retired) return startCareer();
     const n = N();
     if (!openScreen("NFL CAREER", () => (typeof openSpecialCareers === "function" ? openSpecialCareers() : screen.classList.remove("open")))) return;
     let h = `<div class="sec">NFL</div>`;
@@ -1312,7 +1319,7 @@
             prev.apply(this, arguments);
             if (sList.querySelector('[data-n="nfl"]')) return;
             const n = N();
-            sList.insertAdjacentHTML("beforeend", row("nfl", ICON, "NFL Career", on() ? `${stageName(n)} · ${POSN[n.pos]}` : "High school to the league, the draft and the Hall of Fame"));
+            sList.insertAdjacentHTML("beforeend", row("nfl", ICON, window.EVL_Athletics?.leagueLabel("nfl") || "NFL Career", on() ? `${stageName(n)} · ${POSN[n.pos]}` : "High school to the league, the draft and the Hall of Fame"));
             const el = sList.querySelector('[data-n="nfl"]');
             el.onclick = () => (snd("choice"), openNfl());
           };
@@ -1325,6 +1332,8 @@
     document.getElementById("ageBtn").addEventListener("click", () => setTimeout(() => { try { tick(); } catch (e) { warn("tick", e); } }, 600));
     console.log("[nfl] loaded");
   }
-  window.FL_NFL = { open: () => openNfl(), start: startCareer, state: () => N(), on, tick, ovr: () => ovr(N()), eventNow: (id) => { const e = (window.FL_NFL_EV || []).find((x) => x.id === id); return e ? runEvent(N(), e, () => {}) : null; }, hooks, api, status: () => { const n = N(); return `${stageName(n)} · ${POSN[n.pos]}`; } };
+  window.FL_NFL = {
+    programs: () => COLLEGES().slice(),
+    schoolDraft: n => runDraft(n), open: () => openNfl(), start: startCareer, state: () => N(), on, tick, ovr: () => ovr(N()), eventNow: (id) => { const e = (window.FL_NFL_EV || []).find((x) => x.id === id); return e ? runEvent(N(), e, () => {}) : null; }, hooks, api, status: () => { const n = N(); return `${stageName(n)} · ${POSN[n.pos]}`; } };
   boot();
 })();

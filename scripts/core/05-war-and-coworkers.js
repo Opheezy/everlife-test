@@ -1332,9 +1332,7 @@
         ),
           screen.classList.add("open");
       }
-      function openCoworkers() {
-        const e = state.job;
-        if (!e) return openOccupation();
+      function ensureJobBoss(e) {
         const t = !!MIL_RANKS[e.c];
         if (("string" == typeof e.boss && ((e.mailBoss = e.boss), (e.boss = null)), !e.boss)) {
           const a = chance(0.5) ? "m" : "f",
@@ -1358,6 +1356,14 @@
           t &&
             (e.boss.title = `${MIL_RANKS[e.c][1][Math.min(MIL_RANKS[e.c][1].length - 1, (milOfficer(e) ? e.rank : 1) + 2)]} ${n}`);
         }
+        return e.boss;
+      }
+      function openCoworkers() {
+        const e = state.job;
+        if (!e) return openOccupation();
+        const t = !!MIL_RANKS[e.c];
+        ensureJobBoss(e);
+        e.coworkers ??= makeCoworkers(e);
         (sTitle.textContent = t ? e.c.toUpperCase() : e.emp.toUpperCase()),
           (sSub.style.display = "none"),
           (sBack.innerHTML = BACK_ICON),
@@ -1689,6 +1695,7 @@
               choices: e.c.map(([e, t, o, n, i, l]) => [
                 s(e),
                 () => {
+                  if (state.job !== t || state.dead || state.prison) return;
                   const success = n == null ||
                     chance(ROMANCE_ASK.test(e) ? romanceOdds(a || {}, { base: n, rel: a ? a.rel : null }) : n);
                   return afford(success ? t : i, () => success ? r(t, o) : r(i, l));
@@ -1712,16 +1719,6 @@
       }, 1500),
         document.getElementById("ageBtn").addEventListener("click", () => {
           const e = state.job;
-          // Modern career events share the existing work roll in the life-event picker.
-          if (!isOldEra() || state.dead || state.prison || !e || isMil() || !chance(0.4)) return;
-          const t = careerEvents(e).filter((e) => !evSeen()[e.key]);
-          t.length &&
-            queueRoll(() => {
-              state.job === e && openEvent(workEvent(any(t)));
-            });
-        }),
-        document.getElementById("ageBtn").addEventListener("click", () => {
-          const e = state.job;
           if (!e || state.dead || !e.ladder || isMil()) return;
           const t = !e.worked;
           e.yrs++, (e.tenure = (e.tenure || 0) + 1), (e.worked = !1), (e.asked = !1);
@@ -1732,18 +1729,19 @@
               ((state.stats.Happiness = clamp(state.stats.Happiness - rint(2, 5))),
               (state.stats.Health = clamp(state.stats.Health - rint(0, 3))))),
             0 === a && chance(0.6)
-              ? setTimeout(fireFromJob, 50)
+              ? setTimeout(() => { if (state.job === e) fireFromJob(); }, 50)
               : ((e.perf = clamp(
                   e.perf + (t ? -rint(4, 6) : rint(-6, 6) + (state.stats.Smarts > 60 ? 2 : 0)),
                 )),
-                e.perf < 13 && chance(0.35 + 0.05 * (13 - e.perf))
-                  ? setTimeout(() => whenClear(firedForPerformance), 400)
+                e.perf < 13 && !window.FL_CAREER?.manages(e) && chance(0.35 + 0.05 * (13 - e.perf))
+                  ? setTimeout(() => whenClear(() => { if (state.job === e) firedForPerformance(); }), 400)
                   : nextRank() &&
                     e.yrs >= 2 &&
                     e.perf >= 65 &&
-                    Math.random() < 0.2 + (e.perf - 65) / 100 &&
+                    Math.random() < 0.2 + (e.perf - 65) / 100 + (window.FL_CAREER?.promotionBonus(e) || 0) &&
                     promote());
         });
+      if (["high", "middle", "low"].includes(PICK?.birthClass)) state.birthClass = PICK.birthClass;
       let SURNAME = (PICK && PICK.last) || ulast();
       if (
         ((state.first = (PICK && PICK.first) || uname(PG())),
@@ -1770,15 +1768,18 @@
         ]),
         isOldEra())
       ) {
-        const T = Math.random();
+        const classRoll = Math.random(),
+          familyClasses = { high: "rich", middle: "middle", low: "poor" },
+          chosenClass = Object.hasOwn(familyClasses, PICK?.birthClass) ? familyClasses[PICK.birthClass] : null;
         (state.famClass =
-          PICK && (PICK.money >= 1e6 || PICK.famous || PICK.royal)
+          chosenClass ||
+          (PICK && (PICK.money >= 1e6 || PICK.famous || PICK.royal)
             ? "rich"
-            : T < 0.55
+            : classRoll < 0.55
               ? "poor"
-              : T < 0.9
+              : classRoll < 0.9
                 ? "middle"
-                : "rich"),
+                : "rich")),
           (state.respect =
             { poor: 20, middle: 40, rich: 60 }[state.famClass] + Math.floor(16 * Math.random()));
         const A = log.firstElementChild,
@@ -1794,91 +1795,6 @@
           const o = state.age - a.diedAt;
           return `<div class="row sm locked dead"><img src="ui/skull-and-bones.png" alt=""><div class="t"><b>${e} <em>(${t})</em></b><span>Died ${0 === o ? "this year" : 1 === o ? "1 year ago" : `${o} years ago`}</span></div></div>`;
         };
-      function snapNav() {
-        // The dashboard keeps one live grid during navigation. The old list
-        // animation clones rows and cannot represent its category filter.
-        if (!screen.classList.contains("open") || screen.hasAttribute("data-evl-layout")) return null;
-        const e = sList.cloneNode(!0),
-          t = screen.getBoundingClientRect(),
-          a = sList.getBoundingClientRect();
-        return (
-          e.removeAttribute("id"),
-          e.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")),
-          sList.querySelectorAll("canvas").forEach((t, a) => {
-            const o = e.querySelectorAll("canvas")[a];
-            o && o.getContext("2d").drawImage(t, 0, 0);
-          }),
-          {
-            ghost: e,
-            title: sTitle.textContent,
-            top: a.top - t.top,
-            height: a.height,
-            scroll: sList.scrollTop,
-          }
-        );
-      }
-      function navWatch(e, t) {
-        let a = null;
-        e.addEventListener(
-          "click",
-          () => {
-            a = snapNav();
-          },
-          !0,
-        ),
-          e.addEventListener("click", () => {
-            a && screen.classList.contains("open") && sTitle.textContent !== a.title && playNav(a, t),
-              (a = null);
-          });
-      }
-      function playNav(e, t) {
-        playNav.end?.();
-        const a = e.ghost;
-        Object.assign(a.style, {
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: e.top + "px",
-          height: e.height + "px",
-          pointerEvents: "none",
-          zIndex: t > 0 ? 0 : 2,
-          background: getComputedStyle(screen).backgroundColor,
-          boxShadow: t > 0 ? "" : "-6px 0 14px rgba(0,0,0,.18)",
-        }),
-          screen.appendChild(a),
-          (a.scrollTop = e.scroll),
-          Object.assign(sList.style, {
-            position: "relative",
-            zIndex: 1,
-            background: getComputedStyle(screen).backgroundColor,
-          });
-        const o = { duration: 300, easing: "cubic-bezier(.22,.8,.3,1)" },
-          n = [];
-        t > 0
-          ? (n.push(a.animate([{ transform: "translateX(0)" }, { transform: "translateX(-30%)" }], o)),
-            n.push(
-              sList.animate(
-                [
-                  { transform: "translateX(100%)", boxShadow: "-6px 0 14px rgba(0,0,0,.18)" },
-                  { transform: "translateX(0)", boxShadow: "-6px 0 14px rgba(0,0,0,0)" },
-                ],
-                o,
-              ),
-            ))
-          : (n.push(a.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], o)),
-            n.push(sList.animate([{ transform: "translateX(-30%)" }, { transform: "translateX(0)" }], o))),
-          n.push(sTitle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }));
-        const s = () => {
-            clearTimeout(r),
-              (playNav.end = null),
-              n.forEach((e) => {
-                try {
-                  e.finish();
-                } catch {}
-              }),
-              a.remove(),
-              (sList.style.background = "");
-          },
-          r = setTimeout(s, 330);
-        playNav.end = s;
+      function navWatch(element, direction) {
+        element.addEventListener("click", () => window.EverlifeMotion.noteDirection(direction), true);
       }

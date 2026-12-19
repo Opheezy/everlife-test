@@ -1,25 +1,19 @@
       let bizBack = null;
       function openBusiness() {
+        if (window.FL_EMP) return window.FL_EMP.open(openActivities);
+        openIndustryCatalog();
+      }
+      function openIndustryCatalog() {
         (bizBack = null),
-          (sTitle.textContent = "BUSINESS"),
+          (sTitle.textContent = "INDEPENDENT BUSINESSES & INDUSTRY"),
           (sSub.style.display = "none"),
           (sBack.innerHTML = BACK_ICON),
-          (sBack.onclick = openActivities);
+          (sBack.onclick = openBusiness);
         const e = bizYear(),
-          t = (state.biz ||= []),
           a = slumpAt(e),
           o = bizOpenTypes();
         (sList.innerHTML =
           `<div class="row"><img src="freelife/apple/${a ? "1f4c9" : "1f4c8"}.png" alt=""><div class="t"><b>${a ? `Hard Times · ${cap1(a[2])}` : `Good Times in ${e}`}</b><span>A common laborer earns about ${usd(eraCash(300 * wageIdx(e)))} a year${a ? " · trade is slow and banks are failing" : " · trade is brisk"}</span></div></div>` +
-          (t.length
-            ? '<div class="sec">Your Businesses</div>' +
-              t
-                .map(
-                  (e, t) =>
-                    `<div class="row" data-biz="${t}"><img src="${bizIco(e)}" alt=""><div class="t"><b>${e.name}</b><span>${e.n} ${bizT(e).staff}${e.last ? ` · last year ${e.last.net >= 0 ? "cleared" : "lost"} ${usd(Math.abs(e.last.net))}` : " · just opened"}</span></div>${CHEV}</div>`,
-                )
-                .join("")
-            : "") +
           `<div class="sec">Start or Buy a Business in ${e}</div>` +
           o
             .map(
@@ -28,12 +22,6 @@
             )
             .join("")),
           (sList.scrollTop = 0),
-          sList.querySelectorAll("[data-biz]").forEach(
-            (e) =>
-              (e.onclick = () => {
-                play("choice"), openBizDetail(t[+e.dataset.biz]);
-              }),
-          ),
           sList.querySelectorAll("[data-new]").forEach(
             (e) =>
               (e.onclick = () => {
@@ -65,6 +53,7 @@
               `Buy it (${usd(a)})`,
               () => {
                 if (state.age < 18) return notice("Too young", "You must be 18 to own a business.", null, !0);
+                if (!bizOpenTypes().includes(e) || state.dead || state.prison) return;
                 if (o.some((t) => t.type === e.id))
                   return notice(
                     "Already own one",
@@ -772,8 +761,9 @@
             : chance(0.08) && ((r *= 0.3), n.push("A string of fires brought in heavy claims"));
         }
         if ("inv" === s) {
-          ((state.invent || {}).patents || []).find((t) => t.id === e.inv) ||
-            ((r *= 0.6), n.push("Without a patent, rivals copy your product"));
+          const patent = state.invent?.patents.find((t) => t.id === e.inv);
+          if (!patent) ((r *= 0.6), n.push("Without a patent, rivals copy your product"));
+          else if (patent.reliability) r *= 0.75 + patent.reliability / 300;
         }
         "tonic" === a.id &&
           "us" === state.country &&
@@ -1134,15 +1124,19 @@
           ["wireless", "Wireless Telegraph", "freelife/apple/1f50c.png", 1896, 15e3, 40, 0.06],
           ["aircon", "Air Conditioner", "freelife/apple/2744-fe0f.png", 1902, 8e3, 35],
           ["airplane", "Flying Machine", "freelife/apple/2708-fe0f.png", 1903, 15e3, 60, 0.15],
-        ].map(([e, t, a, o, n, s, r]) => ({
+          ["heat_meter", "Radiant Heat Meter", "emoji/1f4a1.png", 1850, 4300, 16, 0.02, true],
+          ["modular_bench", "Modular Workbench", "freelife/apple/2699-fe0f.png", 1800, 3200, 12, 0.02, true],
+          ["colorfast_ink", "Colorfast Label Ink", "emoji/1f9ea.png", 1835, 3900, 10, 0.02, true],
+        ].map(([e, t, a, o, n, s, r, applied]) => ({
           id: e,
           name: t,
-          ico: `freelife/apple/${INV_EMOJI[e]}.png`,
+          ico: applied ? a : `freelife/apple/${INV_EMOJI[e]}.png`,
+          applied: !!applied,
           y: o,
           roy: n,
           mat: s,
           danger: r || 0.04,
-        })),
+        })).concat(window.EverLifeInventionCatalog?.ideas || []),
         invSt = () => (state.invent ||= { shop: !1, fame: 0, work: {}, patents: [], done: [] }),
         invTries = () => {
           const e = invSt();
@@ -1153,7 +1147,8 @@
         invIdeas = () => {
           const e = bizYear(),
             t = invSt();
-          return INVENTIONS.filter((a) => e >= a.y - 12 && e <= a.y + 3 && !t.done.includes(a.id));
+          return window.EverLifeInventionCatalog?.select(INVENTIONS, e, t.done, state.lifeId || state.first || "workshop") ||
+            INVENTIONS.filter((idea) => !t.done.includes(idea.id) && (idea.applied ? e >= idea.y : e >= idea.y - 12 && e <= idea.y + 3)).slice(0, 4);
         },
         fameWord = (e) =>
           e >= 80
@@ -1166,16 +1161,18 @@
                   ? "Local Tinkerer"
                   : "Unknown Tinkerer",
         patentFee = (e) => eraCash("us" === state.country ? (e >= 1861 ? 35 : 30) : e >= 1852 ? 122 : 487);
-      function openInventing() {
+      function openInventing(back = openActivities) {
+        const reopenWorkshop = () => openInventing(back);
         const e = invSt(),
           t = bizYear(),
           a = invIdeas(),
+          ongoing = INVENTIONS.filter(idea => e.work[idea.id] > 0 && !e.done.includes(idea.id) && !a.includes(idea)),
           o = eraCash(40 * lvlAt(t));
         if (
           ((sTitle.textContent = "INVENTING"),
           (sSub.style.display = "none"),
           (sBack.innerHTML = BACK_ICON),
-          (sBack.onclick = openActivities),
+          (sBack.onclick = back),
           !e.shop)
         )
           return (
@@ -1188,7 +1185,7 @@
                 renderStats(),
                 play("anvilHammer"),
                 say("I set up an inventor's workshop in the shed."),
-                openInventing();
+                reopenWorkshop();
             }),
             screen.classList.add("open")
           );
@@ -1199,10 +1196,16 @@
             ? a
                 .map((a) => {
                   const o = e.work[a.id] || 0;
+                  const trial = window.EverLifeWorkshop?.describe(a);
+                  if (o >= 100 && trial)
+                    return `<div class="row" data-idea="${a.id}"><img src="${a.ico}" alt=""><div class="t"><b>${a.name}</b><span>${trial}</span></div>${DOTS}</div>`;
                   return `<div class="row" data-idea="${a.id}"><img src="${a.ico}" alt=""><div class="t"><b>${a.name}</b>${o ? `<div class="rel">Progress <i><u style="width:${o}%;background:#2fa03b"></u></i></div>` : `<span>${t < a.y ? "Ahead of its time. Hard, but you could beat history" : "Rival inventors are racing you to the patent office"}</span>`}</div>${DOTS}</div>`;
                 })
                 .join("")
             : '<div class="row dis"><img src="freelife/apple/1f4a1.png" alt=""><div class="t"><b>No new ideas right now</b><span>Keep reading the papers. New ideas come with the times</span></div></div>') +
+          (ongoing.length && window.EverLifeResearch
+            ? `<div class="sec">Workshop Notebook</div><div class="row" data-ongoing><img src="emoji/1f4dc.png" alt=""><div class="t"><b>Resume Ongoing Projects</b><span>${ongoing.length} ${ongoing.length === 1 ? "idea" : "ideas"} outside this year's offers</span></div>${CHEV}</div>`
+            : "") +
           (e.patents.length
             ? '<div class="sec">Your Patents</div>' +
               e.patents
@@ -1216,18 +1219,33 @@
           sList.querySelectorAll("[data-idea]").forEach(
             (e) =>
               (e.onclick = () => {
-                play("choice"), ideaCard(INVENTIONS.find((t) => t.id === e.dataset.idea));
+                play("choice"), ideaCard(INVENTIONS.find((t) => t.id === e.dataset.idea), reopenWorkshop);
               }),
           ),
+          (sList.querySelector("[data-ongoing]")?.addEventListener("click", () => {
+            play("choice");
+            const resume = () => {
+              const projects = ongoing.filter(idea => e.work[idea.id] > 0 && !e.done.includes(idea.id));
+              if (!projects.length) return reopenWorkshop();
+              window.EverLifeResearch.drawMenu("Workshop Notebook", reopenWorkshop, [["Ongoing Projects", projects.map(idea => [idea.name,
+                e.work[idea.id] >= 100 ? window.EverLifeWorkshop?.describe(idea) || "Prototype complete" : `${e.work[idea.id]}% progress`,
+                idea.ico, () => ideaCard(idea, resume)])]]);
+            };
+            resume();
+          })),
           sList.querySelectorAll("[data-pat]").forEach(
             (t) =>
               (t.onclick = () => {
-                play("choice"), patentCard(e.patents[+t.dataset.pat]);
+                play("choice"), patentCard(e.patents[+t.dataset.pat], reopenWorkshop);
               }),
           ),
           screen.classList.add("open");
       }
-      function ideaCard(e) {
+      function ideaCard(e, reopenWorkshop) {
+        if ((invSt().work[e.id] || 0) >= 100) {
+          if (!window.EverLifeWorkshop?.prototype(e, reopenWorkshop)) eureka(e, reopenWorkshop);
+          return;
+        }
         const t = invSt(),
           a = bizYear(),
           o = eraCash(e.mat * lvlAt(a));
@@ -1237,7 +1255,7 @@
           title: e.name,
           close: !0,
           lead:
-            a < e.y
+            e.pitch ? e.pitch + "." : a < e.y
               ? `Nobody has built a working ${e.name.toLowerCase()} yet. If you crack it first, your name could go down in history.`
               : `Other inventors are working on a ${e.name.toLowerCase()} right now. Whoever reaches the patent office first wins.`,
           rows: [
@@ -1245,13 +1263,13 @@
             ["Sessions Left", `${Math.max(0, invTries())} this year`],
           ],
           choices: [
-            ["Tinker with it", () => invWork(e)],
+            ["Tinker with it", () => invWork(e, reopenWorkshop)],
             ...(t.work[e.id]
               ? [
                   [
                     "Give up on it",
                     () => {
-                      delete t.work[e.id], say(`I gave up on my ${e.name.toLowerCase()}.`), openInventing();
+                      delete t.work[e.id], say(`I gave up on my ${e.name.toLowerCase()}.`), reopenWorkshop();
                     },
                     "gray",
                   ],
@@ -1260,7 +1278,7 @@
           ],
         });
       }
-      function invWork(e) {
+      function invWork(e, reopenWorkshop) {
         const t = invSt(),
           a = bizYear(),
           o = eraCash(e.mat * lvlAt(a));
@@ -1295,21 +1313,25 @@
           2,
           rint(5, 12) + Math.round((state.stats.Smarts || 50) / 10) - Math.round(0.6 * Math.max(0, e.y - a)),
         );
-        if (((t.work[e.id] = Math.min(100, (t.work[e.id] || 0) + n)), t.work[e.id] >= 100)) return eureka(e);
+        if (((t.work[e.id] = Math.min(100, (t.work[e.id] || 0) + n)), t.work[e.id] >= 100)) {
+          if (!window.EverLifeWorkshop?.prototype(e, reopenWorkshop)) return eureka(e, reopenWorkshop);
+          saveLife();
+          return;
+        }
         const s = pickR([
           `I worked late into the night on my ${e.name.toLowerCase()}. It is starting to come together.`,
           `My ${e.name.toLowerCase()} failed again, but I learned something.`,
           `I redrew the plans for my ${e.name.toLowerCase()} from scratch.`,
           `I built a new model of my ${e.name.toLowerCase()}. It almost works.`,
         ]);
-        say(s), notice("Workshop", s, openInventing, !0);
+        say(s), notice("Workshop", s, reopenWorkshop, !0);
       }
       function invFame(e) {
         const t = invSt(),
           a = t.fame;
         return (t.fame = Math.min(100, t.fame + e)), a < 50 && t.fame >= 50;
       }
-      function eureka(e) {
+      function eureka(e, reopenWorkshop) {
         const t = invSt(),
           a = bizYear(),
           o = patentFee(a),
@@ -1319,9 +1341,32 @@
             notice(
               "Famous Inventor!",
               `Newspapers everywhere are writing about ${state.first} ${SURNAME}, inventor of the ${e.name.toLowerCase()}. You're famous!`,
-              openInventing,
+              reopenWorkshop,
               !0,
             );
+        const validation = window.EverLifeWorkshop?.result(e);
+        const filePatent = (license) => {
+          if (t !== state.invent || t.done.includes(e.id)) return;
+          const advance = license?.upFront || 0;
+          if (state.money + advance < o)
+            return notice("Not enough money", `The patent fee is ${usd(o)}.`, () => eureka(e, reopenWorkshop), !0);
+          state.money = cents(state.money + advance - o);
+          t.done.push(e.id);
+          delete t.work[e.id];
+          if (t.prototypes) delete t.prototypes[e.id];
+          const expires = a + (state.country === "us" && a >= 1861 ? 17 : 14);
+          t.patents.push({ id: e.id, y: a, exp: expires, early: n, earned: 0,
+            ...(validation ? { reliability: validation.reliability } : {}), ...(license ? { license } : {}) });
+          const famous = invFame(n ? 30 : 18);
+          state.respect = clamp((state.respect ?? 40) + (n ? 8 : 5));
+          renderStats();
+          play("coins");
+          say(license ? `I patented my ${e.name.toLowerCase()} and received a ${usd(advance)} license advance.` : `I was granted a patent for my ${e.name.toLowerCase()}!`);
+          saveLife();
+          notice(license ? "Patent licensed" : "Patent granted", license
+            ? `You kept ownership and received ${usd(advance)} up front. The manufacturer takes a share of royalties until ${expires}.`
+            : `The patent office granted you a patent on the ${e.name.toLowerCase()}. You'll earn royalties until ${expires}.`, famous ? r : reopenWorkshop, !0);
+        };
         jCard({
           tag: "Eureka!",
           iconSrc: e.ico,
@@ -1334,37 +1379,24 @@
           choices: [
             [
               `Patent it (${usd(o)})`,
-              () => {
-                if (state.money < o)
-                  return notice("Not enough money", `The patent fee is ${usd(o)}.`, () => eureka(e), !0);
-                (state.money = cents(state.money - o)), t.done.push(e.id), delete t.work[e.id];
-                const s = a + ("us" === state.country && a >= 1861 ? 17 : 14);
-                t.patents.push({ id: e.id, y: a, exp: s, early: n, earned: 0 });
-                const i = invFame(n ? 30 : 18);
-                (state.respect = clamp((state.respect ?? 40) + (n ? 8 : 5))),
-                  renderStats(),
-                  play("coins"),
-                  say(`I was granted a patent for my ${e.name.toLowerCase()}!`),
-                  notice(
-                    "Patent granted",
-                    `The patent office granted you a patent on the ${e.name.toLowerCase()}. You'll earn royalties every year until ${s}.`,
-                    i ? r : openInventing,
-                    !0,
-                  );
-              },
+              () => filePatent(),
             ],
+            ...(window.EverLifeWorkshop?.commercial(e, reopenWorkshop, filePatent, s) || []),
             [
               `Sell the idea (${usd(s)})`,
               () => {
+                if (t !== state.invent || t.done.includes(e.id)) return;
+                if (t.prototypes) delete t.prototypes[e.id];
                 t.done.push(e.id), delete t.work[e.id], (state.money = cents(state.money + (window.hardInc ? hardInc(s) : s)));
                 const a = invFame(8);
                 renderStats(),
                   play("coins"),
                   say(`I sold my ${e.name.toLowerCase()} to a manufacturer for ${usd(s)}.`),
+                  saveLife(),
                   notice(
                     "Idea sold",
                     `A manufacturer paid you ${usd(s)} for the rights to your ${e.name.toLowerCase()}.`,
-                    a ? r : openInventing,
+                    a ? r : reopenWorkshop,
                     !0,
                   );
               },
@@ -1372,7 +1404,7 @@
           ],
         });
       }
-      function patentCard(e) {
+      function patentCard(e, reopenWorkshop) {
         const t = invSt(),
           a = INVENTIONS.find((t) => t.id === e.id),
           o = bizYear(),
@@ -1390,6 +1422,8 @@
             ["Patented", e.y],
             ["Expires", e.exp],
             ["Earned So Far", usd(e.earned || 0)],
+            ...(e.reliability ? [["Prototype Reliability", `${e.reliability}%`]] : []),
+            ...(e.license ? [["License", `${e.license.partner} · ${Math.round(e.license.multiplier * 100)}% royalty share`]] : []),
           ],
           choices: [
             ...(n
@@ -1427,7 +1461,7 @@
                         renderStats(),
                         play("coins"),
                         say(`I built a factory to make my ${a.name.toLowerCase()} and named it ${e.name}.`),
-                        (bizBack = openInventing),
+                        (bizBack = reopenWorkshop),
                         notice(
                           "Factory built",
                           `${e.name} is ready. Hire factory hands to start making your ${a.name.toLowerCase()}.`,
@@ -1445,7 +1479,7 @@
                   renderStats(),
                   play("coins"),
                   say(`I sold my patent on the ${a.name.toLowerCase()} for ${usd(i)}.`),
-                  notice("Patent sold", `You sold the patent for ${usd(i)}.`, openInventing, !0);
+                  notice("Patent sold", `You sold the patent for ${usd(i)}.`, reopenWorkshop, !0);
               },
               "gray",
             ],
@@ -1470,6 +1504,8 @@
                 Math.min(1, (s + 1) / 4) *
                 (o.early ? 1.3 : 1) *
                 (o.cut || 1) *
+                (o.license?.multiplier ?? 1) *
+                (o.reliability ? 0.75 + o.reliability / 300 : 1) *
                 (0.7 + 0.6 * Math.random()) *
                 (slumpAt(t) ? 0.75 : 1),
             );

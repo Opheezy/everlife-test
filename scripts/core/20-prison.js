@@ -1,4 +1,7 @@
       function goToPrison(e) {
+        if (state.prison === e) return;
+        prisonIntake(e);
+        state.paroleTerm = null;
         (state.prison = e),
           (e.inmates = null),
           (state.fugitive = null),
@@ -20,13 +23,209 @@
           ),
           phoneEl.classList.contains("flui") &&
             setTimeout(() => new Audio("freelife/sounds/jail-bars.wav").play().catch(() => {}), 150),
+          recordPrisonEntry(e),
+          e.repeat &&
+            (say(`Because of my prison record, the judge added ${e.repeat} year${e.repeat > 1 ? "s" : ""} to my sentence.`),
+            plog(`${e.repeat} year(s) added for my prison record.`)),
           jailUI();
       }
       function jailUI() {
+        if (state.prison) {
+          ensurePrisonRecord(state.prison);
+          recordPrisonEntry(state.prison);
+        }
         phoneEl.classList.toggle("jailed", !!state.prison), updateDockTab(), renderAvatar(), renderStats();
       }
+      function ensurePrisonRecord(sentence) {
+        sentence.did ||= {};
+        sentence.years0 ??= sentence.years;
+        sentence.served ??= 0;
+        if (!Number.isFinite(sentence.behavior)) sentence.behavior = 50;
+        if (!Number.isFinite(sentence.respect)) sentence.respect = 10;
+      }
+      // ---------------------------------------------------------------- prison plus (limits, good time, parole, visits, outside life, log)
+      let prBack = null;
+      // once per year by default; `max` allows more. Old saves stored the age number: that counts as one use.
+      function useDid(t, k, max = 1) {
+        const d = (t.did ||= {})[k];
+        const rec = typeof d === "number" ? { a: d, n: 1 } : d;
+        if (rec && rec.a === state.age) {
+          if (rec.n >= max) return (t.did[k] = rec), !1;
+          rec.n++;
+          return (t.did[k] = rec), !0;
+        }
+        return (t.did[k] = { a: state.age, n: 1 }), !0;
+      }
+      function leftDid(t, k, max = 1) {
+        const d = (t.did ||= {})[k];
+        const rec = typeof d === "number" ? { a: d, n: 1 } : d;
+        return rec && rec.a === state.age ? Math.max(0, max - rec.n) : max;
+      }
+      const lt = (t, k, max = 1) => ` · ${leftDid(t, k, max)}/${max} left this year`;
+      function plog(text) {
+        const l = (state.prisonLog ||= []);
+        l.push({ age: state.age, text: String(text).replace(/<[^>]*>/g, "") });
+        l.length > 80 && l.splice(0, l.length - 80);
+      }
+      function recordPrisonEntry(sentence) {
+        if (sentence.loggedIntake) return;
+        sentence.loggedIntake = true;
+        plog(sentence.served ? `Continued my sentence at ${sentence.name} for ${sentence.crime}.` : `Sent to ${sentence.name} for ${sentence.crime}.`);
+      }
+      const pjMul = () => typeof inflFx === "function" ? inflFx() || 1 : 1;
+      const paroleEligible = (sentence) => !sentence.death && sentence.served < sentence.years && sentence.served >= Math.ceil(sentence.years / 2);
+      const hearingOpen = (sentence) => paroleEligible(sentence) && sentence.behavior >= 30 &&
+        state.age >= (sentence.paroleNext || 0) && leftDid(sentence, "parole") > 0 && sentence.paroleAt !== state.age;
+      function prisonIntake(e) {
+        ensurePrisonRecord(e);
+        e.years0 = e.years;
+        e.appeals = 0;
+        e.paroleDenied = 0;
+        e.felonyNew = !state.felony;
+        const prior = state.prisonYears || 0;
+        if (!e.recap && !e.death && prior >= 3) {
+          e.repeat = Math.min(6, 1 + Math.floor(prior / 4));
+          e.years += e.repeat;
+          e.years0 = e.years;
+        }
+        prior > 0 && (e.behavior = clamp(e.behavior - Math.min(12, Math.round(1.5 * prior))));
+      }
+      function prisonSummary(e) {
+        if (e.death) return `<div class="sec">Execution at age ${e.death.age} · no parole</div>`;
+        const left = Math.max(1, e.years - e.served);
+        const pe = hearingOpen(e) ? "parole hearing available"
+          : paroleEligible(e) ? "parole hearing currently unavailable" : `parole from age ${state.age + Math.max(1, Math.ceil(e.years / 2) - e.served)}`;
+        return `<div class="sec">${yrs(e.served || 0)} served · ${yrs(left)} left · ${pe}</div>`;
+      }
+      function releaseExtras(a, t) {
+        if (!a) return "";
+        let x = "";
+        const esc = /Escap/i.test(t);
+        plog(`${t}: ${a.crime}, ${yrs(a.served || 0)} served.`);
+        if (a.juv && a.felonyNew && !esc && !a.death && a.behavior >= 60 && chance(0.6)) {
+          state.felony = null;
+          say("My juvenile record was sealed.");
+          x += "<br><br>Your juvenile record was sealed. It will not follow you.";
+        }
+        if (!esc && /^Parole$/i.test(t) && !a.death) {
+          const left = Math.max(1, Math.min(5, Math.ceil(a.years - a.served)));
+          state.paroleTerm = { until: state.age + left, crime: a.crime };
+          x += `<br><br>You are on parole until age ${state.age + left}. Check in with your officer and stay out of trouble.`;
+        }
+        return x;
+      }
+      function outsideLife(e) {
+        const contacts = prisonContacts();
+        for (const { person, strength } of contacts) {
+          person.rel = clamp(person.rel - rint(strength ? 1 : 0, strength ? 5 : 3));
+        }
+        if (!e.warnedOutside && contacts.length) {
+          e.warnedOutside = true;
+          say("Being locked up is straining my relationships with the people outside.");
+        }
+      }
+      function prisonYearExtras(e) {
+        if (!e.death) {
+          e.years0 ||= e.years;
+          e.gt = e.gt || 0;
+          e.gtCut = e.gtCut || 0;
+          e.gtAdd = e.gtAdd || 0;
+          const b = e.behavior;
+          e.gt += b >= 90 ? 0.6 : b >= 75 ? 0.35 : b < 30 ? -0.5 : 0;
+          const maxCut = Math.floor(0.15 * e.years0), maxAdd = Math.ceil(0.25 * e.years0);
+          for (; e.gt >= 1 && e.gtCut < maxCut && e.years - e.served > 1; ) {
+            e.gt -= 1; e.gtCut++; e.years--;
+            say("The warden cut a year off my sentence for good behavior."); plog("A year was cut off my sentence for good behavior.");
+          }
+          for (; e.gt <= -1 && e.gtAdd < maxAdd; ) {
+            e.gt += 1; e.gtAdd++; e.years++;
+            say("The warden added a year to my sentence for bad behavior."); plog("A year was added to my sentence for bad behavior.");
+          }
+          e.gt = Math.max(-1, Math.min(1.5, e.gt));
+        }
+        if (e.juv && state.age >= 18 && e.years - e.served > 1 && !e.death) {
+          e.juv = !1; e.transferred = !0; e.inmates = null;
+          e.sec = e.years >= 15 ? "Maximum" : "Medium";
+          e.name = `${any(PRISON_WORDS)} ${"Maximum" === e.sec ? "Max" : e.sec} Security Prison`;
+          e.behavior = clamp(e.behavior - 5); e.respect = Math.max(3, e.respect - 15);
+          say(`I turned 18 and was transferred to ${e.name}, an adult prison.`); plog(`Transferred to ${e.name} at 18.`);
+          setTimeout(() => whenClear(() => notice("Adult prison", `You turned 18, so they moved you out of juvie to ${e.name}. The adult inmates do not care how young you are.`, null, !0)), 500);
+        }
+        outsideLife(e);
+      }
+      function requestParole() {
+        const e = state.prison;
+        if (!e) return;
+        if (e.death) return prRes("Parole", "There is no parole on death row.");
+        if (!paroleEligible(e)) return prRes("Parole", `You can request a hearing after serving ${yrs(Math.ceil(e.years / 2))}.`);
+        if (e.behavior < 30) return prRes("Parole", "Improve your behavior before requesting a hearing.");
+        if (state.age < (e.paroleNext || 0)) return prRes("Parole", `You can request another hearing at age ${e.paroleNext}.`);
+        if (!hearingOpen(e)) return prRes("Parole", "You already had a hearing this year.");
+        if (!window.PAROLE_QUESTIONS?.length) return prRes("Parole", "The board is unavailable.");
+        screen.classList.remove("open");
+        paroleBoard(e);
+      }
+      function prisonContacts() {
+        const found = new Map();
+        const add = (person, role, strength = 0) => {
+          if (!person || person.dead || typeof person.rel !== "number" || found.has(person)) return;
+          found.set(person, { person, role, strength });
+        };
+        add(state.spouse, "spouse", 1);
+        (state.lovers || []).forEach(p => add(p, "partner", 1));
+        (state.parents || []).forEach(p => add(p, p.role));
+        (state.family || []).forEach(p => {
+          if (p && (typeof relAge !== "function" || relAge(p) >= 0)) add(p, typeof relLabel === "function" ? relLabel(p) : p.kind);
+        });
+        (state.friends || []).forEach(p => add(p, "friend"));
+        return [...found.values()];
+      }
+      function prisonVisit() {
+        const e = state.prison;
+        if (!useDid(e, "visit", 1)) return prRes("Visitors", "You already had visiting day this year.");
+        const list = prisonContacts().filter(({ person }) => (typeof livesAbroad !== "function" || !livesAbroad(person)) && chance(Math.max(0.1, person.rel / 110)));
+        if (!list.length) {
+          state.stats.Happiness = clamp(state.stats.Happiness - 2);
+          return prRes("Visitors", "Visiting day came and went. Nobody showed up.", "Nobody visited me in prison this year.");
+        }
+        const { person, role } = any(list);
+        const name = person.first || person.name || "Someone";
+        const who = role ? `My ${String(role).toLowerCase()}, ${name}` : name;
+        state.stats.Happiness = clamp(state.stats.Happiness + rint(4, 10));
+        person.rel = clamp(person.rel + rint(3, 8));
+        prRes("Visitors", `${prisonText(name)} came to see you. It means the world.`, `${who} visited me in prison.`);
+      }
+      function mindAct(k) {
+        const e = state.prison, t = state.stats;
+        if (!useDid(e, "m" + k, 1)) return null;
+        if ("library" === k) { t.Smarts = clamp(t.Smarts + rint(2, 6)); return ["Library", `You read ${any(["a mystery novel", "a law textbook", "a book about birds", "an encyclopedia", "a self-help book"])} in the prison library.`, "I read a book in the prison library."]; }
+        if ("gym" === k) { t.Health = clamp(t.Health + rint(2, 6)); t.Looks = clamp(t.Looks + rint(0, 3)); e.respect = clamp(e.respect + rint(1, 5)); return ["Workout", "You pumped iron in the prison yard. The other inmates noticed.", "I worked out in the prison yard."]; }
+        if ("meditate" === k) { t.Happiness = clamp(t.Happiness + rint(3, 8)); return ["Meditate", "You meditated in your cell and found a little peace.", "I meditated in my prison cell."]; }
+        t.Happiness = clamp(t.Happiness + rint(1, 5));
+        return ["Pray", "You prayed in your cell. You feel a little more at peace.", "I prayed in my prison cell."];
+      }
+      function prisonRoutine() {
+        const e = state.prison, lines = [];
+        for (const k of ["library", "gym", "meditate", "pray"]) { const r = mindAct(k); r && lines.push(r[1]); }
+        if (state.stats.Health < 80 && useDid(e, "infirmary", 1)) { state.stats.Health = clamp(state.stats.Health + rint(5, 15)); lines.push("The prison doctor patched you up."); }
+        if (!lines.length) return prRes("Yearly Routine", "You already did everything useful this year.");
+        prRes("Yearly Routine", lines.join("<br><br>"), "I stuck to my prison routine this year.");
+      }
+      const prisonText = value => String(value ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+      function openPrisonLog() {
+        if (!state.prison) return;
+        prBack = openPrisonLog;
+        sTitle.textContent = "PRISON LOG";
+        sBack.innerHTML = BACK_ICON;
+        sBack.onclick = openPrison;
+        const l = (state.prisonLog || []).slice(-30).reverse();
+        sList.innerHTML = l.length ? l.map((x) => `<div class="row"><div class="t"><b>Age ${x.age}</b><span>${prisonText(x.text)}</span></div></div>`).join("") : '<div class="row"><div class="t"><b>Nothing yet</b><span>What happens inside shows up here.</span></div></div>';
+        sList.scrollTop = 0;
+      }
+      const pjFmt = (v) => { const x = v * pjMul(); return x >= 10 ? Math.round(x) : Math.round(100 * x) / 100; };
       function release(e, t = "Released") {
         const a = state.prison;
+        if (!a) return;
         a && (state.prisonYears = (state.prisonYears || 0) + (a.served || 0)),
           a &&
             /Escap/i.test(t) &&
@@ -47,13 +246,14 @@
             say(`I went back to school at ${e.name}.`),
             (o = `<br><br>You're back in school at ${e.name}.`));
         }
-        jailUI(), screen.classList.remove("open"), notice(t, toYou(e) + o);
+        (o += releaseExtras(a, t)), jailUI(), screen.classList.remove("open"), notice(t, toYou(e) + o);
       }
       document.getElementById("ageBtn").addEventListener("click", () =>
         setTimeout(() => {
           const e = state.infamy,
             t = state.art;
-          if (state.dead || !e || !mods.infamousKillers || !t.fameOn) return;
+          if (state.dead || !e || !mods.infamousKillers || !t || !t.fameOn) return;
+          Number.isFinite(t.fame) || (t.fame = 0);
           state.age >= e.hold && (e.level = Math.max(e.floor, e.level - rint(2, 5)));
           const a = t.fame - (e.shown ?? t.fame);
           a > 6 && (e.extra = (e.extra || 0) + a),
@@ -266,6 +466,7 @@
         const e = state.prison;
         if (!e) return;
         syncProfile(),
+          (prBack = openPrison),
           (sTitle.textContent = e.juv ? "JUVIE" : "PRISON"),
           (sSub.style.display = "none"),
           (sBack.innerHTML = X_ICON),
@@ -275,25 +476,31 @@
             `<div class="row${s ? " dis locked" : ""}" data-p="${e}"><img src="prison/${t}.png"><div class="t"><b>${a}</b>${o}</div>${s ? "" : n}</div>`,
           o = (e) => `<span>${e}</span>`;
         (sList.innerHTML =
+          prisonSummary(e) +
           a("sentence", "sentence", "Sentence", sBar("Behavior", e.behavior)) +
           (state.jailCardUsed
             ? ""
             : a("card", "card", "Get Out Of Jail Free Card", o("Get out of jail whenever you want!"))) +
           '<div class="sec">Activities</div>' +
-          a("appeal", "appeal", "Appeal", o("Appeal your sentence")) +
+          a("appeal", "appeal", "Appeal", o("Appeal your sentence" + lt(e, "appeal") + ` · ${3 - (e.appeals || 0)} left in total`)) +
           a("bribe", "bribe", "Bribe", o("Bribe the guards")) +
           (e.juv
             ? ""
-            : a("conjugal", "conjugal", "Conjugal Visit", o("Arrange a conjugal visit"), DOTS, !t)) +
-          a("cry", "cry", "Cry", o("Let it all out")) +
-          a("escape", "escape", "Escape", o("Attempt to escape")) +
+            : a("conjugal", "conjugal", "Conjugal Visit", o("Arrange a conjugal visit" + lt(e, "conjugal")), DOTS, !t)) +
+          a("cry", "cry", "Cry", o("Let it all out" + lt(e, "cry", 2))) +
+          a("escape", "escape", "Escape", o("Attempt to escape" + lt(e, "escape"))) +
           a("gangs", "gangs", "Gangs", o(e.gang ? `Member of the ${e.gang}` : "Join a gang"), CHEV) +
-          a("infirmary", "infirmary", "Infirmary", o("Seek medical attention")) +
+          a("infirmary", "infirmary", "Infirmary", o("Seek medical attention" + lt(e, "infirmary"))) +
           a("letter", "letter", "Letter", o("Send someone a letter"), CHEV) +
           a("mind", "mind", "Mind & Body", o("Pass some time productively"), CHEV) +
           a("jobs", "jobs", "Prison Jobs", o(e.job ? e.job[0] : "Get a prison job"), CHEV) +
           a("yard", "yard", "Prison Yard", sBar("Respect", e.respect), CHEV) +
-          a("riot", "riot", "Riot", o("Start a riot")) +
+          a("parole", "appeal", "Parole Hearing", o(e.death ? "No parole on death row" :
+            hearingOpen(e) ? "Ask the board for a hearing" : paroleEligible(e) ? "Check hearing requirements" : "Not eligible yet")) +
+          a("visit", "letter", "Visitors", o("Family and partner visits" + lt(e, "visit"))) +
+          a("routine", "mind", "Yearly Routine", o("Do your useful activities in one go")) +
+          a("plog", "sentence", "Prison Log", o("What happened inside"), CHEV) +
+          a("riot", "riot", "Riot", o("Start a riot" + lt(e, "riot"))) +
           a("tm", "tm", "Time Machine", o("Travel back in time")) +
           '<div class="act-surrender" id="prSurrender"><img src="prison/surrender.png" alt=""><span>Surrender...</span></div>'),
           sList.querySelectorAll("[data-p]").forEach(
@@ -323,12 +530,18 @@
           screen.classList.add("open");
       }
       const prRes = (e, t, a) => {
-        a && say(a), screen.classList.remove("open"), renderStats(), notice(e, t);
+        const sentence = state.prison, back = prBack;
+        if (a) { say(a); plog(a); }
+        renderStats();
+        notice(e, t, () => {
+          if (state.prison === sentence && !state.dead && back) back();
+        });
       };
       function prisonAction(e) {
         const t = state.prison,
           a = state.stats,
-          o = (e) => t.did[e] !== state.age && ((t.did[e] = state.age), !0);
+          o = (e) => useDid(t, e, 1);
+        if (!t || state.dead) return;
         if ("sentence" === e)
           return jCard({
             tag: "Prison",
@@ -358,7 +571,9 @@
             },
           );
         if ("appeal" === e) {
-          if (t.did.appeal === state.age)
+          if ((t.appeals || 0) >= 3)
+            return prRes("Appeal", "You have used all your appeals. The courts will not hear you again.");
+          if (leftDid(t, "appeal", 1) < 1)
             return prRes("Appeal", "You've already appealed your sentence this year.");
           const e = Math.max(1e3, 400 * (t.death ? 30 : t.years)),
             a = [...LAW_FIRMS].sort(() => Math.random() - 0.5).slice(0, 3),
@@ -374,7 +589,7 @@
             title: "Appeal",
             close: !0,
             lead: "Which local law firm will you hire to appeal your sentence?",
-            rows: o.map(([e, t]) => [e, usd(t)]),
+            rows: o.map(([e, t, p]) => [e, usd(t) + " · about " + Math.round(100 * Math.max(0.02, Math.min(0.95, p + (state.prison.behavior - 50) / 400))) + "%"]),
             choices: o.map(([e, a, o]) => [
               e,
               () =>
@@ -387,7 +602,8 @@
                       brokeRows(a),
                     )
                   : ((state.money -= a),
-                    (t.did.appeal = state.age),
+                    useDid(t, "appeal", 1),
+                    (t.appeals = (t.appeals || 0) + 1),
                     chaChing(),
                     crimeSnd("Stamp"),
                     chance(o + (t.behavior - 50) / 400)
@@ -475,6 +691,8 @@
               ))
             : prRes("Conjugal Visit", "You've already had a conjugal visit this year.");
         }
+        if ("cry" === e && !useDid(t, "cry", 2))
+          return prRes("Cry", "You've already cried enough this year. Pull yourself together.");
         if ("cry" === e)
           return (
             (a.Happiness = clamp(a.Happiness + rint(1, 4))),
@@ -498,6 +716,8 @@
               );
         if ("gangs" === e) return openGangs();
         if ("infirmary" === e) {
+          if (a.Health < 80 && !useDid(t, "infirmary", 1))
+            return prRes("Infirmary", "The doctor already treated you this year. The line is long.");
           const e = a.Health < 80;
           return (
             e && (a.Health = clamp(a.Health + rint(5, 15))),
@@ -510,6 +730,10 @@
             )
           );
         }
+        if ("parole" === e) return requestParole();
+        if ("visit" === e) return prisonVisit();
+        if ("routine" === e) return prisonRoutine();
+        if ("plog" === e) return openPrisonLog();
         return "letter" === e
           ? openLetter()
           : "mind" === e
@@ -750,6 +974,7 @@
           evWrap.classList.add("open");
       }
       function openGangs() {
+        prBack = openGangs;
         const e = state.prison;
         (sTitle.textContent = "GANGS"),
           (sBack.innerHTML = BACK_ICON),
@@ -816,13 +1041,14 @@
           (sList.scrollTop = 0);
       }
       function openPrisonJobs() {
+        prBack = openPrisonJobs;
         const e = state.prison;
         (sTitle.textContent = "PRISON JOBS"),
           (sBack.innerHTML = BACK_ICON),
           (sBack.onclick = openPrison),
           (sList.innerHTML = PRISON_JOBS.map(
             ([t, a, o], n) =>
-              `<div class="row" data-j="${n}"><img src="prison/${a}.png"><div class="t"><b>${t}</b><span class="pj-pay">${e.job && e.job[0] === t ? "Your job · " : ""}${cur()}${o}/day</span></div>${DOTS}</div>`,
+              `<div class="row" data-j="${n}"><img src="prison/${a}.png"><div class="t"><b>${t}</b><span class="pj-pay">${e.job && e.job[0] === t ? "Your job · " : ""}${cur()}${pjFmt(o)}/day</span></div>${DOTS}</div>`,
           ).join("")),
           sList.querySelectorAll("[data-j]").forEach(
             (t) =>
@@ -835,7 +1061,7 @@
                     iconSrc: `prison/${a[1]}.png`,
                     title: a[0],
                     close: !0,
-                    rows: [["Salary", `${cur()}${a[2]}/day`]],
+                    rows: [["Salary", `${cur()}${pjFmt(a[2])}/day`]],
                     choices: [
                       [
                         "Quit",
@@ -857,7 +1083,7 @@
                   title: a[0],
                   close: !0,
                   lead: `Apply for a job as ${/^[aeiou]/i.test(a[0]) ? "an" : "a"} ${a[0].toLowerCase()}?`,
-                  rows: [["Salary", `${cur()}${a[2]}/day`]],
+                  rows: [["Salary", `${cur()}${pjFmt(a[2])}/day`]],
                   choices: [
                     [
                       "Apply",
@@ -885,7 +1111,9 @@
           (sList.scrollTop = 0);
       }
       function openMindBody() {
+        prBack = openMindBody;
         (sTitle.textContent = "MIND & BODY"), (sBack.innerHTML = BACK_ICON), (sBack.onclick = openPrison);
+        const pr = state.prison;
         (sList.innerHTML = [
           ["library", "m-book", "Library", "Read a book"],
           ["gym", "m-weights", "Workout", "Lift weights in the yard"],
@@ -894,52 +1122,20 @@
         ]
           .map(
             ([e, t, a, o]) =>
-              `<div class="row" data-m="${e}"><img src="prison/${t}.png"><div class="t"><b>${a}</b><span>${o}</span></div>${DOTS}</div>`,
+              `<div class="row" data-m="${e}"><img src="prison/${t}.png"><div class="t"><b>${a}</b><span>${o}${lt(pr, "m" + e)}</span></div>${DOTS}</div>`,
           )
           .join("")),
           sList.querySelectorAll("[data-m]").forEach(
             (e) =>
               (e.onclick = () => {
-                const t = state.stats,
-                  a = state.prison,
-                  o = e.dataset.m;
-                return a.did["m" + o] === state.age
-                  ? prRes(e.querySelector("b").textContent, "You've already done that this year.")
-                  : ((a.did["m" + o] = state.age),
-                    "library" === o
-                      ? ((t.Smarts = clamp(t.Smarts + rint(2, 6))),
-                        prRes(
-                          "Library",
-                          `You read ${any(["a mystery novel", "a law textbook", "a book about birds", "an encyclopedia", "a self-help book"])} in the prison library.`,
-                          "I read a book in the prison library.",
-                        ))
-                      : "gym" === o
-                        ? ((t.Health = clamp(t.Health + rint(2, 6))),
-                          (t.Looks = clamp(t.Looks + rint(0, 3))),
-                          (a.respect = clamp(a.respect + rint(1, 5))),
-                          prRes(
-                            "Workout",
-                            "You pumped iron in the prison yard. The other inmates noticed.",
-                            "I worked out in the prison yard.",
-                          ))
-                        : "meditate" === o
-                          ? ((t.Happiness = clamp(t.Happiness + rint(3, 8))),
-                            prRes(
-                              "Meditate",
-                              "You meditated in your cell and found a little peace.",
-                              "I meditated in my prison cell.",
-                            ))
-                          : ((t.Happiness = clamp(t.Happiness + rint(1, 5))),
-                            void prRes(
-                              "Pray",
-                              "You prayed in your cell. You feel a little more at peace.",
-                              "I prayed in my prison cell.",
-                            )));
+                const r = mindAct(e.dataset.m);
+                return r ? prRes(r[0], r[1], r[2]) : prRes(e.querySelector("b").textContent, "You've already done that this year.");
               }),
           ),
           (sList.scrollTop = 0);
       }
       function openLetter() {
+        prBack = openLetter;
         (sTitle.textContent = "LETTER"), (sBack.innerHTML = BACK_ICON), (sBack.onclick = openPrison);
         const e = victims();
         (sList.innerHTML = e.length
@@ -965,6 +1161,7 @@
           (sList.scrollTop = 0);
       }
       function openYard() {
+        prBack = openYard;
         const e = state.prison;
         (e.inmates ||= yardCrowd()),
           (sTitle.textContent = "PRISON YARD"),
@@ -1421,7 +1618,9 @@
       }
       function paroleBoard(e) {
         const t = window.PAROLE_QUESTIONS || [];
-        if (!t.length) return;
+        if (state.prison !== e || state.dead || !t.length || !hearingOpen(e)) return;
+        useDid(e, "parole");
+        e.paroleAt = state.age;
         const [a, o] = any(t),
           n = o
             .slice()
@@ -1437,12 +1636,16 @@
           choices: n.map(([t, a]) => [
             t,
             () => {
+              if (state.prison !== e || state.dead) return;
               const o = Math.max(
                 0.03,
-                Math.min(0.92, e.behavior / 160 + 0.12 * a + (e.respect > 70 ? -0.05 : 0)),
+                Math.min(0.92, e.behavior / 160 + 0.12 * a + (e.respect > 70 ? -0.05 : 0) + Math.min(0.1, 0.02 * (e.paroleDenied || 0))),
               );
-              if (chance(o)) return release(`I was granted parole after serving ${yrs(e.served)}.`, "Parole");
-              say(`I was denied parole after serving ${yrs(e.served)}.`),
+              if (chance(o)) return plog("Parole granted."), release(`I was granted parole after serving ${yrs(e.served)}.`, "Parole");
+              (e.paroleDenied = (e.paroleDenied || 0) + 1),
+                (e.paroleNext = state.age + rint(1, 2)),
+                plog("Parole denied."),
+                say(`I was denied parole after serving ${yrs(e.served)}.`),
                 notice(
                   "Parole Denied",
                   `The parole board did not like your answer: "${t}"<br><br>Your parole was denied and your sentence will continue.`,
@@ -1458,8 +1661,9 @@
         if (!e || state.dead) return;
         if (
           (e.served++,
-          e.job && ((state.money += 365 * e.job[2]), renderStats()),
+          e.job && ((state.money += Math.round(100 * 365 * e.job[2] * pjMul()) / 100), renderStats()),
           (e.behavior = clamp(e.behavior + rint(-4, 6) + (e.job ? 3 : 0))),
+          prisonYearExtras(e),
           e.inmates &&
             e.inmates.forEach((t, a) => {
               if (chance(0.15)) {
@@ -1532,11 +1736,11 @@
         }
         if (e.served >= e.years)
           return setTimeout(
-            () => release(`I was released from ${e.name} after serving ${yrs(e.served)}.`),
+            () => { if (state.prison === e && !state.dead) release(`I was released from ${e.name} after serving ${yrs(e.served)}.`); },
             400,
           );
-        if (e.served >= Math.ceil(e.years / 2) && e.paroleAt !== state.age && chance(0.4))
-          return (e.paroleAt = state.age), setTimeout(() => whenClear(() => paroleBoard(e)), 450);
+        if (hearingOpen(e) && chance(0.4))
+          return setTimeout(() => whenClear(() => paroleBoard(e)), 450);
         if (prisonGift(e)) return;
         const t = (e.evSeen ||= {}),
           a = (window.PRISON_EVENTS || []).filter((t) => !e.juv || t.juv),
@@ -1947,3 +2151,43 @@
           (tintCache[a] = n)
         );
       }
+      // after a parole release you have conditions for a few years: random check-ins, and skipping them can send you back
+      document.getElementById("ageBtn").addEventListener("click", () => {
+        const p = state.paroleTerm;
+        if (!p || state.dead || state.prison) return;
+        if (state.age >= p.until) {
+          state.paroleTerm = null;
+          say("I finished my parole.");
+          return void setTimeout(() => whenClear(() => notice("Parole complete", "You finished your parole. You are free of conditions.", null, !0)), 500);
+        }
+        if (!chance(0.3)) return;
+        setTimeout(
+          () =>
+            whenClear(() => {
+              if (state.paroleTerm !== p || state.prison || state.dead) return;
+              jCard({
+                tag: "Parole",
+                brick: !0,
+                iconSrc: "emoji/2696-fe0f.png",
+                title: "Parole check-in",
+                lead: "Your parole officer wants to see you this month.",
+                surprise: !0,
+                choices: [
+                  ["Show up on time", () => { if (state.paroleTerm !== p || state.prison || state.dead) return; say("I checked in with my parole officer."); notice("Checked in", "Your officer is satisfied.", null, !0); }],
+                  [
+                    "Skip it",
+                    () => {
+                      if (state.paroleTerm !== p || state.prison || state.dead) return;
+                      if (!chance(0.5)) return say("I skipped a parole check-in and got a warning."), notice("Warning", "You skipped the meeting. Your officer let it slide, this time.", null, !0);
+                      state.paroleTerm = null;
+                      say("I violated my parole and went back to prison.");
+                      goToPrison({ crime: "parole violation", years: rint(1, 3), served: 0, name: `${any(PRISON_WORDS)} Medium Security Prison`, sec: "Medium", juv: !1, behavior: rint(25, 45), respect: rint(4, 20), gang: null, job: null, recap: !0, death: null, did: {} });
+                      notice("Parole revoked", "You skipped your check-in and your parole was revoked. Back inside.", null, !0);
+                    },
+                  ],
+                ],
+              });
+            }),
+          500,
+        );
+      });

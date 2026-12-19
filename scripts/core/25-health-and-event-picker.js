@@ -2847,7 +2847,7 @@
           "beforeend",
           `<p>I found ${e.name[0] === e.name[0].toUpperCase() ? "the " + e.name : o + " " + e.name} in the attic!</p>`,
         ),
-          (log.scrollTop = log.scrollHeight);
+          (window.EverlifeMotion.followJournal());
         const n = a && a.querySelector(".item").getBoundingClientRect();
         if (
           ((hl.innerHTML =

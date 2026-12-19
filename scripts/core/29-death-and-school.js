@@ -9,7 +9,7 @@
           "beforeend",
           `<p>${"surrender" === e ? "I surrendered." : `I died from ${e}.`}</p>`,
         ),
-          (log.scrollTop = log.scrollHeight);
+          (window.EverlifeMotion.followJournal());
         if (!!((state.job && MIL_RANKS[state.job.c]) || state.veteran)) {
           new Audio("sounds/a16_sndBugleDeath.wav").play().catch(() => {});
         } else play("death");
@@ -250,7 +250,7 @@
           t = levelFor(state.age) || SCHOOL_LEVELS[0],
           a = Math.max(0, state.age - t.min),
           o = Math.max(1, t.max - state.age + 1);
-        ev.innerHTML = `<div class="jm-x" id="sc18X"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#e2401f" stroke-width="2.6" stroke-linecap="round"/></svg></div><div style="height:26px"></div><div class="jm-tag" style="margin-top:12px">School</div>\n      <h4><img src="emoji/1f34e.png" alt=""><span>${e.level}</span></h4>\n      <table class="fin18"><tbody><tr><td><b>Years Completed:</b> ${a}</td></tr><tr><td><b>Years Left:</b> ${o}</td></tr></tbody></table>\n      <button class="jm-apply ev-btn" data-sc="study">Study harder</button><button class="jm-apply ev-btn" data-sc="drop">Drop out of ${e.level.toLowerCase()}</button>\n      <button class="jm-apply ev-btn" data-sc="class">View class</button>`;
+        ev.innerHTML = `<div class="jm-x" id="sc18X"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#e2401f" stroke-width="2.6" stroke-linecap="round"/></svg></div><div style="height:26px"></div><div class="jm-tag" style="margin-top:12px">School</div>\n      <h4><img src="emoji/1f34e.png" alt=""><span>${e.level}</span></h4>\n      <table class="fin18"><tbody><tr><td><b>Years Completed:</b> ${a}</td></tr><tr><td><b>Years Left:</b> ${o}</td></tr></tbody></table>\n      <button class="jm-apply ev-btn" data-sc="study">Study harder</button><button class="jm-apply ev-btn" data-sc="drop">Drop out of ${e.level.toLowerCase()}</button>\n      <button class="jm-apply ev-btn" data-sc="class">View class</button>${window.EverLifeYouthScience && state.age >= 6 && state.age < 18 ? '<button class="jm-apply ev-btn" data-sc="science">Youth Science Club</button>' : ""}${window.EverLifeOccupation && state.age >= 12 ? '<button class="jm-apply ev-btn" data-sc="publicService">Public Service</button>' : ""}`;
         const n = () => evWrap.classList.remove("open");
         (document.getElementById("sc18X").onclick = () => {
           play("dismiss"), n();
@@ -260,6 +260,7 @@
               (t.onclick = () => {
                 const a = t.dataset.sc;
                 if ((n(), "class" === a)) return screen.classList.add("open"), openSchool();
+                if ("science" === a || "publicService" === a) return schoolAction(a);
                 if ("drop" === a)
                   return state.age < 16
                     ? notice(
@@ -282,6 +283,7 @@
           evWrap.classList.add("open");
       }
       function openSchool() {
+        window.EVL_Athletics?.schoolSync();
         const e = state.school;
         if (!e) return openOccupation();
         if (e.college) return openCollege();
@@ -306,7 +308,13 @@
             : "") +
           '<div class="sec">Activities</div>' +
           t("change", "ledger", "Change Schools", `<span>Ask to go to ${a} school</span>`, DOTS) +
-          (/High School|Middle School/.test(e.level)
+          (window.EverLifeYouthScience && state.age >= 6 && state.age < 18
+            ? t("science", "../emoji/1f52c", "Youth Science Club", "<span>Find a mentor and enter a school exhibition</span>", CHEV)
+            : "") +
+          (window.EverLifeOccupation && state.age >= 12
+            ? t("publicService", "../emoji/1f3db-fe0f", "Public Service", "<span>Explore research and public service paths</span>", CHEV)
+            : "") +
+          (/High School|Middle School/.test(e.level) || window.EVL_Athletics?.available().length
             ? t("clubs", "../xc/soccer", "Activities", "<span>Join an extracurricular activity</span>", CHEV)
             : "") +
           (state.job
@@ -344,10 +352,12 @@
       }
       const say = (e) => {
         log.lastElementChild.insertAdjacentHTML("beforeend", `<p>${e}</p>`),
-          (log.scrollTop = log.scrollHeight);
+          (window.EverlifeMotion.followJournal());
       };
       function schoolAction(e) {
         const t = state.school;
+        if ("science" === e) return play("choice"), window.EverLifeYouthScience?.open(openSchool);
+        if ("publicService" === e) return play("choice"), window.EverLifeOccupation?.openPublicService(openSchool);
         if ("info" === e) return schoolCard();
         if ("clubs" === e) return openClubs();
         if ("parttime" === e) return play("choice"), openJobs("parttime"), void (sBack.onclick = openSchool);
@@ -455,7 +465,14 @@
           play("feedbackIn"),
           phoneEl.classList.contains("flui") && /ev-bars/.test(n) && setTimeout(() => play("age"), 140),
           (s.onclick = () => {
-            play("feedbackOut"), s.remove(), a && a();
+            if (!s.isConnected || s.classList.contains("nw-closing")) return;
+            play("feedbackOut");
+            s.classList.add("nw-closing");
+            afterPopupFade(() => {
+              if (!s.isConnected) return;
+              s.remove();
+              a && a();
+            });
           }),
           document.querySelector(".phone").append(s),
           setTimeout(() => {
@@ -815,6 +832,9 @@
         if (overlayOpen()) return;
         const [e, t] = COUNTRIES[state.country],
           a = state.city || t,
+          world = window.EverLifeWorld,
+          residence = world.escape(world.locationText(world.location(state)) || (a === e ? a : `${a}, ${e}`)),
+          birth = state.worldBirth && world.escape(world.locationText(state.worldBirth)),
           o =
             '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#e2401f" stroke-width="2.6" stroke-linecap="round"/></svg>',
           n = document.getElementById("pname").textContent,
@@ -833,7 +853,7 @@
                   ? "University"
                   : "High School",
           c = (e, t) => `<tr><td><b>${e}:</b> ${t}</td></tr>`;
-        (ev.innerHTML = `<div class="jm-x" id="profX">${o}</div><div style="height:26px"></div>\n      <div class="ev-tag"><img class="ev-av" src="emoji/1f476.png"><span class="who">${n}</span><span class="kind">${s ? "Profile" : "You"}</span></div>\n      <h4>${s ? '<canvas class="prof-face" width="250" height="250"></canvas>' : '<img src="menu/magnifier.png" alt="">'}<span>${s ? n : "Profile"}</span></h4>\n      <table class="prof"><tbody>${c("Gender", state.genderId && "Cisgender" !== state.genderId ? state.genderId : "f" === PG() ? "Female" : "Male")}${c("Species", state.species && "human" !== state.species ? "Hybrid" : "Human")}${c("Age", state.age)}${state.age >= 13 ? c("Sexuality", state.sexuality || "Straight") + c("Marital Status", i) : ""}\n        ${c("Education", l)}${c("Location", a === e ? a : `${a}, ${e}`)}${state.talent && TALENTS[state.talent] ? c("Special Talent", TALENTS[state.talent].name) : ""}</tbody></table>\n      <div class="ev-bars" style="row-gap:9px;margin-top:22px">${Object.entries(
+        (ev.innerHTML = `<div class="jm-x" id="profX">${o}</div><div style="height:26px"></div>\n      <div class="ev-tag"><img class="ev-av" src="emoji/1f476.png"><span class="who">${n}</span><span class="kind">${s ? "Profile" : "You"}</span></div>\n      <h4>${s ? '<canvas class="prof-face" width="250" height="250"></canvas>' : '<img src="menu/magnifier.png" alt="">'}<span>${s ? n : "Profile"}</span></h4>\n      <table class="prof"><tbody>${c("Gender", state.genderId && "Cisgender" !== state.genderId ? state.genderId : "f" === PG() ? "Female" : "Male")}${c("Species", state.species && "human" !== state.species ? "Hybrid" : "Human")}${c("Age", state.age)}${state.age >= 13 ? c("Sexuality", state.sexuality || "Straight") + c("Marital Status", i) : ""}\n        ${c("Education", l)}${c("Location", residence)}${birth ? c("Birthplace", birth) : ""}${state.talent && TALENTS[state.talent] ? c("Special Talent", TALENTS[state.talent].name) : ""}</tbody></table>\n      <div class="ev-bars" style="row-gap:9px;margin-top:22px">${Object.entries(
           { ...state.stats, ...(state.attrs || {}) },
         )
           .map(
@@ -974,7 +994,7 @@
         if (
           document.querySelector(".phone").classList.contains("picking") ||
           document.getElementById("picker") ||
-          document.querySelector(".ll-fl") ||
+          document.querySelector(".ll-fl, #evlBirthArrival") ||
           overlayOpen() ||
           document.getElementById("ios") ||
           Date.now() - uiChangedAt < 450
@@ -3875,21 +3895,25 @@
       }
       function openClubs() {
         const e = state.school;
-        if (!(isHS() || (e && e.college) || (e && "Middle School" === e.level))) return openSchool();
+        if (!(window.EVL_Athletics?.available().length || isHS() || (e && e.college) || (e && "Middle School" === e.level))) return openSchool();
         (sTitle.textContent = "ACTIVITIES"), (sBack.innerHTML = BACK_ICON), (sBack.onclick = openSchool);
-        const t = schoolClubs(e)
+        const athletics = window.EVL_Athletics;
+        const elementary = !e.college && !/High School|Middle School/.test(e.level);
+        const t = (elementary ? [] : schoolClubs(e)).filter(id => !athletics?.replaces(id))
           .map(clubBy)
           .sort((e, t) => e[1].localeCompare(t[1]));
-        (sList.innerHTML = t
+        (sList.innerHTML = (athletics?.schoolRows() || "") + (t.length && athletics?.available().length ? '<div class="sec">Other extracurriculars</div>' : "") + t
           .map(
             (e) =>
               `<div class="row" data-club="${e[0]}"><img src="xc/${e[2]}.png"><div class="t"><b>${e[1]}</b><span>${clubSub(e)}</span></div>${DOTS}</div>`,
           )
           .join("")),
           (sList.scrollTop = 0),
+          athletics?.bindSchool(),
           sList.querySelectorAll("[data-club]").forEach((e) => (e.onclick = () => clubCard(e.dataset.club)));
       }
       function clubCard(e) {
+        if(window.EVL_Athletics?.replaces(e)) return EVL_Athletics.enterClub(e);
         const t = state.school,
           a = clubBy(e),
           o = "team" === a[3] || "tryclub" === a[3];
@@ -3983,7 +4007,7 @@
       }
       function encourageMake() {
         const e = state.school,
-          t = clubBy(any(schoolClubs(e))),
+          t = clubBy(any(schoolClubs(e).filter(id => !window.EVL_Athletics?.replaces(id)))),
           a = 14 === state.age;
         return {
           plain: !0,
@@ -4017,7 +4041,7 @@
       }
       ageBtnEl.addEventListener("click", () => {
         const e = state.school;
-        if (!e || !e.club || state.dead) return;
+        if (!e || !e.club || state.dead || window.EVL_Athletics?.member(e.club.id)) return;
         if (!e.college && !/High School|Middle School/.test(e.level)) return void (e.club = null);
         const t = clubBy(e.club.id);
         if (e.grades < 30 && chance(0.6))

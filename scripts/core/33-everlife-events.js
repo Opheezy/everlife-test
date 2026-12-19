@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const VERSION = 1;
+  const VERSION = 2;
   const FALLBACK_ICON = "emoji/1f4a5.png";
   const PROMPT = {
     en: "What will you do?",
@@ -64,8 +64,16 @@
     if (s.lastMajor == null) s.lastMajor = -99;
     return s;
   }
+  const stories = () => window.EVERLIFE_STORIES || [];
   function data() {
-    return Array.isArray(window.EVERLIFE_EVENTS) ? window.EVERLIFE_EVENTS : [];
+    return [...(window.EVERLIFE_EVENTS || []), ...stories()];
+  }
+
+  const escapeStory = value => String(value ?? "").replace(/[&<>"']/g, char =>
+    ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[char]);
+
+  function saveStory() {
+    window.blSaveLife?.()?.catch(error => console.warn("Could not save the life event", error));
   }
 
   function clampAge(a) {
@@ -102,7 +110,25 @@
   }
 
   function ctx() {
+    const money = Number(state.money) || 0;
+    const available = money + (Number(state.cash) || 0);
+    const family = (state.family || []).filter(p => p && !p.dead);
+    const job = state.job || null;
+    const training = state.tradeSchool?.status === "enrolled";
+    const upbringing = state.famClass || (state.poor ? "poor" :
+      state.famousBornSaid || state.parents?.some(parent => parent?.celeb) ? "rich" : "middle");
     return {
+      year: state.birthYear + state.age,
+      available,
+      upbringing,
+      wealth: state.homeless || available < localPrice(2500) ? "stretched" :
+        available >= localPrice(125000) ? "flush" : "steady",
+      employed: Boolean(job || state.partJob || state.music?.signed || state.biz?.length || state.empire?.cos?.length),
+      training,
+      children: family.filter(person => person.kind === "child"),
+      ageOf,
+      localCost: localPrice,
+      moneyText: usd,
       age: state.age,
       money: Number(state.money) || 0,
       stats: state.stats,
@@ -115,7 +141,7 @@
       prison: !!state.prison,
       parents: (state.parents || []).filter((p) => p && !p.dead),
       family: (state.family || []).filter((f) => f && !f.dead),
-      friends: (state.friends || []).filter((f) => f && !f.away),
+      friends: (state.friends || []).filter((f) => f && !f.away && !f.dead),
       lovers: (state.lovers || []),
       flags: E().flags,
     };
@@ -356,6 +382,14 @@
       flag: (k, v) => {
         E().flags[k] = v == null ? true : v;
       },
+      addTradeSkill(amount) {
+        const trade = c.job?.tradeCode;
+        if (!trade || state.job !== c.job) return;
+        const skills = (state.tradeSkills ||= {});
+        const current = Number(skills[trade]) || 0;
+        skills[trade] = clamp100(current + amount);
+        if (changes && skills[trade] !== current) changes.tradeSkill = skills[trade] - current;
+      },
       offerJob: offerJob,
       newFriend: (n) => newFriend(n || 60, c.age),
       newLover: () => newLover(c.age),
@@ -387,37 +421,32 @@
     return list[list.length - 1];
   }
 
-  function eligible(c, opts) {
-    opts = opts || {};
-    const out = [];
-    const seen = E().seen;
-    for (const ev of data()) {
-      if (!ev || !ev.id || !Array.isArray(ev.choices) || !ev.choices.length) continue;
-      if (opts.majorOnly && !ev.major) continue;
-      if (opts.noMajor && ev.major) continue;
-      const range = ev.age || [0, 120];
-      if (c.age < range[0] || c.age > range[1]) continue;
-      const last = seen[ev.id];
-      if (last != null) {
-        if (ev.once) continue;
-        if (c.age - last < (ev.cooldown == null ? 4 : ev.cooldown)) continue;
-      }
-      if (ev.major) {
-        if (opts.noMajor) continue;
-        if (c.age - (E().lastMajor == null ? -99 : E().lastMajor) < (opts.majorGap || 5)) continue;
-      }
-      if (ev.npc && ev.npc !== "none" && !NPC_KINDS.has(ev.npc)) continue;
-      if (ev.when) {
-        try {
-          if (!ev.when(c)) continue;
-        } catch (e) {
-          continue;
-        }
-      }
-      if (ev.npc && ev.npc !== "none" && !byKind(ev.npc, c)) continue;
-      out.push(ev);
-    }
-    return out;
+  function matchesStory(ev, c) {
+    const [min, max] = ev.age;
+    return c.age >= min && c.age <= max && (!ev.when || ev.when(c));
+  }
+
+  function storyPerson(ev, c) {
+    return ev.selectPerson ? ev.selectPerson(c) : ev.npc ? byKind(ev.npc, c) : null;
+  }
+
+  function storyLabel(label, c, npc) {
+    return locFill(typeof label === "function" ? label(c, npc) : label, npc);
+  }
+
+  function renderStory(ev, npc) {
+    const c = ctx();
+    const person = cardPerson(npc);
+    if (person) person.name = escapeStory(person.name);
+    jCard({
+      tag: loc(TAGS[ev.tag]),
+      lifeStory: ev.tag,
+      person,
+      iconSrc: ev.icon,
+      title: ev.title,
+      lead: escapeStory(storyLabel(ev.text, c, npc)),
+      choices: ev.choices.map(choice => [escapeStory(storyLabel(choice.label, c, npc)), () => resolve(ev, choice, npc, true)]),
+    });
   }
 
   function render(ev, npc) {
@@ -446,7 +475,7 @@
     }
   }
 
-  function resolve(ev, ch, npc) {
+  function resolve(ev, ch, npc, story = false) {
     let outcomes = typeof ch.outcomes === "function" ? ch.outcomes(ctx(), npc) : ch.outcomes;
     outcomes = (outcomes || []).filter((o) => o && (o.weight == null || o.weight > 0));
     if (!outcomes.length) outcomes = [{ weight: 1, text: { en: "Nothing happened." } }];
@@ -462,7 +491,15 @@
       }
     }
     const c = ctx();
+    const price = story && chosen.cost ? c.localCost(chosen.cost) : 0;
+    if (price && c.money < price) {
+      jCard({tag: loc(TAGS[ev.tag]), lifeStory:"result", iconSrc: ev.icon, title: ev.title,
+        lead: "Your balance changed. You can choose another option.", ok: () => renderStory(ev, npc)});
+      return;
+    }
+    if (price) state.money = Math.round((c.money - price) * 100) / 100;
     const changes = applyEffects(c, npc, chosen.effects);
+    if (price) changes.money = state.money - c.money;
     let text = typeof chosen.text === "function" ? chosen.text(c, npc) : chosen.text;
     text = fill(loc(text), npc);
     if (typeof chosen.run === "function") {
@@ -472,17 +509,26 @@
         if (window.console) console.error("everlife run", e);
       }
     }
-    try {
-      say(firstPerson(text));
-    } catch (e) {}
-    try {
-      notice(locFill(ev.title, npc), text, null, true);
-    } catch (e) {}
+    if (story) {
+      say(escapeStory(text));
+      const labels = {money:"Bank balance", grades:"Grades", happiness:"Happiness", smarts:"Smarts", confidence:"Confidence",
+        relationship:"Relationship", stress:"Stress", perf:"Work performance", tradeSkill:"Trade skill"};
+      const rows = Object.entries(changes).filter(([key, value]) => labels[key] && Number.isFinite(value) && value !== 0)
+        .map(([key, value]) => [labels[key], key === "money" ? usd(value) : (value > 0 ? "+" : "") + value]);
+      jCard({
+        tag:loc(TAGS[ev.tag]), lifeStory:"result", iconSrc:ev.icon, title:ev.title,
+        lead:escapeStory(text), rows, ok: () => {},
+        choices: chosen.next ? [[chosen.nextLabel, chosen.next]] : [],
+      });
+    } else {
+      try { say(firstPerson(text)); } catch (e) {}
+      try { notice(locFill(ev.title, npc), text, null, true); } catch (e) {}
+    }
     const journal = E().journal;
     journal.push({
       age: state.age,
       event: ev.id,
-      choice: loc(typeof ch.label === "function" ? ch.label(c, npc) : ch.label),
+      choice: storyLabel(ch.label, c, npc),
       text: text,
       changes: changes || {},
     });
@@ -496,64 +542,63 @@
     try {
       renderStats();
     } catch (e) {}
+    if (story) saveStory();
     return text;
   }
 
   function fire(ev, pendingIndex) {
     if (!ev) return false;
     const c = ctx();
-    const npc = ev.npc && ev.npc !== "none" ? byKind(ev.npc, c) : null;
-    if (ev.npc && ev.npc !== "none" && !npc) return false;
+    const story = stories().includes(ev);
+    const npc = story ? storyPerson(ev, c) : ev.npc && ev.npc !== "none" ? byKind(ev.npc, c) : null;
+    if ((ev.selectPerson || ev.npc && ev.npc !== "none") && !npc) return false;
+    if (story && !matchesStory(ev, c)) return false;
     E().seen[ev.id] = state.age;
     if (pendingIndex != null && pendingIndex >= 0) E().pending.splice(pendingIndex, 1);
     if (ev.major) E().lastMajor = state.age;
-    render(ev, npc);
+    if (story) renderStory(ev, npc);
+    else render(ev, npc);
     return true;
   }
 
-  let lastTickAge = null;
-
-  function tick() {
-    if (state.dead || state.prison) return;
-    if (state.age === 0) {
-      lastTickAge = null;
-      return;
-    }
-    if (lastTickAge === state.age) return;
-    lastTickAge = state.age;
-    const c = ctx();
-    let fired = 0;
-
-    const due = E()
-      .pending.map((p, i) => ({ p: p, i: i }))
-      .filter((x) => x.p && x.p.dueAge <= state.age);
-    if (due.length) {
-      due.sort((a, b) => a.p.dueAge - b.p.dueAge);
-      const target = due[0];
-      const ev = data().find((e) => e.id === target.p.id);
-      if (ev && fire(ev, target.i)) fired++;
-      else E().pending.splice(target.i, 1);
-    }
-
-    // 2-4 normal events per year. Follow-ups fired above count toward the quota.
-    const normalTarget = 2 + (chanceLocal(0.5) ? 1 : 0) + (chanceLocal(0.5) ? 1 : 0);
-    for (let guard = 0; fired < normalTarget && guard < 8; guard++) {
-      const ev = pickWeighted(eligible(c, { noMajor: true }), c);
-      if (!ev || !fire(ev)) break;
-      fired++;
-    }
-
-    // Up to 1 major event per year (majorGap 1 lets it happen every year).
-    const major = pickWeighted(eligible(c, { majorOnly: true, majorGap: 1 }), c);
-    if (major) fire(major);
+  function eligibleStories(c, previousTag) {
+    const record = E();
+    const list = stories();
+    const due = record.pending
+      .map((entry, index) => ({entry, index, ev: list.find(event => event.id === entry?.id)}))
+      .filter(({entry, ev}) => ev && entry.dueAge <= c.age && c.age <= entry.dueAge + 2)
+      .sort((a, b) => a.entry.dueAge - b.entry.dueAge)
+      .find(({ev}) => !Object.hasOwn(record.seen, ev.id) && ev.tag !== previousTag &&
+        matchesStory(ev, c) && (!(ev.npc || ev.selectPerson) || storyPerson(ev, c)));
+    if (due) return due;
+    const pool = list.filter(ev => {
+      if (ev.followOnly || ev.tag === previousTag || Object.hasOwn(record.seen, ev.id) || !matchesStory(ev, c)) return false;
+      const last = record.storyTopics?.[ev.tag];
+      return (last == null || c.age - last >= 2) && (!(ev.npc || ev.selectPerson) || storyPerson(ev, c));
+    });
+    return {ev: pickWeighted(pool, c)};
   }
 
-  function yearTick() {
-    try {
-      tick();
-    } catch (e) {
-      if (window.console) console.error("everlife tick", e);
-    }
+  function tick() {
+    if (state.age <= 0 || state.dead || state.prison || E().storyAge === state.age) return;
+    const age = state.age, life = state.lifeId;
+    const record = E();
+    record.storyAge = age;
+    let previousTag;
+    const playNext = () => {
+      if (state.age !== age || state.lifeId !== life || E() !== record || state.dead || state.prison) return;
+      // If core events arrived after this callback, let them reach the player first.
+      if (popupQueue.length) { setTimeout(() => queuePopup(playNext), 0); return; }
+      const {ev, index} = eligibleStories(ctx(), previousTag);
+      if (!ev || !fire(ev, index)) return;
+      (record.storyTopics ||= {})[ev.tag] = age;
+      saveStory();
+      if (!previousTag && chanceLocal(0.35)) {
+        previousTag = ev.tag;
+        setTimeout(() => queuePopup(playNext), 0);
+      }
+    };
+    queuePopup(playNext);
   }
 
   function ready() {
@@ -574,7 +619,12 @@
   function boot() {
     if (window.FL_EVERLIFE) return;
     if (!ready()) return setTimeout(boot, 80);
-    document.getElementById("ageBtn").addEventListener("click", () => setTimeout(yearTick, 450));
+    document.getElementById("ageBtn").addEventListener("click", () => {
+      const age = state.age, life = state.lifeId;
+      setTimeout(() => {
+        if (state.age === age && state.lifeId === life) tick();
+      }, 1400);
+    });
     window.FL_EVERLIFE = {
       version: VERSION,
       events: () => data(),
@@ -584,10 +634,14 @@
       },
       state: E,
       ctx: ctx,
-      tick: yearTick,
+      tick,
+
       kinds: NPC_KINDS,
     };
   }
 
   if (typeof window !== "undefined") boot();
 })();
+
+
+

@@ -33,6 +33,7 @@ reutilizacion total o parcial sin permiso escrito del autor.
 
   const KEY = "bitlifepp-owned";
   const OFF_KEY = "fl-perks-off";
+  const MONEY_PERKS = new Set(["piggy", "neko", "pixie"]);
   const read = () => {
     try {
       return JSON.parse(localStorage.getItem(KEY) || "[]");
@@ -61,7 +62,19 @@ reutilizacion total o parcial sin permiso escrito del autor.
       return false;
     }
   };
-  const isOff = (id) => readOff().includes(id);
+  function pauseMoneyByDefault(id) {
+    if (!MONEY_PERKS.has(id) || typeof state === "undefined") return false;
+    if (state.birthClass) return state.birthClass === "middle" || state.birthClass === "low";
+    // Older saves didn't record the New Life selection. Use their existing birth and family data.
+    if (state.poor || ["poor", "middle"].includes(state.famClass)) return true;
+    return !(
+      state.famClass === "rich" || state.famousStart || state.famousBornSaid ||
+      state.parents?.some(parent => parent?.celeb)
+    );
+  }
+  const isOff = id => pauseMoneyByDefault(id)
+    ? state.moneyPerkOptIn?.[id] !== true
+    : readOff().includes(id);
   // An owned perk that was paused from Settings counts as not having it.
   const owns = (id) => owned(id) && !isOff(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number(v) || 0));
@@ -124,10 +137,11 @@ reutilizacion total o parcial sin permiso escrito del autor.
     const row = ([id, name, desc]) => {
       const have = owned(id);
       const on = have && !isOff(id);
+      const paused = have && !on && pauseMoneyByDefault(id);
       return (
         `<div class="row set-row" data-perk="${id}"${have ? "" : ' style="opacity:.5"'}>` +
         `<img src="mkt/${id}.png" alt=""><div class="t"><b>${name}</b>` +
-        `<span>${have ? desc : "Not owned &middot; " + desc}</span></div>` +
+        `<span>${paused ? "Paused for this life &middot; " : have ? "" : "Not owned &middot; "}${desc}</span></div>` +
         `<div class="set-box${on ? " on" : ""}"><svg viewBox="0 0 24 24">` +
         `<path d="M5 12.5l4.5 4.5L19 7" stroke="#e2401f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`
       );
@@ -149,9 +163,14 @@ reutilizacion total o parcial sin permiso escrito del autor.
         notice("Not owned", "You don't own that perk yet.", null, true);
       return;
     }
-    const off = readOff();
-    const wasOn = !off.includes(id);
-    writeOff(wasOn ? [...off, id] : off.filter((x) => x !== id));
+    const wasOn = !isOff(id);
+    if (pauseMoneyByDefault(id)) {
+      (state.moneyPerkOptIn ||= {})[id] = !wasOn;
+      window.blSaveLife?.();
+    } else {
+      const off = readOff();
+      writeOff(wasOn ? [...off, id] : off.filter((x) => x !== id));
+    }
     if (typeof play === "function") play("choice");
     open();
     if (typeof notice === "function")
@@ -159,7 +178,7 @@ reutilizacion total o parcial sin permiso escrito del autor.
         wasOn ? "Perk paused" : "Perk active",
         wasOn
           ? "Its effect stops now. You still own it, and nothing was refunded."
-          : "Its effect is back.",
+          : pauseMoneyByDefault(id) ? "Its effect is active for this character." : "Its effect is back.",
         null,
         true,
       );

@@ -63,7 +63,7 @@
           log.lastElementChild.insertAdjacentHTML("beforeend", `<p>${n}</p>`),
             screen.classList.remove("open"),
             jailUI(),
-            (log.scrollTop = log.scrollHeight),
+            (window.EverlifeMotion.followJournal(true)),
             tmBtn.classList.toggle("off", !tmOptions().length),
             "function" == typeof saveLife && saveLife(),
             window.blSaveSnaps?.();
@@ -222,6 +222,9 @@
       }
       if (PICK && PICK.heir) {
         const ke = PICK.heir;
+        if (Array.isArray(ke.researchArchive) && ke.researchArchive.length) {
+          state.everlifeResearch = { reputation: 0, papers: [], legacy: ke.researchArchive };
+        }
         if (((state.age = ke.age), (state.birthYear = ke.birthYear), (state.birthInfo = !0), ke.parents)) {
           (state.parents = ke.parents.map((e) => {
             const t = e.diedAgo || 0;

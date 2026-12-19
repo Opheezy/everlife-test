@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <title>EverLife illustration of a gold Prince Albert medal</title>
+  <defs>
+    <linearGradient id="rim" x2=".84" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0ad"/><stop offset=".48" stop-color="#b46b26"/><stop offset=".7" stop-color="#f9cc73"/><stop offset="1" stop-color="#8a4818"/></linearGradient>
+    <radialGradient id="face" cx="38%" cy="29%" r="75%"><stop stop-color="#dfab59"/><stop offset=".77" stop-color="#b97c3a"/><stop offset="1" stop-color="#8b5027"/></radialGradient>
+    <path id="lettering" d="M28 91a62 62 0 0 1 124 0"/>
+  </defs>
+  <circle cx="90" cy="91" r="82" fill="#693a25"/>
+  <circle cx="90" cy="87" r="81" fill="url(#rim)"/>
+  <circle cx="90" cy="87" r="73" fill="url(#face)" stroke="#68401e" stroke-width="2"/>
+  <circle cx="90" cy="87" r="70" fill="none" stroke="#f2c982" stroke-width="2" stroke-dasharray="1 2.3"/>
+  <text font-family="serif" font-weight="bold" font-size="11" letter-spacing="2" fill="#583019"><textPath href="#lettering" startOffset="50%" text-anchor="middle">ALBERT PRINCE CONSORT</textPath></text>
+  <path d="M109 120c-2-12 1-20 4-29 2-9 1-19-3-27-6-13-16-18-30-17-9 1-18 7-24 15l-3 11-7 9c-2 3 2 4 8 4l1 10 6 2-1 6c2 6 9 8 18 5l2 7c-11 5-19 12-26 20l66-1 8-5z" fill="#865025" stroke="#facd83" stroke-width="1.5"/>
+  <path d="M63 61c10-13 32-14 43 0m-37 5c9-9 23-10 34-3m-25 55 11 9 17-11m-17 11-7 7m10-5 8 6" fill="none" stroke="#ebbb6f" stroke-width="1.9" stroke-linecap="round"/>
+  <text x="90" y="149" text-anchor="middle" fill="#5c351c" font-weight="bold" font-size="10" font-family="serif" letter-spacing="2">ALBERT MEDAL</text>
+</svg>

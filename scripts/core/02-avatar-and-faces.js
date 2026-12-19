@@ -1,4 +1,24 @@
       let btShow = !1;
+      const BIRTH_MONTHS = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+      ];
+      function randomBirthday(year) {
+        const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+        const date = new Date(Date.UTC(year, 0, 1 + Math.floor(Math.random() * (leap ? 366 : 365))));
+        return { m: date.getUTCMonth(), d: date.getUTCDate() };
+      }
+      function birthdayText() {
+        const { m, d } = state.bday;
+        return BIRTH_MONTHS[m] + " " + d;
+      }
+      function birthZodiac() {
+        const { m, d } = state.bday;
+        const signs = ["Capricorn", "Aquarius", "Pisces", "Aries", "Taurus", "Gemini",
+          "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius"];
+        const changeDay = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
+        return signs[(m + (d >= changeDay[m] ? 1 : 0)) % signs.length];
+      }
       function revealGenes(e) {
         if (state.genesShown || !state.genes.length) return;
         state.genesShown = !0;
@@ -1965,13 +1985,8 @@
           }),
         PICK && PICK.sexuality && (state.sexuality = PICK.sexuality),
         (state.era = PICK && "1800s" === PICK.era ? "1800s" : null),
-        (state.birthYear = isOldEra()
-          ? PICK.birthYear >= 1800 && PICK.birthYear <= 1899
-            ? PICK.birthYear
-            : 1800 + Math.floor(81 * Math.random())
-          : PICK && PICK.birthYear >= 1980 && PICK.birthYear <= 2026
-            ? PICK.birthYear
-            : 1990 + Math.floor(37 * Math.random()));
+        (state.birthYear = Number.isInteger(PICK?.birthYear) && PICK.birthYear >= 1800 && PICK.birthYear <= 2026
+          ? PICK.birthYear : isOldEra() ? 1800 + Math.floor(81 * Math.random()) : 1990 + Math.floor(37 * Math.random()));
       const newsFor = (e) =>
           [...(window.WORLD_EVENTS?.[e] || [])]
             .sort(() => Math.random() - 0.5)
@@ -1994,13 +2009,19 @@
             ? spawnUS
             : codes[Math.floor(Math.random() * codes.length)]),
         PICK && PICK.city && PICK.country === state.country && (state.city = PICK.city);
+      if (PICK?.worldRegion) state.worldRegion = PICK.worldRegion;
+      if (state.country === "us" && PICK?.usState) state.usState = PICK.usState;
+      state.worldBirth = window.EverLifeWorld.location(state);
+      state.bday = randomBirthday(state.birthYear);
       state.species = PICK && PICK.species && "human" !== PICK.species ? PICK.species : "human";
       state.nkHeir = !("kp" !== state.country || !PICK || !PICK.nkRuling);
       const [countryName, capital] = COUNTRIES[state.country],
-        city = state.city || capital;
+        city = state.city || capital,
+        bornPlace = window.EverLifeWorld.escape(window.EverLifeWorld.locationText(state.worldBirth) || (city === countryName ? city : `${city}, ${countryName}`));
       (document.querySelector(".phone > .profile .pflag").src = `flags/${state.country}.png`),
         (document.querySelector(".phone > .profile .pflag").alt = countryName),
-        (log.innerHTML = `<div class="year"><h3>Age: 0 years<span class="yr"> (${state.birthYear})</span></h3><p>I was born a ${"f" === PG() ? "female" : "male"} in ${city === countryName ? city : `${city}, ${countryName}`}.</p><p>My birthday is May 3, ${state.birthYear}.</p>${newsFor(state.birthYear)}</div>`);
+        (log.innerHTML = `<div class="year"><h3>Age: 0 years<span class="yr"> (${state.birthYear})</span></h3><p>I was born a ${"f" === PG() ? "female" : "male"} in ${bornPlace}.</p><p>My birthday is ${birthdayText()}, ${state.birthYear}.</p>${state.birthYear >= 1992 ? newsFor(state.birthYear) : ""}</div>`);
+      window.EverLifeWorld.refreshFlag(state);
       const customGenes =
         PICK && Array.isArray(PICK.genes) && (PICK.genes.length || PICK.genesNone)
           ? PICK.genes
@@ -2140,9 +2161,10 @@
           const t = wageHr(e);
           return cur() + (t % 1 ? t.toFixed(2) : t.toLocaleString("en-US"));
         },
+        researchHistoricWage = (job) => job.researchPosition && isOldEra() && state.birthYear + state.age < 1980 ? oldWage(job.pay / 75) : null,
         payLabel = (e, t) =>
-          e.old
-            ? `${usd(oldWage(e.pay))} a year`
+          e.old || researchHistoricWage(e) != null
+            ? `${usd(e.old ? oldWage(e.pay) : researchHistoricWage(e))} a year`
             : e.hourly
               ? `${hrLabel(e.pay)}/hr`
               : "parttime" === t
@@ -2188,6 +2210,8 @@
           );
         };
       function syncProfile() {
+        if(window.EVL_Athletics?.refreshJobIcon()) renderJobLine();
+        window.EverLifeWorld.refreshFlag(state);
         const e = document.querySelector(".phone > .profile").cloneNode(!0);
         e.querySelector("#money").textContent = usd(Math.round(bankTotal()));
         const t = e.querySelector("#cash");

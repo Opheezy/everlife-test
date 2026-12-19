@@ -14,15 +14,15 @@
     t = (e) => e.jail && e.jail.until > state.age;
   function a() {
     if (state.poorRolled) return;
+    state.poorRolled = !0;
+    const pick = typeof PICK === "undefined" ? null : PICK;
+    const birthClass = pick?.birthClass;
     if (
-      ((state.poorRolled = !0),
-      0 !== state.age ||
-        "1800s" === state.era ||
-        state.royal ||
-        ("undefined" != typeof PICK && PICK && (PICK.money || PICK.famous || PICK.heir)))
-    )
-      return;
-    if (state.parents.some((e) => e.celeb) || !chance(0.3)) return;
+      state.age !== 0 || state.era === "1800s" || state.royal ||
+      pick?.money || pick?.famous || pick?.heir ||
+      birthClass === "middle" || birthClass === "high"
+    ) return;
+    if (birthClass !== "low" && (state.parents.some((e) => e.celeb) || !chance(0.3))) return;
     const o = chance(0.4),
       t = Math.random(),
       [a, s] = [

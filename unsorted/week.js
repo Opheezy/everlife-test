@@ -45,6 +45,7 @@
       ).net += t;
     }
     renderStats();
+    window.EverLifeResearch?.onTimeAdvanced();
     const a = state.prison
       ? "Another week behind bars."
       : t

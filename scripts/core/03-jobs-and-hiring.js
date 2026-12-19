@@ -34,6 +34,10 @@
                 `<div class="row ${s || ""}" data-go="${n || ""}"><img src="${e.includes("/") ? e : `emoji/${e}.png`}"><div class="t"><b>${t}</b><span>${a}</span></div>${o}</div>`,
             )
             .join("");
+        if (window.EverLifeResearch && !state.dead && !state.prison) {
+          const locked = state.age < 12;
+          sList.insertAdjacentHTML("beforeend", `<div class="row${locked ? " dis" : ""}" data-go="research"><img src="emoji/1f52c.png" alt=""><div class="t"><b>Research &amp; Innovation</b><span>${locked ? "Available at age 12" : "Conduct research, invent and build software"}</span></div>${locked ? "" : CHEV}</div>`);
+        }
         sList.querySelectorAll(".row").forEach(
           (e) =>
             (e.onclick = () =>
@@ -72,7 +76,9 @@
                     ? window.FL_MAKE_FRIENDS && window.FL_MAKE_FRIENDS.atWork()
                     : "makefriends" === e.dataset.go
                       ? window.FL_MAKE_FRIENDS && window.FL_MAKE_FRIENDS.atSchool()
-                      : "coworkers" === e.dataset.go
+                      : "research" === e.dataset.go
+                      ? !e.classList.contains("dis") && (play("choice"), window.EverLifeResearch.openHub())
+                    : "coworkers" === e.dataset.go
                     ? openCoworkers()
                     : "restaurants" === e.dataset.go
                       ? openRestaurants()
@@ -409,6 +415,7 @@
         });
       }
       const MANUAL_LADDERS = [
+        ["Junior Researcher", "Research Scientist", "Senior Research Scientist", "Research Director"],
         [
           "Engineer I",
           "Engineer II",
@@ -565,7 +572,7 @@
       }
       const lockTag = () => "",
         rowEnd = () => DOTS,
-        yearlyOf = (e) => (e.old ? oldWage(e.pay) : wage(e.hourly ? 2e3 * e.pay : e.pay));
+        yearlyOf = (e) => researchHistoricWage(e) ?? (e.old ? oldWage(e.pay) : wage(e.hourly ? 2e3 * e.pay : e.pay));
       function openJob(e, t) {
         const perkHire = () => !!(window.FL_PERKS && (FL_PERKS.owns("resume") || FL_PERKS.owns("diploma"))); // [Perks pack]
         const { e: a, t: o, pay: n } = e,
@@ -597,6 +604,9 @@
                     : 18;
             if (state.age < a)
               return notice("Too Young", `You must be at least ${a} to apply for this.`, null, !0);
+            const researchRequirement = window.EverLifeFields?.jobRequirement(e.t);
+            if (researchRequirement)
+              return notice("Research record required", `This role requires ${researchRequirement}.`, null, !0);
             if (e.old && e.req) {
               const t = oldReqWhy(e);
               if (t) return notice("Not qualified", t, null, !0);
@@ -979,7 +989,7 @@
           const t = felonCheck(e, a);
           if (t && (t.why || !chance(t.odds))) return felonReject(a, t);
         }
-        const s = e.old ? oldWage(n) : wage(e.hourly ? 2e3 * n : "parttime" === t ? 1e3 * n : n),
+        const s = researchHistoricWage(e) ?? (e.old ? oldWage(n) : wage(e.hourly ? 2e3 * n : "parttime" === t ? 1e3 * n : n)),
           r = (e) => (/^[aeiou]/i.test(e) ? "an" : "a");
         if ("parttime" === t && ((state.job && "parttime" !== state.job.kind) || state.partJob)) {
           const n = state.partJob,

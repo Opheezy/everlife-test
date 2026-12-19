@@ -535,6 +535,10 @@
 
   function syncJob(f) {
     if (!f.active || !f.club) return;
+    if(window.EVL_Athletics){
+      if(!f.pro){if(state.job?.football)state.job=null;if(f.schoolJoined!==false)EVL_Athletics.schoolSync();renderAll();return;}
+      EVL_Athletics.detach("futbol");
+    }
     const title = f.youth ? T("Youth Player") : f.pro ? T("Professional Footballer") : T("Footballer");
     state.job = {
       t: title,
@@ -550,6 +554,7 @@
   }
 
   function clearFootballJob() {
+    if(!state.futbol?.active || state.futbol?.retired)window.EVL_Athletics?.detach("futbol");
     if (state.job && state.job.football) state.job = null;
     renderAll();
   }
@@ -1788,11 +1793,11 @@
   }
 
   function isWorldCupYear() {
-    return (year() - 2026) % 4 === 0;
+    return year()>=1930 && ![1942,1946].includes(year()) && (year() - 2026) % 4 === 0;
   }
 
   function isContinentalYear() {
-    return (year() - 2028) % 4 === 0;
+    return year()>=1960 && ((year() - 2028) % 4 === 0);
   }
 
   function nationalStrength(f) {
@@ -2166,6 +2171,7 @@
     f.form = clampN(f.form + ri(-3, 5), 0, 100);
     f.fame = clampN(f.fame + (score >= 86 ? ri(1, 3) : 0), 0, 100);
     f.lastYouth = { year: year(), score, apps, goals, assists, rating, growth };
+    if(window.EVL_Athletics){f.coachRel=clampN(f.coachRel+(score>=65?4:1),0,100);f.hype=clampN((f.hype||0)+(score>=75?7:2),0,100);}
     f.history.push({ y: year(), club: f.club ? f.club.name : "Youth", league: T("Youth"), pos: "—", apps, goals, assists, rating, youth: true });
     if (f.history.length > 90) f.history.shift();
     if (score >= 90 && !hasTrophy(f, T("Youth MVP"), year())) {
@@ -3650,6 +3656,7 @@
         summary = simulatePro(f);
       } else {
         youth = simulateYouth(f);
+        if(window.EVL_Athletics && !f.academy)EVL_Athletics.localSoccerTable(f,true);
       }
       f.simulatedAge = state.age;
       renderAll();
@@ -3726,26 +3733,27 @@
     };
   }
 
-  function buildSeasonSteps(f) {
+  function buildSeasonSteps(f,quick) {
     const steps = [];
     steps.push((next) => statusCard(f, next));
     steps.push(objectiveStep(f));
     const age = state.age;
     const scouted = f.scouted || f.academy;
-    if (!f.pro && !scouted && age >= 15 && (f.skill >= 85 || f.gifted || (f.waitAcademy || 0) > 0 || age >= 18 || (age >= 16 && rnd() < Math.max(0, (scoutAppeal(f) - 60) / 110)))) {
+    const clubMarket=year()>=1992; // The installed league tables use modern club rosters.
+    if (clubMarket && !f.pro && !scouted && age >= 15 && (f.skill >= 85 || f.gifted || (f.waitAcademy || 0) > 0 || age >= 18 || (age >= 16 && rnd() < Math.max(0, (scoutAppeal(f) - 60) / 110)))) {
       steps.push(scoutStep(f));
     }
     f.fatigue = Math.max(10, (f.fatigue || 0) - 45); // off-season rest
-    f.trainLeft = f.pro ? 4 : 3; // training blocks you can use this season, whenever you want (see trainNow)
+    if(!window.EVL_Athletics)f.trainLeft = f.pro ? 4 : 3; // training blocks you can use this season, whenever you want (see trainNow)
     if (!f.pro) {
-      steps.push(counted(f, momentStep("youth", f)));
-      if (age >= 17) steps.push(promotionStep(f));
+      if(!quick)steps.push(counted(f, momentStep("youth", f)));
+      if (clubMarket && age >= (window.EVL_Athletics?18:17) && f.academy) steps.push(promotionStep(f));
     } else {
-      steps.push(counted(f, momentStep("league", f)));
-      steps.push(momentStep("cup", f)); // competitions never count toward the event cap
-      steps.push(rnd() < 0.4 ? secondaryCupStep(f) : keyMatchStep(f)); // [mod] sometimes a lesser cup instead of the derby
+      if(!quick)steps.push(counted(f, momentStep("league", f)));
+      if(!quick)steps.push(momentStep("cup", f)); // competitions never count toward the event cap
+      if(!quick)steps.push(rnd() < 0.4 ? secondaryCupStep(f) : keyMatchStep(f)); // [mod] sometimes a lesser cup instead of the derby
       const qualified = f.qualified || (f.lastSeason && f.lastSeason.qualified) || (f.club && f.club.rep >= 87);
-      if (qualified) steps.push(momentStep("continental", f));
+      if (qualified && !quick) steps.push(momentStep("continental", f));
       if (f.nat.called && (isWorldCupYear() || isContinentalYear())) steps.push(natCallStep(f)); // [mod] the tournament is played week by week
     }
     steps.push(resultsStep(f));
@@ -3800,7 +3808,7 @@
     const queued = typeof popupQueue !== "undefined" && popupQueue.length > 0;
     return !evOpen && !queued && !document.querySelector(".notice-wrap");
   }
-  function beginSeason(force) {
+  function beginSeason(force,quick=false) {
     const f = F();
     if (!f.active || state.dead) return;
     if (state.prison) {
@@ -3814,7 +3822,7 @@
       return;
     }
     if (f.seasonAge === state.age && !force) return;
-    if (f.simulatedAge === state.age) return;
+    if (f.simulatedAge === state.age || f.schoolJoined===false) return;
     f.pending = true;
     f.pendingAt = Date.now();
     f.flowDone = false;
@@ -3837,7 +3845,7 @@
     f.mods = { atk: 0, def: 0, luck: 0 };
     f.momentsUsed = [];
     f.highlights = [];
-    const steps = buildSeasonSteps(f);
+    const steps = buildSeasonSteps(f,quick);
     syncJob(f);
     flowActive = true;
     runSteps(f, steps, () => {
@@ -3845,6 +3853,7 @@
       f.pending = false;
       f.flowDone = true;
       f.pendingAt = 0;
+      window.EVL_Athletics?.schoolSync();
       renderAll();
     });
   }
@@ -3859,6 +3868,7 @@
     if (f.pending && !flowActive) f.pending = false;
     if (f.pending) return;
     if (f.seasonAge === state.age) return;
+    if(window.EVL_Athletics){f.trainLeft=5;f.trainingAge=state.age;EVL_Athletics.schoolSync();return;}
     beginSeason(false);
   }
   // ------------------------------------------------------------------ ui helpers
@@ -3894,7 +3904,7 @@
 
   function clubBanner(f) {
     if (!f.club) return T("No club");
-    return `${f.club.name} · ${f.club.lName || ""}`;
+    return f.club.id==="school" ? f.club.name+" · "+(state.school?"School league":"Amateur league") : f.club.name+" · "+(f.club.lName||"");
   }
 
   // ------------------------------------------------------------------ train when YOU decide
@@ -3954,7 +3964,7 @@
       });
     }
     if (play && tab === "today") {
-      const total = f.pro ? 4 : 3;
+      const total = window.EVL_Athletics?5:(f.pro ? 4 : 3);
       const left = f.trainLeft || 0;
       play.insertAdjacentHTML(
         "afterend",
@@ -3975,8 +3985,12 @@
 
   function openFutbol() {
     const f = F();
+    window.EVL_Athletics?.schoolSync();
+    if(window.EVL_Athletics && f.active && !f.pro && state.job?.football){state.job=null;renderAll();}
+    if(window.EVL_Athletics && f.active && f.trainingAge!==state.age){f.trainLeft=5;f.trainingAge=state.age;}
     playSnd("choice");
-    openScreen(CAREER, () => typeof openSpecialCareers === "function" && openSpecialCareers());
+    if(window.EVL_Athletics && f.active && f.schoolJoined===false)return positionScreen(f);
+    openScreen(CAREER, () => state.school && !f.pro ? openSchool() : typeof openSpecialCareers === "function" && openSpecialCareers());
 
     if (!ageOk(f)) {
       const retired = f.retired;
@@ -4002,7 +4016,7 @@
       foot.style.textAlign = "left";
       foot.textContent = retired
         ? "A football life ends, but the record stays. Start a new life to do it again."
-        : "You can start a football career from age 10. The school team is where every story begins.";
+        : "You can start a football career from age 6. The school team is where every story begins.";
       sList.appendChild(foot);
       return;
     }
@@ -4011,8 +4025,9 @@
     const pendingTxt = f.pending ? T("Decision waiting") : f.seasonAge === state.age && f.simulatedAge === state.age ? T("Season played") : T("Ready to play");
     sList.innerHTML =
       section(T("Status")) +
-      row("fbStatus", (f.club && f.club.logo) || ICON, f.youth ? T("Youth Player") : T("Professional Footballer"), `${clubBanner(f)} · ${posName(f)} · ${Math.round(f.skill)}% ${T("skill")}`) +
+      row("fbStatus", (f.club && f.club.logo) || ICON, f.youth ? (state.age>=18&&!f.academy?T("Amateur Player"):T("Youth Player"))+" · "+(window.EVL_Athletics?.roleName("futbol") || "Member") : T("Professional Footballer"), `${clubBanner(f)} · ${posName(f)} · ${Math.round(f.skill)}% ${T("skill")}`) +
       row("fbPlay", E("26bd"), f.pending ? T("Resume the season") : T("Play this season"), `${year()} · ${pendingTxt}`) +
+      (window.EVL_Athletics?row("fbQuick","bball/schedule.png",T("Quick-sim season"),T("Skip featured match decisions"))+row("fbCoach",E("1f91d"),T("Talk to coach"),"Scout visibility "+Math.round(f.hype||0)+"%"):"")+
       section(T("Career")) +
       row("fbTrophies", E("1f3c6"), T("Trophy cabinet"), `${f.trophies.length} ${T("trophies")} · ${f.career.goals} ${T("career goals")}`) +
       row("fbStats", E("1f4ca"), T("Career numbers"), `${f.career.apps} ${T("apps")} · ${f.career.goals} ${T("goals")} · ${f.career.assists} ${T("assists")}`) +
@@ -4055,6 +4070,8 @@
       beginSeason(true);
     });
     tap("fbTrophies", () => trophyScreen(f));
+    tap("fbQuick",()=>beginSeason(true,true));
+    tap("fbCoach",()=>window.EVL_Athletics?.coachRole("futbol"));
     tap("fbStats", () => careerSummaryCard(f));
     tap("fbNat", () => nationalScreen(f));
     tap("fbHistory", () => historyScreen(f));
@@ -4099,7 +4116,7 @@ tap("fbCountryLeague", () => {
       iconSrc: E("1f4d6"),
       title: T("How the football life works"),
       lead:
-        T("You start in your high school team at 10 or older.") +
+        T("You start in your high school team at 6 or older.") +
         "<br><br>" +
         T("Every year you pick a training focus, play a key match moment, live through events and get a season review. Nothing advances without you.") +
         "<br><br>" +
@@ -4139,12 +4156,13 @@ tap("fbCountryLeague", () => {
   }
 
   function startCareer() {
+    if(window.EVL_Athletics && !EVL_Athletics.canStart("futbol"))return;
     if (state.prison) return noticeIt(CAREER, T("You cannot start a football career from prison."), null, true);
     if (state.dead) return;
     const f = F();
     if (f.active && !f.retired) return openFutbol();
     if (window.FL_CAREERS && !window.FL_CAREERS.canStart("Footballer")) return;
-    if (state.age < 10) return noticeIt(CAREER, T("You need to be at least 10 years old to join a team."), null, true);
+    if (state.age < 6) return noticeIt(CAREER, T("You need to be at least 6 years old to join a team."), null, true);
     if (state.age > 34) return noticeIt(CAREER, T("It is too late to start a playing career, but you can still watch."), null, true);
 
     const health = Number(state.stats && state.stats.Health) || 60;
@@ -4157,6 +4175,8 @@ tap("fbCountryLeague", () => {
     f.academy = false;
     f.scouted = false;
     f.club = schoolClub();
+    f.schoolJoined=false;
+    delete f.pathway;
     f.pos = -1;
     f.skill = clampN(30 + health * 0.25 + smarts * 0.05 + ri(0, 10), 28, 68);
     f.fit = clampN(55 + health * 0.3 + ri(0, 10), 45, 90);
@@ -4185,6 +4205,8 @@ tap("fbCountryLeague", () => {
     f.seasonNo = 0;
     f.flowDone = false;
     f.pending = false;
+    f.trainLeft=5;f.trainingAge=state.age;
+    if(window.EVL_Athletics)EVL_Athletics.importSchool("futbol",f);
     syncJob(f);
     positionScreen(f);
   }
@@ -4218,7 +4240,7 @@ tap("fbCountryLeague", () => {
             .join(""),
       )
       .join("");
-    openScreen(T("Choose your position"), () => openFutbol());
+    openScreen(T("Choose your position"), () => {if(f.schoolJoined===false){f.active=false;clearFootballJob();if(state.school)openSchool();else openAthleteHub();}else openFutbol();});
     sList.innerHTML =
       `<div class="mm-foot" style="padding:8px 14px;text-align:left">${esc(T("Your position decides how you score, how you assist and what the coach expects from you. You can change it later in your career."))}</div>` +
       lines;
@@ -4262,6 +4284,7 @@ tap("fbCountryLeague", () => {
       });
     };
     const showTeam = () => {
+    f.schoolJoined=true;window.EVL_Athletics?.schoolSync();
     sayIt(`I started my football career as a ${p.n.toLowerCase()}.`);
     card({
       iconSrc: "emoji/26bd.png",
@@ -4410,6 +4433,10 @@ tap("fbCountryLeague", () => {
 
   function tablesScreen(f) {
     openScreen(T("League tables"), () => openFutbol());
+    if(window.EVL_Athletics && !f.pro && !f.academy){
+      const teams=EVL_Athletics.localSoccerTable(f,f.lastYouth?.year===year());
+      sList.innerHTML=section(year()+" · School league")+teams.map((t,i)=>row("", "xc/soccer.png",(i+1)+". "+t.name,t.w+"W "+t.d+"D "+t.l+"L · "+(t.w*3+t.d)+" pts",true,"")).join("");sList.scrollTop=0;return;
+    }
     const list = LEAGUES.slice().sort((a, b) => b.rep - a.rep);
     const items = list
       .map(
@@ -4609,7 +4636,7 @@ tap("fbCountryLeague", () => {
     openScreen(T("Pro Athlete"), () => typeof openSpecialCareers === "function" && openSpecialCareers());
     sList.innerHTML =
       section(T("Pro Athlete")) +
-      row("faFootball", ICON, T("Football Career"), T("Play football from youth leagues to the professional top"), state.age < 10) +
+      row("faFootball", ICON, T("Football Career"), T("Play football from youth leagues to the professional top"), state.age < 6) +
       row("faAbout", E("1f4d6"), T("How football works"), T("Training, scouts, contracts, cups and the Ballon d'Or"));
     tap("faFootball", () => openFutbol());
     tap("faAbout", () => aboutCard());
@@ -4648,9 +4675,15 @@ tap("fbCountryLeague", () => {
     start: startCareer,
     state: () => state.futbol,
     career: CAREER,
+    playSeason:quick=>beginSeason(true,quick),
     cont: { make: makeContinental, play: contMatchStep, fixture: contFixture, blocking: contBlocking, MOMENTS: CONT_MOMENTS },
   };
 
+  // Reconcile youth saves created when school football was treated as paid employment.
+  if(window.EVL_Athletics && state.futbol?.active && !state.futbol.retired){
+    EVL_Athletics.schoolSync();
+    if(!state.futbol.pro && state.job?.football){state.job=null;renderAll();}
+  }
   // ------------------------------------------------------------------ age-up hook (was missing: //__PART4__)
   const ageBtn = document.getElementById("ageBtn");
   if (ageBtn) {
@@ -4685,6 +4718,9 @@ tap("fbCountryLeague", () => {
             f.flowDone = true;
           }
           return;
+        }
+        if(window.EVL_Athletics && f?.active && !f.retired && !state.dead && !state.prison && !flowActive && f.pos>=0 && f.schoolJoined!==false && f.simulatedAge!==state.age){
+          ev.stopImmediatePropagation();ev.preventDefault();card({title:"Football season",iconSrc:f.club?.logo||ICON,lead:"Complete this season before your next birthday.",choices:[["Play season",()=>beginSeason(true)],["Quick-sim season",()=>beginSeason(true,true)],["Later",()=>{}]]});return;
         }
         if (f && f.active && !f.retired && !state.dead && flowActive) {
           ev.stopImmediatePropagation();

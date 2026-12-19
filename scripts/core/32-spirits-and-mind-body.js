@@ -2579,6 +2579,6 @@
         window.addEventListener("resize", cDropClose),
         renderAvatar(),
         renderStats(),
-        (log.scrollTop = log.scrollHeight),
+        (window.EverlifeMotion.followJournal(true)),
         updateDockTab(),
         snapLife();

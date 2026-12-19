@@ -312,6 +312,16 @@
   function headlines() {
     const out = [];
     const yr = (state.birthYear || 2000) + (state.age || 0);
+    const world = window.EverLifeWorld;
+    const historical = world?.headlines(state, yr) || [];
+    if (yr < 1992) {
+      const place = world?.location(state, yr)?.name || "the region";
+      const ordinary = yr < 1850 ? ["Market day draws farmers and merchants into town", "Letters arrive by the morning post"] :
+        yr < 1914 ? ["Local papers report new work on the railways", "Merchants prepare for the coming season"] :
+        yr < 1946 ? ["Families gather to hear the evening news", "Local shops adjust their hours as trade changes"] :
+        ["Evening news follows a changing world", "New shops and services open around town"];
+      return historical.concat(ordinary.map(t => ({ y: yr, t })), { y: yr, t: `The local edition · ${place}` }).slice(0, 7);
+    }
     // football
     try {
       const lg = (window.FL_FUTBOL_DATA && window.FL_FUTBOL_DATA.leagues) || [];
@@ -332,20 +342,29 @@
     // markets
     const pct = ri(2, 9);
     out.push(rnd() < 0.5 ? `Stocks tumble ${pct}% as investors panic` : `Stocks rally ${pct}% to a record high`);
-    const c = pick(COINS);
-    out.push(rnd() < 0.5 ? `${c} crashes to $0, holders in shock` : `${c} surges ${ri(40, 900)}% after a viral post`);
+    if (yr >= 2009) {
+      const c = yr < 2015 ? "Bitcoin" : pick(COINS);
+      out.push(rnd() < 0.5 ? `${c} tumbles as investors sell` : `${c} surges as trading picks up`);
+    }
     if (rnd() < 0.4) out.push(`Gas prices ${rnd() < 0.5 ? "jump" : "drop"} ${ri(3, 14)}% overnight`);
-    out.push(pick(TECH));
+    if (yr >= 2023) out.push(pick(TECH));
+    else if (yr >= 2007) out.push("Mobile phones and online services reach more households");
+    else out.push("Home computers and internet access draw growing interest");
     out.push(pick(WORLD));
     out.push(pick(WEIRD));
     if (rnd() < 0.5) out.push(pick(WEIRD));
-    return out.sort(() => rnd() - 0.5).slice(0, 7).map((t) => ({ y: yr, t }));
+    return historical.concat(out.sort(() => rnd() - 0.5).map(t => ({ y: yr, t }))).slice(0, 7);
   }
   function ensureNews() {
     const j = J();
-    if (j.newsYear === state.age) return;
+    const year = state.birthYear + state.age;
+    const context = year + ":" + (window.EverLifeWorld?.location(state)?.id || state.country);
+    if (j.worldNewsContext === context) return;
+    const previous = j.news || [];
+    const earlier = j.worldNewsContext ? previous.filter(item => item.y < year) : [];
+    j.worldNewsContext = context;
     j.newsYear = state.age;
-    j.news = headlines().concat(j.news || []).slice(0, 28);
+    j.news = headlines().concat(earlier).slice(0, 28);
     draw();
   }
   const TICKER_SPEED = 120;
@@ -400,7 +419,7 @@
         prof.parentNode.insertBefore(bar, prof);
         bar.onclick = openNews;
       }
-      const items = j.news.slice(0, 7);
+      const items = j.news.filter(item => item.y === state.birthYear + state.age).slice(0, 7);
       if (!items.length) return;
       const key = items.map((n) => n.t).join("\u0001");
       const tr = bar.querySelector(".tk-track");
@@ -554,6 +573,7 @@
     const origRenderStats = renderStats;
     renderStats = function () {
       const result = origRenderStats.apply(this, arguments);
+      ensureNews();
       draw();
       return result;
     };
@@ -572,6 +592,7 @@
     );
     addEventListener("resize", scheduleTickerSync);
     addEventListener("everlife-device-layout", scheduleTickerSync);
+    addEventListener("bl-life-ready", () => { window.EverLifeWorld.refreshFlag(state); ensureNews(); });
     ensureNews();
     draw();
     syncTicker();

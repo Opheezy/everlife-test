@@ -13,7 +13,7 @@
   part("profile", "Character profile", "> .profile");
   part("avatar", "Avatar surround", ".profile .avatar");
   part("finance", "Financial information", ".profile .money");
-  part("journal", "Life Events journal", "> #log", "journal");
+  part("journal", "Life Events journal", "> .evl-journal-panel", "journal");
   part("controls", "Main Controls Background", "> .dock");
   part("promos", "Community controls strip", ".dock > .strip");
   part("time", "Aging controls background", ".evl-time-controls");
@@ -54,23 +54,38 @@
   part("moneyShortcut", "Money shortcut", "#cheatFab", "button");
   const modes = ["original","skin","full","transparent","nine"];
   const fits = ["contain","cover","stretch","tile"];
-  const states = {hover:":hover", pressed:":active", selected:":is(.on,.selected,[aria-pressed=true])", disabled:":is(.off,.locked,:disabled,[aria-disabled=true])", focus:":focus-visible"};
+  // Match the same data-mode values updateDockTab uses for the live labels and icons.
+  const occupationArtwork = {
+    infantArt: { label:"Infant", modes:["locked"], icon:"school/tab-infant" },
+    schoolArt: { label:"School", modes:["school"], icon:"school/tab-school" },
+    occupationArt: { label:"Occupation / Job", modes:["work","job"], icon:"occ/tab-job", previewLabel:"Job" },
+    prisonArt: { label:"Prison / Juvie", modes:["prison"], icon:"prison/tab", previewLabel:"Prison" }
+  };
+  const states = {
+    hover:":hover", pressed:":active", selected:":is(.on,.selected,[aria-pressed=true])",
+    focus:":focus-visible",
+    disabled:":is(.off,.locked,:disabled,[aria-disabled=true],:where(.phone.jailed .nav) .tab[data-tab]:not([data-tab=Occupation]))"
+  };
+  const artworkPaths = ["fontAsset","asset","texture","frame",...Object.keys(occupationArtwork),...Object.keys(states)];
   const ranges = {
     stretchX:[10,500],stretchY:[10,500],outset:[0,200],textWidth:[80,2048],textHeight:[80,1200],x:[-150,150], y:[-150,150], scale:[10,500], opacity:[0,100], rotate:[-180,180],
     iconX:[-100,100],iconY:[-100,100],labelX:[-100,100],labelY:[-100,100],iconSize:[6,120],fontSize:[8,80],
     width:[24,2048],height:[12,1200],top:[0,360],right:[0,360],bottom:[0,360],left:[0,360],
     textX:[-250,250],textY:[-250,250],overlayClearance:[0,360],
+    barX:[-150,150],barY:[-150,150],barWidth:[12,2048],barHeight:[1,120],
+    textBoxTop:[0,90],textBoxRight:[0,90],textBoxBottom:[0,90],textBoxLeft:[0,90],
+    textBoxPadding:[0,60],textBoxRadius:[0,100],
     thickness:[1,100],lineHeight:[1,3],spacing:[0,80], headingSize:[9,80], gap:[0,80]
   };
   const colors = ["ink","headingInk","backColor","iconColor"];
   const flags = ["hideIcon","hideLabel","emptyCenter","keepBorder","keepShadow","keepRadius","keepDecor","keepColor","keepGradient"];
   const enums = {mode:modes, fit:fits, repeat:["stretch","repeat","round"], align:["left","center","right"],font:["inherit","serif","sans-serif","monospace"], weight:["normal","bold","600","800"],
-    textLayer:["front","behind"]};
+    textLayer:["front","behind"], textBoxMode:["legacy","inset"]};
   function validateSettings(s, validPath) {
     if (!s || typeof s !== "object" || Array.isArray(s)) throw Error("Invalid component settings.");
     for (const [k,v] of Object.entries(s)) {
       if (k === "mobile" || k === "desktop") continue;
-      if (k === "fontAsset" || k === "asset" || k === "texture" || k === "frame" || k in states) { if (v && !validPath(v)) throw Error("Invalid artwork path for " + k); }
+      if (artworkPaths.includes(k)) { if (v && !validPath(v)) throw Error("Invalid artwork path for " + k); }
       else if (k in ranges) { const [min,max] = ranges[k]; if (!Number.isFinite(v) || v<min || v>max) throw Error("Invalid "+k+" value."); }
       else if (k in enums) { if (!enums[k].includes(v)) throw Error("Invalid "+k+" option."); }
       else if (flags.includes(k)) { if (typeof v !== "boolean") throw Error("Invalid "+k+" switch."); }
@@ -91,9 +106,11 @@
     const result = [theme.age,theme.timeline,theme.frame,theme.header,...(theme.layers || []).map(l=>l.asset)];
     for(const surface of Object.values(theme.surfaces || {})) {
       for(const config of [surface,surface.mobile,surface.desktop]) if(config) {
-        for(const key of ["fontAsset","asset","texture","frame",...Object.keys(states)]) if(config[key]) result.push(config[key]);
+        for(const key of artworkPaths) if(config[key]) result.push(config[key]);
       }
     }
+    result.push(...Object.values(theme.birthIntro || {}));
+    result.push(...Object.values(theme.assetsHome || {}));
     return result.filter(Boolean);
   }
   const image = url => 'url('+JSON.stringify(url)+')';
@@ -109,16 +126,20 @@
     const own=theme.surfaces?.[id];
     return Object.assign({},legacy?{mode:"skin",asset:legacy}:null,shared,shared?.[device],own,own?.[device]);
   }
-  function compile(part,s,sel,urls) {
+  function compile(part,s,sel,urls,interactive=true) {
     if(!s.mode || s.mode==="original") return "";
     const art=urls.get(s.asset);
+    const isButton=part.type==="button",journal=part.type==="journal";
+    const interactions=isButton && interactive ? Object.entries(states).filter(([state])=>urls.has(s[state])) : [];
     const hideIcon=s.hideIcon ?? s.mode==="full";
     const hideLabel=s.hideLabel ?? s.mode==="full";
-    if(s.mode!=="transparent" && !art && !urls.has(s.frame) && !urls.has(s.texture)) return "";
+    if(s.mode!=="transparent" && !art && !urls.has(s.frame) && !urls.has(s.texture)) {
+      // An interaction image can also be the only artwork configured for a button.
+      return interactions.map(([state,pseudo])=>compile(part,{...s,asset:s[state]},sel+pseudo,urls,false)).join("\n");
+    }
     const hasImage=Boolean(art && s.mode!=="transparent");
     const frameImage=urls.get(s.frame);
     const isFill=part.selector.endsWith(".fill") || part.id==="fameFill";
-    const isButton=part.type==="button",journal=part.type==="journal";
     const visual= isButton ? sel+"::before":sel;
     const fit=s.fit|| (isButton?"contain":"cover");
     const manual=s.stretchX!=null || s.stretchY!=null || (!isButton && s.scale!=null);
@@ -165,7 +186,7 @@
       css.push(rule(track,{"container-type":"inline-size"}),rule(sel,{"background-size":"100cqw 100%","background-position":"left center"}));
     }
     if(isButton) {
-      for(const [state,pseudo] of Object.entries(states)) if(urls.has(s[state])) css.push(rule(sel+pseudo+"::before",{
+      for(const [state,pseudo] of interactions) css.push(rule(sel+pseudo+"::before",{
         [nine?"border-image-source":"background-image"]:image(urls.get(s[state]))
       }));
       css.push(rule(sel+":focus-visible",{outline:"2px solid var(--theme-edge,currentColor)","outline-offset":"2px"}));
@@ -174,21 +195,96 @@
     if(part.icon) css.push(rule(sel+" "+part.icon,{opacity:hideIcon?"0":undefined,translate:px(s.iconX||0)+" "+px(s.iconY||0),color:s.iconColor,width:s.iconSize?px(s.iconSize):undefined,height:s.iconSize?px(s.iconSize):undefined}));
     if(part.label) css.push(rule(sel+" "+part.label,{opacity:hideLabel?"0":undefined,translate:px(s.labelX||0)+" "+px(s.labelY||0),color:s.ink,"font-size":s.fontSize?px(s.fontSize):undefined,"font-family":s.font,"font-weight":s.weight}));
     if(part.id==="logo" && hasImage) css.push(rule(sel,{visibility:"visible"}),rule(sel+" > :is(img,span)",{opacity:"0"}));
-    if(journal) {
-      const fontURL=urls.get(s.fontAsset);
-      if(fontURL)css.push("@font-face{font-family:EverlifeJournal;src:"+image(fontURL)+";font-display:swap}");
-      css.push(rule(sel,{"flex":s.textHeight?"0 1 "+px(s.textHeight):undefined,"height":s.textHeight?px(s.textHeight):undefined,"max-height":s.textHeight?"min("+px(s.textHeight)+",50dvh)":undefined}));
-      css.push(rule(sel+" .year",{"width":s.textWidth?"min(100%,"+px(s.textWidth)+")":undefined,"max-width":s.textWidth?px(s.textWidth):undefined,"margin-inline":"auto"}));
-      css.push(rule(sel+" .year :is(p,h3)",{"font-family":fontURL?"EverlifeJournal":s.font}));
-
-      css.push(rule(sel+" :is(.year,.year h3,.year p)",{background:"transparent",border:"0","border-radius":"0","box-shadow":"none","text-shadow":"none",color:s.ink}),
-        rule(sel+" .year",{padding:"0", "margin-block":"0 "+px(s.spacing??12)}),
-        rule(sel+" .year h3",{color:s.headingInk||s.ink,"font-size":s.headingSize?px(s.headingSize):undefined}),
-        rule(sel+" .year p",{"line-height":s.lineHeight,"font-size":s.fontSize?px(s.fontSize):undefined}),
-        rule(sel,{"padding-bottom":"calc("+px(s.bottom??14)+" + var(--era-art-clearance,var(--era-art-safe,0px)))"}));
-      if(s.title) css.push(rule(sel+"::before",{content:JSON.stringify(s.title),display:"block",position:"static","font-size":px(s.headingSize||22),background:"transparent",color:s.headingInk||s.ink}));
-    }
+    if(journal && s.textBoxMode!=="inset") css.push(compileJournalText(s,sel,urls));
     return css.join("\n");
+  }
+
+  function compileJournalText(settings,selector,urls) {
+    const s=settings;
+    const inset=s.textBoxMode==="inset";
+    const fontURL=urls.get(s.fontAsset);
+    const css=[];
+    if(fontURL)css.push("@font-face{font-family:EverlifeJournal;src:"+image(fontURL)+";font-display:swap}");
+    if(!inset) {
+      css.push(rule(selector,{
+        flex:s.textHeight?"0 1 "+px(s.textHeight):undefined,
+        height:s.textHeight?px(s.textHeight):undefined,
+        "max-height":s.textHeight?"min("+px(s.textHeight)+",50dvh)":undefined,
+        "padding-bottom":"calc("+px(s.bottom??14)+" + var(--era-art-clearance,var(--era-art-safe,0px)))"
+      }),rule(selector+" .year",{
+        width:s.textWidth?"min(100%,"+px(s.textWidth)+")":undefined,
+        "max-width":s.textWidth?px(s.textWidth):undefined,"margin-inline":"auto"
+      }));
+    }
+    css.push(rule(selector+" .year :is(p,h3)",{"font-family":fontURL?"EverlifeJournal":s.font}),
+      rule(selector+" :is(.year,.year h3,.year p)",{
+        background:"transparent",border:"0","border-radius":"0","box-shadow":"none","text-shadow":"none",color:s.ink
+      }),
+      rule(selector+" .year",{
+        padding:"0","margin-block":"0 "+px(s.spacing??12), "max-width":inset?"none":undefined
+      }),
+      rule(selector+" .year h3",{color:s.headingInk||s.ink,"font-size":s.headingSize?px(s.headingSize):undefined}),
+      rule(selector+" .year p",{"line-height":s.lineHeight,"font-size":s.fontSize?px(s.fontSize):undefined}));
+    if(s.title) css.push(rule(selector+"::before",{
+      content:JSON.stringify(s.title),display:"block",position:"static","font-size":px(s.headingSize||22),
+      background:"transparent",color:s.headingInk||s.ink
+    }));
+    return css.join("\n");
+  }
+
+  function compileJournalViewport(s,panel,scroller) {
+    const top=s.textBoxTop??8;
+    const left=s.textBoxLeft??4;
+    // Leave a usable viewport even if inherited device insets overlap.
+    const right=Math.min(s.textBoxRight??4,95-left);
+    const bottom=Math.min(s.textBoxBottom??4,95-top);
+    return rule(panel,{
+      display:"block",position:"relative",flex:s.height?"0 1 "+px(s.height):"1 1 0",
+      "min-height":"0", "box-sizing":"border-box", "padding":"0"
+    })+rule(scroller,{
+      position:"absolute", inset:[top,right,bottom,left].map(value=>value+"%").join(" "),
+      width:"auto",height:"auto","max-width":"none","max-height":"none",margin:"0",
+      padding:px(s.textBoxPadding??4),"scroll-padding":"0","box-sizing":"border-box",
+      background:"transparent",border:"0","border-radius":px(s.textBoxRadius??0),"box-shadow":"none",
+      "overflow-x":"hidden","overflow-y":"auto","overscroll-behavior-y":"contain",
+      "overflow-wrap":"anywhere","z-index":s.textLayer==="front"?"2":undefined
+    })+rule(scroller+" :is(.fl-logsnow)",{display:"none"})+
+      rule(scroller+"::after",{content:"none"})+
+      (s.title?"":rule(scroller+"::before",{content:"none"}));
+  }
+
+  function statControl(id) {
+    if(id==="statLabel" || id==="statValue") return id;
+    if(id==="track" || /^stat-.+-Track$/.test(id)) return "statTrack";
+    if(id==="fill" || id==="fameFill" || /^stat-.+-Fill$/.test(id)) return "statFill";
+  }
+
+  // Position and typography controls work with the game's original artwork as well as uploaded skins.
+  function compileStatControls(control,selector,s,panelInk) {
+    const offset=(x,y)=>x==null&&y==null?undefined:px(x??0)+" "+px(y??0);
+    if(control==="statLabel" || control==="statValue"){
+      const ink=s.ink||panelInk;
+      const type=rule(control==="statLabel"?selector+" > .evl-stat-caption":selector,{
+        color:ink,"font-family":s.font,"font-size":s.fontSize==null?undefined:px(s.fontSize),
+        "font-weight":s.weight,translate:offset(s.labelX,s.labelY)
+      });
+      if(control==="statValue") return type;
+      const size=s.iconSize==null?undefined:px(s.iconSize);
+      return rule(selector,{color:ink})+type+rule(selector+" > .e",{
+        translate:offset(s.iconX,s.iconY),opacity:s.hideIcon==null?undefined:s.hideIcon?"0":"1",
+        width:size,height:size,"font-size":size
+      })+rule(selector+" > .e :is(img,svg)",{width:size,height:size});
+    }
+    return rule(selector,{
+      "background-color":s.backColor,
+      "background-image":s.backColor&&!s.asset&&!s.texture?"none":undefined,
+      translate:control==="statTrack"?offset(s.barX,s.barY):undefined,
+      width:control==="statTrack"&&s.barWidth!=null?px(s.barWidth):undefined,
+      "max-width":control==="statTrack"&&s.barWidth!=null?"100%":undefined,
+      right:control==="statTrack"&&s.barWidth!=null?"auto":undefined,
+      height:s.barHeight==null?undefined:px(s.barHeight),
+      bottom:control==="statTrack"&&s.barHeight!=null?"auto":undefined
+    });
   }
   // Several original HUD controls are divs with a click handler. Preserve that handler for keyboard activation.
   const keyboardTargets=new Map();
@@ -233,23 +329,40 @@
         const external=id==="tools" || id==="moneyShortcut";
         const sel=external?base.replace(" .phone",":has(.phone")+") "+part.selector:part.selector==="&"?base:base+" "+part.selector;
         const options=settings(theme,id,device);
-        css.push(compile({...part,id},options,sel,urls));
         if(id==="journal") {
-          css.push(rule(sel,{
+          const scroller=sel+" > #log";
+          if(options.textBoxMode==="inset"){
+            css.push(compile({...part,id},options,sel,urls),
+              compileJournalViewport(options,sel,scroller),
+              compileJournalText(options,scroller,urls));
+            continue;
+          }
+          css.push(compile({...part,id},options,scroller,urls),rule(scroller,{
             "--era-art-clearance":options.overlayClearance==null?undefined:px(options.overlayClearance),
             "overflow-x":options.textX?"hidden":undefined,
             "z-index":options.textLayer==="front"?"auto":undefined
           }));
-          css.push(rule(sel+" .year",{
+          css.push(rule(scroller+" .year",{
             translate:options.textX || options.textY ? px(options.textX||0)+" "+px(options.textY||0):undefined,
             position:options.textLayer==="front"?"relative":undefined,
             "z-index":options.textLayer==="front"?"2":options.textLayer==="behind"?"auto":undefined
           }));
+        } else {
+          css.push(compile({...part,id},options,sel,urls));
+          if(id==="occupation") {
+            for(const [key,{modes}] of Object.entries(occupationArtwork)) {
+              if(!urls.has(options[key])) continue;
+              const variant=sel+":is("+modes.map(mode=>'[data-mode="'+mode+'"]').join(",")+")";
+              css.push(compile({...part,id},{...options,asset:options[key]},variant,urls));
+            }
+          }
+          const control=statControl(id);
+          if(control) css.push(compileStatControls(control,sel,options,settings(theme,"stats",device).ink));
         }
       }
     }
     sheet.textContent="@layer everlifeArtwork {"+css.join("\n")+"}";
   }
-  window.EverlifeArtSurfaces={parts,ranges,modes,fits,states,validate,paths,render,settings};
+  window.EverlifeArtSurfaces={parts,ranges,modes,fits,states,occupationArtwork,validate,paths,render,settings,statControl};
 })();
 

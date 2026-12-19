@@ -252,6 +252,7 @@ function luxPrimaryCompany(st){
 }
 function luxCEO(st){
   if(!st||st.dead||st.prison||st.age<18||st.job?.dictatorV1||st.royal&&!st.royal.abdicated)return '';
+  if (st.birthYear + st.age < 1990) return '';
   const b=luxPrimaryCompany(st);
   return b&&typeof b.name==='string'&&b.name.trim()?(b.luxCorporateV21?.retired?'Owner of ':'CEO of ')+b.name:'';
 }
@@ -786,10 +787,11 @@ function lux77NewsHeadline(n){if(!n||typeof n.headline!=='string')return '';cons
 function lux72Archive(s,year=lux72Year(s),native=[]){
  if(!s||!Number.isFinite(year))return [];
  const start=Math.max(1980,Math.min(year,Number(s.birthYear)||1980)),end=Math.min(2026,year),out=[];
+ for(const item of window.EverLifeWorld?.newsArchive(s,year)||[])out.push({year:item.y,id:item.id,headline:item.t,label:'EverLife history',type:'everlife-world',historical72:true});
  for(let y=start;y<=end;y++)for(const [i,n] of lux73ArchiveYear(y).entries())out.push({...n,year:y,id:'history-'+y+'-'+i,type:'archive72',historical72:true});
  for(const n of s.__luxWorldOrder33?.news||[])if(n&&Number.isFinite(Number(n.year))&&Number(n.year)<=year&&typeof n.headline==='string'&&n.headline.trim())out.push({...n,headline:lux77NewsHeadline(n),year:Number(n.year),label:n.label||'World affairs',political72:true});
  for(const n of native)if(n.year>2026&&n.year<=year)out.push({...n,type:'native72',label:'World news'});
- const seen=new Set();return out.sort((a,b)=>b.year-a.year||Number(!!b.political72)-Number(!!a.political72)||(Number(b.id)||0)-(Number(a.id)||0)).filter(n=>{const key=n.year+'|'+n.headline.trim().toLowerCase().replace(/\s+/g,' ');if(seen.has(key))return false;seen.add(key);return true;});
+ const seen=new Set();return out.sort((a,b)=>b.year-a.year||Number(b.type==='everlife-world')-Number(a.type==='everlife-world')||Number(!!b.political72)-Number(!!a.political72)||(Number(b.id)||0)-(Number(a.id)||0)).filter(n=>{const key=n.year+'|'+n.headline.trim().toLowerCase().replace(/\s+/g,' ');if(seen.has(key))return false;seen.add(key);return true;});
 }
 function lux72NativeRows(root){
  const rows=[];for(const n of root.querySelectorAll('div,p,li,tr,span')){if(n.closest('[data-lux72-panel]'))continue;const t=n.textContent.trim(),m=t.match(/^(\d{4}):\s*(.+)$/s);if(!m||t.length>400||n.querySelector('button,input,a'))continue;
@@ -2170,7 +2172,8 @@ currentModule='Unified age-specific portraits';
 currentModule = 'Facilities and workplace relationships';
 (() => {
   const owned = b => (state.biz || []).includes(b);
-  const ready = b => owned(b) && !state.dead && !state.prison;
+  const corporateEra = () => bizYear() >= 1990;
+  const ready = b => corporateEra() && owned(b) && !state.dead && !state.prison;
   const network = b => b.luxFacilities ||= {sites:0, staff:0};
   const cost = b => Math.max(1, cents(eraCash(bizBaseU(bizT(b)))));
   const capital = b => cost(b) * (b.luxFacilities?.sites || 0);
@@ -2244,6 +2247,11 @@ currentModule = 'Facilities and workplace relationships';
   }
   function syncOwned(){
     if(!businessActive||typeof state==='undefined'||!state||!Array.isArray(state.biz))return;
+    if(!corporateEra()){
+      for(const [type,original] of workforceTypes){if(original.own)Object.defineProperty(type,'max',original.own);else delete type.max;}
+      workforceTypes.clear();
+      return;
+    }
     // Founded and purchased companies use the same native ownership array. Restore
     // capacity on load, acquisition and age changes, without altering the market's base site sizes.
     for(const b of state.biz){if(!b||typeof b!=='object')continue;try{expandWorkerCapacity(b);}catch(e){console.warn('[Lux business] Capacity unavailable',e);}}
@@ -2345,7 +2353,7 @@ currentModule = 'Facilities and workplace relationships';
     corpRow(b,icons.factory,'Bid for a government contract','Competitive award · annual delivery obligation',()=>{if(c.contracts.some(x=>x.year===corpYear()))return notice('Tender submitted','Only one successful award per company per year.',back,true);const fee=cost(b)*.08,award=cost(b)*1.3;corpSpend(b,fee,back,()=>{if(Math.random()<(c.metrics[6]+c.metrics[0])/220){c.contracts.push({year:corpYear(),until:corpYear()+3,award});say(b.name+' won a government tender.');}else say(b.name+' was unsuccessful in a government tender.');});});}
   function corpHistory(b){if(!corpPage(b,'Financial performance',()=>corpDashboard(b)))return;const c=corp(b),h=c.history.at(-1);corpCard(b,'Annual operating results','Native earnings adjusted for corporate expenses',[['Native operating result',h?corpSigned(h.native):'—'],['Adjusted annual earnings',h?corpSigned(h.net):'—'],['Corporate costs & levies',h?corpCash(h.costs):'—'],['Owner distribution',h?corpSigned(h.owner):'—']]);const panel=document.createElement('div');panel.style.cssText='margin:10px;padding:12px;border:1px solid #75899e55;border-radius:13px';for(let i=0;i<metrics.length;i++){const line=document.createElement('div');line.style.cssText='margin:8px 0';const label=document.createElement('div');label.textContent=metrics[i]+' · '+Math.round(c.metrics[i])+'%';const bar=document.createElement('div');bar.style.cssText='height:6px;border-radius:6px;background:#8796a444;margin-top:4px';const fill=document.createElement('div');fill.style.cssText='height:100%;border-radius:6px;background:linear-gradient(90deg,#448fc1,#65c6ad);width:'+c.metrics[i]+'%';bar.append(fill);line.append(label,bar);panel.append(line);}sList.append(panel);corpSection('Annual history');for(const v of c.history.slice(-20).reverse())corpRow(b,icons.office,String(v.year),corpSigned(v.net)+' earnings · '+corpSigned(v.owner)+' owner cash flow',()=>notice('Annual statement','Native operating result: '+corpSigned(v.native)+'\nCorporate expenses: '+corpCash(v.costs)+'\nRetained earnings: '+corpCash(v.retained),()=>corpHistory(b),true));}
   function corpAnnual(b,year,report){
-    if(!report||!Number.isFinite(report.net)||!Number.isFinite(report.u))return report;
+    if(year<1990||!report||!Number.isFinite(report.net)||!Number.isFinite(report.u))return report;
     // Do not apply a second annual settlement if native code previews the same year.
     const c=corp(b);if(c.year===year&&c.lastAdjustment){const a=c.lastAdjustment;report.net+=a.net;report.u+=a.u;if(Array.isArray(report.notes))report.notes.push('Corporate settlement already recorded');return report;}
     const native=report.net, interest=c.debt*c.policy.interest/100,exec=Object.values(c.executives).reduce((a,e)=>a+corpMoney(e.salary),0),contract=c.contracts.filter(x=>year>x.year&&year<=x.until).reduce((a,x)=>a+x.award*.15,0);
@@ -2418,7 +2426,9 @@ currentModule = 'Facilities and workplace relationships';
   }
   function exitCompany(b, forced, notify=true) {
     if (!owned(b)) return;
-    const quote=cents(companyValue(b)*corp(b).equity/100*(forced ? .75 : .9));
+    const equity = b.luxCorporateV21?.equity ?? 100;
+    const value = corporateEra() ? companyValue(b) : Math.max(0, bizValue(b) + capital(b) + (b.luxCorporateV21?.cash || 0) - (b.luxCorporateV21?.debt || 0));
+    const quote=cents(value*equity/100*(forced ? .75 : .9));
     const complete=(notify=true)=>{
       if (!owned(b)) return;
       state.biz.splice(state.biz.indexOf(b),1); state.money=cents(state.money+quote);
@@ -2502,9 +2512,9 @@ currentModule = 'Facilities and workplace relationships';
   let detail,worker,annual,sell,crewOriginal;
   function sampledCrew(b){if(!b||!Number.isSafeInteger(b.n)||b.n<=120)return crewOriginal.apply(this,arguments);const total=b.n;try{b.n=Math.min(total,Math.max(120,Array.isArray(b.crew)?b.crew.length:0));return crewOriginal.apply(this,arguments);}finally{b.n=total;}}
   function showDetail(b) {
-    if(owned(b))expandWorkerCapacity(b);
+    if(ready(b))expandWorkerCapacity(b);
     const result=detail.apply(this,arguments);
-    if(!owned(b))return result;
+    if(!ready(b))return result;
     if(b.luxFacilities?.sites){
       const heading=[...sList.querySelectorAll('.sec')].find(x=>x.textContent.startsWith('Workers ·'));
       if(heading)heading.textContent='Headquarters '+heading.textContent.toLowerCase();
@@ -2516,7 +2526,10 @@ currentModule = 'Facilities and workplace relationships';
     }
     if(b.n>120){const heading=[...sList.querySelectorAll('.sec')].find(x=>/workers/i.test(x.textContent));if(heading)heading.textContent='Workers · '+display(b.n)+' (named roster sample)';}
     if(ready(b))row('biz/office.png','Corporate Dashboard','Finance, executives, global operations and performance',()=>corpDashboard(b));
-    if(ready(b))row('occ/job-coworkers.png','Hiring',display(countWorkers(b.n))+' headquarters workers',()=>hireUnlimited(b));
+    const hire=sList.querySelector('[data-b="hire"]');
+    if(hire) hire.onclick=()=>hireUnlimited(b);
+    const expand=sList.querySelector('[data-b="grow"] b');
+    if(expand) expand.textContent='Upgrade Headquarters';
     row('biz/factory.png','Facilities & workforce',display(b.luxFacilities?.sites||0)+' additional sites · '+display(b.luxFacilities?.staff||0)+' facility employees',()=>facilities(b));
     if(ready(b)){
       row('biz/office.png','Rename Business','Change your company name',()=>renameBusiness(b));
@@ -2538,7 +2551,7 @@ currentModule = 'Facilities and workplace relationships';
   }
   function runYear(b,year) {
     const f=b.luxFacilities;
-    expandWorkerCapacity(b,countWorkers(b.n)+countWorkers(f?.staff));
+    if(year>=1990)expandWorkerCapacity(b,countWorkers(b.n)+countWorkers(f?.staff));
     if(!f?.sites)return corpAnnual(b,year,annual.apply(this,arguments));
     // Run production once, including native reserve depletion, strikes and demand.
     const head=b.n;
@@ -2693,26 +2706,6 @@ currentModule = 'Fundamental industries';
   const formats=[["Regional operator",.65,.65],["Contract supplier",.8,.8],["Wholesale enterprise",1.2,1.2],["Export enterprise",1.7,1.5],["Industrial group",3,2.5],["National enterprise",5,4],["International group",8,6],["High-capacity operator",12,9]];
   for(const [format,priceScale,staffScale] of formats){for(const [name,ico,from,model,cost,max,staff,desc] of baseIndustries){if(industries.length>=1000)break;industries.push([name+" — "+format,ico,from,model,Math.round(cost*priceScale),Math.max(1,Math.round(max*staffScale)),staff,desc+" ("+format.toLowerCase()+")"]);}}
   const entries = [];
-  let observer;
-  function addIndustryLink() {
-    if (sTitle.textContent === 'BUSINESS') {
-      for(const el of sList.querySelectorAll('[data-biz]')){
-        const b=state.biz?.[Number(el.dataset.biz)],line=el.querySelector('.t span');
-        if(b?.luxFacilities?.sites && line){
-          const suffix=line.textContent.indexOf(' · ');
-          if(suffix>=0)line.textContent=(b.n+b.luxFacilities.staff).toLocaleString('en-US')+' '+bizT(b).staff+line.textContent.slice(suffix);
-        }
-      }
-    }
-    if (sTitle.textContent !== 'BUSINESS EMPIRE' || sList.querySelector('[data-lux-industries]')) return;
-    const anchor = sList.querySelector('[data-go="found"]');
-    if (!anchor) return;
-    anchor.insertAdjacentHTML('afterend', '<div class="row" data-lux-industries><img src="biz/foundry.png" alt=""><div class="t"><b>Business &amp; Industry</b><span>Own and manage oilfields, mills, utilities and more</span></div></div>');
-    anchor.nextElementSibling.onclick = () => {
-      openBusiness();
-      sBack.onclick = () => window.FL_EMP.open();
-    };
-  }
   collector.register({
     on() {
       entries.length = 0;
@@ -2722,16 +2715,11 @@ currentModule = 'Fundamental industries';
         Object.defineProperty(BIZ, id, {value: type, configurable: true, enumerable: true, writable: true});
         entries.push(id);
       }
-      observer = new MutationObserver(addIndustryLink);
-      observer.observe(sList, {childList: true});
-      addIndustryLink();
     },
     off() {
-      observer?.disconnect();
-      sList.querySelector('[data-lux-industries]')?.remove();
       // Keep saved ownership records resolvable while hiding the types from new purchases.
       for (const id of entries) Object.defineProperty(BIZ, id, {enumerable: false});
-      if (sTitle.textContent === 'BUSINESS') openBusiness();
+      if (sTitle.textContent === 'INDEPENDENT BUSINESSES & INDUSTRY') openIndustryCatalog();
     }
   });
 })();
@@ -4761,39 +4749,57 @@ currentModule='emigration expansion.js';
 try {
 /* Emigration Expansion — native NaBlooLife controls */
 (()=>{'use strict';
-let active=false, observer, closePicker, originalActivities, wrappedActivities;
-const hooked=new Map();
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function cities(code){return [...new Set((window.LuxTerritory34?.cities(code)||window.CITIES?.[code]||[COUNTRIES[code]?.[1]]).filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>a.localeCompare(b));}
-function picker(code,domestic,done){
+let active=false, observer, closePicker;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function domestic(){
+ if(state.dead||state.prison)return;
  if(closePicker)closePicker();
- const list=cities(code).filter(c=>!domestic||c!==state.city);
- if(!list.length)return notice('Move City','No other cities are available in this country.',null,true);
- const life=state, country=state.country;
- let host=document.getElementById('nlm');
- const own=!host;
- if(own){host=document.createElement('div');host.id='nlm';document.querySelector('.phone').append(host);}
- const previous=host.querySelector('.nl-page'), display=previous?.style.display;
- if(previous)previous.style.display='none';
+ // A different world dialog owns this overlay until it closes.
+ if(document.getElementById('nlm'))return;
+ const world=window.EverLifeWorld, life=state, country=state.country, year=world.yearOf(life);
+ const place=world.location(life,year);
+ const destination=world.countries(year).find(group=>group.id===place?.id);
+ const seen=new Set();
+ const list=(destination?.regions||[]).filter(area=>area.country===country).flatMap(area=>area.cities.flatMap(candidate=>{
+   if(candidate.city===life.city||candidate.label===place.city||seen.has(candidate.city))return [];
+   const selected=world.selection(destination,area,candidate);
+   if(!selected)return [];
+   seen.add(candidate.city);
+   return [{selected,label:candidate.label,region:area.code!=='cities'?area.name:'',flag:world.localFlag(destination,area,candidate,year)}];
+ })).sort((a,b)=>a.label.localeCompare(b.label));
+ if(!list.length)return notice('Move City','No other cities are available in this country for this year.',null,true);
+ const host=document.createElement('div');host.id='nlm';host.dataset.evlWorldPicker='domestic';host.dataset.evlTravel='domestic';
+ host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','Move City');
  const page=document.createElement('div');page.className='nl-page';page.dataset.ecsPicker='1';
- page.innerHTML=`<button class="nl-back nl-x" data-ecs-cancel>${X_ICON}</button><div class="nl-head"><h2><img class="nl-ico" src="flags/${esc(code)}.png" alt="">${domestic?'Move City':'Choose Your City'}</h2><p>${domestic?'Current city: '+esc(state.city):'Choose your destination in '+esc(COUNTRIES[code][0])}</p></div><div class="sec">Destination city</div>${list.map((c,i)=>`<button class="nl-btn c-${NL_COLS[i%NL_COLS.length]}" data-ecs-city="${i}">${esc(c)}</button>`).join('')}<button class="nl-btn c-green" data-ecs-random>Random city</button><button class="nl-btn c-orange" data-ecs-cancel>Cancel</button>`;
- host.append(page);
- const finish=()=>{page.remove();if(own)host.remove();else if(previous)previous.style.display=display;closePicker=null;};closePicker=finish;
- const choose=c=>{finish();if(!active||state!==life||state.country!==country||state.dead)return;play('choice');done(c);};
+ page.innerHTML='<button class="nl-back nl-x" data-ecs-cancel>'+X_ICON+'</button><div class="nl-head"><h2><img class="nl-ico" src="'+esc(place.flag)+'" alt="">Move City</h2><p>Current city: '+esc(place.city)+'</p></div><div class="sec">Destination city</div>'+list.map((item,i)=>'<button class="nl-btn c-'+NL_COLS[i%NL_COLS.length]+'" data-ecs-city="'+i+'"><img class="nl-ico" src="'+esc(item.flag)+'" alt="">'+esc(item.label)+(item.region?' · '+esc(item.region):'')+'</button>').join('')+'<button class="nl-btn c-green" data-ecs-random>Random city</button><button class="nl-btn c-orange" data-ecs-cancel>Cancel</button>';
+ host.append(page);document.querySelector('.phone').append(host);
+ const finish=()=>{host.remove();closePicker=null;};
+ closePicker=finish;
+ const choose=item=>{
+   if(!host.isConnected||!active||state!==life||state.country!==country||state.dead||world.yearOf(life)!==year||!item){finish();return;}
+   const old=state.city,from={country,city:old},snapshot=luxMoveSnapshot(state,p=>typeof keepHousehold==='function'&&keepHousehold(p));
+   state.city=item.selected.city;state.worldRegion=item.selected.worldRegion;state.usState=item.selected.usState;
+   luxFinishMove(state,from,snapshot);finish();play('choice');
+   const location=world.location(state,year);
+   say('I moved from '+esc(place.city)+' to '+world.escape(world.locationText(location))+'.');
+   world.refreshFlag(state);renderStats();syncProfile();saveLife();
+   notice('Move City','You now live in '+world.escape(world.locationText(location))+'.',null,true);
+ };
  page.querySelectorAll('[data-ecs-city]').forEach(b=>b.onclick=()=>choose(list[Number(b.dataset.ecsCity)]));
  page.querySelector('[data-ecs-random]').onclick=()=>choose(list[Math.floor(Math.random()*list.length)]);
  page.querySelectorAll('[data-ecs-cancel]').forEach(b=>b.onclick=()=>{play('dismiss');finish();});
 }
-function domestic(){if(state.dead)return;const country=state.country;picker(country,true,c=>{const old=state.city, from={country,city:old}, snapshot=luxMoveSnapshot(state, p=>typeof keepHousehold==='function'&&keepHousehold(p));state.city=c;luxFinishMove(state,from,snapshot);say(`I moved from ${old} to ${c}, ${COUNTRIES[country][0]}.`);syncProfile();renderStats();saveLife();notice('Move City',`You now live in ${c}, ${COUNTRIES[country][0]}.`,null,true);});}
-function inject(){if(!active)return;
- for(const [b] of hooked)if(!b.isConnected)hooked.delete(b);
- const page=document.querySelector('#nlm .nl-page:not([data-ecs-picker])');
- if(page?.querySelector('#emgInfo'))for(const b of page.querySelectorAll('[data-c]')){if(hooked.has(b)||typeof b.onclick!=='function')continue;const original=b.onclick;const wrap=function(e){const code=b.dataset.c;picker(code,false,c=>{if(!b.isConnected)return;const db=window.CITIES;if(!db){original.call(b,e);return;}const had=Object.prototype.hasOwnProperty.call(db,code),old=db[code];try{db[code]=[c];original.call(b,e);}finally{if(had)db[code]=old;else delete db[code];}});};hooked.set(b,{original,wrap});b.onclick=wrap;}
- if(typeof sTitle==='undefined'||sTitle.textContent!=='ACTIVITIES')return;
+function inject(){
+ if(!active||typeof sTitle==='undefined'||sTitle.textContent!=='ACTIVITIES')return;
  const native=sList.querySelector('[data-act="emigrate"]');if(!native||sList.querySelector('[data-ecs-move]'))return;
- const row=native.cloneNode(true);row.removeAttribute('data-act');row.dataset.ecsMove='1';row.querySelector('b').textContent='Move City';row.querySelector('.t span').textContent='Move to another city in your country';row.onclick=()=>{if(!row.classList.contains('dis')){play('choice');domestic();}};native.after(row);
+ const row=native.cloneNode(true);row.removeAttribute('data-act');row.dataset.ecsMove='1';
+ delete row.dataset.acKey;row.querySelector('.ac-star')?.remove();
+ row.querySelector('b').textContent='Move City';row.querySelector('.t span').textContent='Move to another city in your country';
+ row.onclick=()=>{if(!row.classList.contains('dis')&&!document.getElementById('nlm')){play('choice');domestic();}};
+ // When the Activities hub has already been built, let its row observer assign a fresh key.
+ if(native.parentNode===sList)native.after(row);else sList.append(row);
 }
-const mod={on(){if(active)return;active=true;observer=new MutationObserver(inject);observer.observe(document.body,{childList:true,subtree:true});inject();},off(){active=false;observer?.disconnect();if(closePicker)closePicker();for(const [b,h] of hooked)if(b.onclick===h.wrap)b.onclick=h.original;hooked.clear();document.querySelectorAll('[data-ecs-move]').forEach(b=>b.remove());}};
+const mod={on(){if(active)return;active=true;observer=new MutationObserver(inject);observer.observe(document.body,{childList:true,subtree:true});inject();},off(){active=false;observer?.disconnect();if(closePicker)closePicker();document.querySelectorAll('[data-ecs-move]').forEach(b=>b.remove());}};
 if(!(collector&&collector.register(mod)))mod.on();
 })();
 
@@ -11882,7 +11888,7 @@ function f61PaintCreation(img,code,ctx){
  const info=p.leader&&p.ideology?`${p.name} (${y}) — ${p.leader} · ${p.ideology}`:p.name;
  if(button.title!==info)button.title=info;
 }
-function f32Paint(img){if(f44Blocked(img)){img.remove();return;}if(img.closest('.phone .profile,#pname,.pname,#ev table.prof')||img.classList.contains('pflag'))return;let code=f32NativeCode(img);if(code){img.dataset.luxFlagOriginal32=img.getAttribute('src');img.dataset.luxFlagCode32=code;img.classList.add('lux-flat-flag32');}else code=f32Code(img.dataset.luxFlagCode32);if(!code)return;const creation=f61CreationContext(img);if(creation){f61PaintCreation(img,code,creation);return;}const index=img.dataset.luxFlagIndex32!==undefined?Number(img.dataset.luxFlagIndex32):undefined;const displayCode=img.closest('[data-lee-location]')?t34DisplayOwner(code):code;const url=f32URL(displayCode,index);if(url&&img.getAttribute('src')!==url)img.setAttribute('src',url);img.classList.add('lux-flat-flag32');if(!img.alt)img.alt=f32Name(code)+' flag';}
+function f32Paint(img){if(img.closest("[data-evl-world-picker]"))return;if(f44Blocked(img)){img.remove();return;}if(img.closest('.phone .profile,#pname,.pname,#ev table.prof')||img.classList.contains('pflag'))return;let code=f32NativeCode(img);if(code){img.dataset.luxFlagOriginal32=img.getAttribute('src');img.dataset.luxFlagCode32=code;img.classList.add('lux-flat-flag32');}else code=f32Code(img.dataset.luxFlagCode32);if(!code)return;const creation=f61CreationContext(img);if(creation){f61PaintCreation(img,code,creation);return;}const index=img.dataset.luxFlagIndex32!==undefined?Number(img.dataset.luxFlagIndex32):undefined;const displayCode=img.closest('[data-lee-location]')?t34DisplayOwner(code):code;const url=f32URL(displayCode,index);if(url&&img.getAttribute('src')!==url)img.setAttribute('src',url);img.classList.add('lux-flat-flag32');if(!img.alt)img.alt=f32Name(code)+' flag';}
 function f32Residence(p){return f32Code(p?.__npcVacationLocationV1?.country)||f32Code(p?.livesIn)||f32Code(p?.residenceCountry)||f32Code(p?.currentCountry)||f32Code(p?.modFriendResidence)||f32Code(p?.modRelationshipResidenceV31)||f32Code(p?.country)||f32Code(p?.cn)||f32Code(S()?.country);}
 const f32RelMap=[['data-p','parents'],['data-fam','family'],['data-lover','lovers'],['data-fr','friends'],['data-ex','exes'],['data-exi','exes']];
 function f32Relationships(){document.querySelectorAll('.lux-relationship-flag32').forEach(x=>x.remove());}
@@ -11904,6 +11910,9 @@ function f32NameplateInfo(life){
  if(!life?.country)return null;
  const year=h60Year(life),world=life[W33_KEY],region=h62Region(COUNTRIES,window.CITIES,life.country,life.city,year);
  const owner=world?t34Owner(t34State(world),region):h62Owner(region,year);
+ const place=window.EverLifeWorld?.location(life,year);
+ const covered=place&&(place.id!==life.country||place.flag.startsWith("world/")||["ru","de","ca"].includes(life.country));
+ if(covered&&world?.history60?.mode!=="alternate"&&!h60Changed(world,life.country,life))return {url:place.flag,name:place.name};
  const group=h62Group(region,life.city,year);
  if(owner===region&&group!==region&&['de-east','ye-south'].includes(group)&&h60Protect(world,region,year,life)){
   return {url:h62GroupArt(group,year),name:h62GroupName(group,year,k=>f32Name(k))};
@@ -17380,10 +17389,9 @@ try {
   const instanceToken = {};
   const POSITION = "before-country";   // or "after-country"
   const LABEL = "Ethnic Background";
-  const SHOW_BUTTON = true;            // default for the optional DNA shortcut
   const DNA_PREF = "heritage.global.dnaShortcut.v1";
-  let dnaVisible = SHOW_BUTTON;
-  try { const v = localStorage.getItem(DNA_PREF); if (v !== null) dnaVisible = v !== "off"; } catch (_) {}
+  let dnaVisible = false;
+  try { localStorage.setItem(DNA_PREF, "off"); } catch (_) {}
   const STYLE_RELATIVES = true;        // parents, siblings, grandparents, aunts/uncles, cousins
   const ADMIXTURE = true;              // diaspora ancestors can be of mixed ancestry (set false to disable)
 
@@ -20289,8 +20297,10 @@ try {
     const generatedName=ethnicityName39(primary,sex,seed);
     draft={id,seed,look:generatedLook(primary,seed,sex,18),name:priorName||generatedName,manualName:!!priorName,nameEdit:null,sex, nativeApplied:false,manualFields:new Set(),syncedTabs:new Set(),attemptedTabs:new Set(),editorInteracted:false};
   }
-  function creationGender(){const x=findLeafByText("Gender");const t=x&&pillOf(x);if(t)return /female/i.test(t.textContent)?"f":"m";return draft?.sex||"m";}
+  function creationGender(){const native=document.querySelector("#nlm:not(.nl-edit)")?.evlBirthDraft;if(native)return native.g;const x=findLeafByText("Gender");const t=x&&pillOf(x);if(t)return /female/i.test(t.textContent)?"f":"m";return draft?.sex||"m";}
   function nativePick() {
+    const native = document.querySelector("#nlm:not(.nl-edit)")?.evlBirthDraft;
+    if (native) return native;
     try { return typeof PICK!=="undefined" && PICK && typeof PICK==="object" && (!PICK.heir) ? PICK : null; } catch (_) { return null; }
   }
   function writeDraftAppearance() {
@@ -20351,7 +20361,7 @@ try {
     if(p.last!==last){p.last=last;changed=true;}
     return changed;
   }
-  function nameControl(){const x=findLeafByText("Name"),pill=x&&pillOf(x);return pill?{pill,val:x.previousElementSibling||[...x.parentElement.children].find(c=>c!==x)}:null;}
+  function nameControl(){const found=findCreation();const control=found?.nativeRoot&&found.pill.closest(".nl-page")?.querySelector("[data-go=name]");if(control)return {pill:control,val:control.querySelector("b")};const x=findLeafByText("Name"),pill=x&&pillOf(x);return pill?{pill,val:x.previousElementSibling||[...x.parentElement.children].find(c=>c!==x)}:null;}
   function startCaption(t){return /^start\s+(.+?)[’']s\s+life[!！]?$/i.exec(String(t||"").trim());}
   function updateStartCaption(root,first){
     if(!root||!first)return;
@@ -20445,7 +20455,7 @@ try {
         if(active&&this===store&&key==="bitlifepp-pick"&&draft&&creationSeen){
           try{
             const p=JSON.parse(value);
-            if(matchingPick(p)&&chosenExplicit&&!draft.nameEdit){
+            if(matchingPick(p)&&chosenExplicit&&!draft.nameEdit&&!p.look?.[BIRTH_TOKEN38]){
               if(ownsDraftName(draft))commitName(p);rememberCreation37(p);value=JSON.stringify(p);
             }
           }catch(_){} // Other native data is passed through unchanged.
@@ -21021,6 +21031,7 @@ try {
   let lastCountry = "";
   let creationSeen = false, creationFp = null, vanishedAt = 0;
   let userPicked = false;   // true once the player taps an ethnicity themselves
+  let lastCreationRoot = null;
 
   function addStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -21088,7 +21099,7 @@ try {
     clone.setAttribute("data-hm", "1");
     clone.setAttribute("data-hm-creation", "1");
     let lab = null;
-    clone.querySelectorAll("*").forEach((n) => { if (!lab && !n.children.length && n.textContent.trim() === "Country") lab = n; });
+    clone.querySelectorAll("*").forEach((n) => { if (!lab && !n.children.length && n.textContent.trim() === labelEl.textContent.trim()) lab = n; });
     let val = null;
     if (lab) {
       val = lab.previousElementSibling || [...lab.parentElement.children].find((c) => c !== lab) || null;
@@ -21106,7 +21117,7 @@ try {
   function autoFromCountry() {
     if (userPicked) { if(draft && draft.sex!==creationGender())preApplyLook(chosenId); return; }
     const cityLabel=findLeafByText("City"), cityPill=cityLabel&&pillOf(cityLabel);
-    const city=cityPill?cityPill.textContent.replace(cityLabel.textContent,"").replace(/^[^\p{L}]+/u,"").trim():"";
+    const city=document.querySelector("#nlm:not(.nl-edit)")?.evlBirthDraft?.city || (cityPill?cityPill.textContent.replace(cityLabel.textContent,"").replace(/^[^\p{L}]+/u,"").trim():"");
     const id = lastCountry ? defaultFor(lastCountry,city) : null;
     if (id && id !== "mixed" && ETH[id]) {
       chosenId = id; chosenExplicit = true;
@@ -21130,6 +21141,17 @@ try {
   }
 
   function findCreation() {
+    const nativeRoot = document.querySelector("#nlm:not(.nl-edit)[data-evl-world-picker]");
+    if (nativeRoot) {
+      const page = [...nativeRoot.querySelectorAll(".nl-page")].findLast(node => node.style.pointerEvents !== "none");
+      const pill = page?.querySelector('[data-go="country"]');
+      const labelEl = pill?.querySelector("small");
+      if (!pill || !labelEl) return null;
+      const native = nativeRoot.evlBirthDraft;
+      const raw = pill.querySelector("b")?.textContent.trim() || "";
+      const canonical = native?.country && typeof COUNTRIES !== "undefined" && COUNTRIES[native.country]?.[0];
+      return { pill, labelEl, country: canonical || raw, nativeRoot };
+    }
     const labelEl = findLeafByText("Country");
     if (!labelEl) return null;
     const pill = pillOf(labelEl);
@@ -21150,7 +21172,13 @@ try {
   function ensureRow() {
     const found = findCreation();
     if (!found) return false;
-    const { pill, labelEl, country } = found;
+    const { pill, labelEl, country, nativeRoot } = found;
+    if (nativeRoot && nativeRoot !== lastCreationRoot) {
+      lastCreationRoot = nativeRoot;
+      lastCountry = ""; chosenId = null; chosenExplicit = false; userPicked = false;
+      draft = null; lastPreId = null; appearSession = null; appearWasOpen = false;
+      creationSeen = false;
+    }
     if (country && (canonCountry(country)||norm(country))!==(canonCountry(lastCountry)||norm(lastCountry))) {
       if(lastCountry)clearPending37();lastCountry=country; userPicked=false; chosenId=null;chosenExplicit=false;lastPreId=null;draft=null;appearSession=null;appearWasOpen=false;
     } else if(country) lastCountry=country;
@@ -21182,14 +21210,11 @@ try {
     if (e.key !== "Escape" || !document.getElementById("hm-overlay")) return;
     e.preventDefault(); e.stopImmediatePropagation(); closePicker();
   }
-  function setDNAButton(show) {
-    dnaVisible = !!show;
-    try { localStorage.setItem(DNA_PREF, dnaVisible ? "on" : "off"); } catch (_) {}
-    if (!dnaVisible && dnaBtn) { dnaBtn.remove(); dnaBtn = null; }
-    if (active) { ensureButton(!!findCreation()); ensureHeritageMenu(); }
-    const toggle = document.getElementById("hm-dna-toggle");
-    if (toggle) { toggle.textContent = "DNA shortcut: " + (dnaVisible ? "On" : "Off"); toggle.setAttribute("aria-pressed", String(dnaVisible)); }
-    return dnaVisible;
+  function setDNAButton() {
+    dnaVisible = false;
+    try { localStorage.setItem(DNA_PREF, "off"); } catch (_) {}
+    if (dnaBtn) { dnaBtn.remove(); dnaBtn = null; }
+    return false;
   }
   function ensureHeritageMenu() {
     if (typeof sList === "undefined" || !sList || typeof sTitle === "undefined" || !sTitle) return;
@@ -21211,14 +21236,10 @@ try {
         r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
         if (id === "hm-menu-dna-status") { r.setAttribute("data-hm-menu-dna","1"); r.setAttribute("data-hm","1"); sList.appendChild(r); } else host.appendChild(r);
       };
-      add("Ethnic Background", "Open the Heritage picker", openPicker);
       add("Rename Character", "Change your first name and surname", () => renameDialog316(false));
-      add("DNA Shortcut", "", () => setDNAButton(!dnaVisible), "hm-menu-dna-status");
       sList.appendChild(host);
     }
-    const status = sList.querySelector("#hm-menu-dna-status");
-    const text = dnaVisible ? "On — tap to hide the bottom-left button" : "Off — tap to restore the bottom-left button";
-    if (status && status.textContent !== text) status.textContent = text;
+    sList.querySelectorAll("[data-hm-menu-dna]").forEach(n => n.remove());
   }
 
   const shownOrigins = (eth) => {
@@ -21246,11 +21267,7 @@ try {
     close.textContent = "×"; close.setAttribute("aria-label", "Close ethnicity picker");
     close.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); closePicker(); });
     top.append(close, title); header.appendChild(top);
-    const controls = document.createElement("div"); controls.className = "hm-controls";
-    const toggle = document.createElement("button"); toggle.type = "button"; toggle.id = "hm-dna-toggle"; toggle.className = "hm-control";
-    toggle.textContent = "DNA shortcut: " + (dnaVisible ? "On" : "Off"); toggle.setAttribute("aria-pressed", String(dnaVisible));
-    toggle.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setDNAButton(!dnaVisible); });
-    controls.appendChild(toggle); header.appendChild(controls); wrap.appendChild(header);
+    wrap.appendChild(header);
 
     const search = document.createElement("input");
     search.className = "hm-search";
@@ -21269,7 +21286,10 @@ try {
       closePicker();
       if (inCreation) { userPicked = !!explicit; chosenId = explicit ? id : null; chosenExplicit = explicit; if (!explicit) {lastPreId=null;draft=null;autoFromCountry();} updateRow(); }
       else {applyEthnicity(explicit ? id : null, explicit, true, false);if(explicit&&!linked38(state))repairFamily38(Number(state.age)<=1);}
-      try { onEthnicityChosen(id, explicit, inCreation); } catch (err) { log("skin force error", err); }
+      try {
+        onEthnicityChosen(id, explicit, inCreation);
+        if (inCreation) findCreation()?.nativeRoot?.evlRefreshBirth?.();
+      } catch (err) { log("skin force error", err); }
     };
 
     const pill = (name, sub, onTap, cls, swatch) => {
@@ -21658,7 +21678,7 @@ try {
       };
       return {m:merge('m'),f:merge('f'),last:merge('s')};
     };
-    try { const v = localStorage.getItem(DNA_PREF); if (v !== null) dnaVisible = v !== "off"; } catch (_) {}
+    setDNAButton(false);
     addStyle();
     if (!observer) {
       observer = new MutationObserver((muts) => {
@@ -21684,6 +21704,11 @@ try {
       repairFamily:()=>repairFamily38(true),
       sync:()=>{if(typeof state!=="object"||!state?.nlxEth)return 0;const n=syncHeritage(state);if(n)trySave();return n;},
       openPicker, closePicker, setDNAButton, getDNAButton: () => dnaVisible,
+      prepareBirth(pick) {
+        if (!draft || !chosenExplicit || !matchingPick(pick)) return;
+        if (ownsDraftName(draft)) commitName(pick);
+        rememberCreation37(pick);
+      },
       renameCharacter:(first,last)=>renamePlayer316(first,last,true), debug, ancestralPlaces:(id,country)=>copy(geoPool313(id,canonCountry(country)||country)), ethnicities: ETH, namePool:(id)=>copy(namePool39(id)), nameStats:nameStats39, generateName:(id,sex="m",seed=Math.floor(Math.random()*0x7fffffff))=>ethnicityName39(id,sex,seed), suggestionsFor, heritageLabel, combine, generatedLook, refineShares, discoverNewHair, registerNewHair, hairstyleCatalogue:()=>[...newHairCatalog.values()].map(copy), swatches: debugSwatches, fixNames, forceSkin: (id) => onEthnicityChosen(id, true, false),
       set: (id, explicit) => applyEthnicity(id || null, explicit !== false && !!id, true),
       restyle: () => { if (typeof state!=="undefined" && state && state.nlxEth) { const ok=stylePlayer(state,state.nlxEth,ETH[state.nlxEth.id],true);if(ok)trySave();return +ok; } return 0; },

@@ -1096,7 +1096,7 @@
           ];
         e[0] && e[0].insertAdjacentHTML("beforeend", ` ${any(BIRTH_STORIES)}`),
           e[1] &&
-            (e[1].insertAdjacentHTML("beforeend", " I am a Taurus."),
+            (e[1].insertAdjacentHTML("beforeend", ` I am a ${birthZodiac()}.`),
             e[1].insertAdjacentHTML("afterend", `<p>${t.join("<br>")}</p>`));
       }, 0);
       const relLabel = (e) =>
@@ -8694,7 +8694,7 @@
           if (
             (o && "object" == typeof o && ((n = o), (o = n.msg)),
             log.lastElementChild.insertAdjacentHTML("beforeend", `<p>${o}</p>`),
-            (log.scrollTop = log.scrollHeight),
+            (window.EverlifeMotion.followJournal()),
             state.dead ||
               e.school ||
               !/\bdetention\b/i.test(o || "") ||
@@ -8780,7 +8780,7 @@
         !0,
       ),
         document.getElementById("ageBtn").addEventListener("click", () => {
-          if (state.prison) return;
+          if (state.dead || state.prison) return;
           if (
             (null == state.nextDanger && (state.nextDanger = Math.max(state.age, 18) + rnd(8, 20)),
             state.age >= 18 && state.age >= state.nextDanger && chance(0.3))
@@ -8800,6 +8800,7 @@
           if (featuredRoll()) return;
           if (jobReferralRoll()) return;
           if (badGradesSkip()) return;
+          if (window.FL_PRO?.roll()) return;
           if (state.school && chance(0.3)) {
             const e = EVENTS.filter(
               (e) =>

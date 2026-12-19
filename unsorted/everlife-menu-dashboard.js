@@ -19,20 +19,25 @@
   }
 
   const activitySections = [
-    ["Premium Activities", ["actVamp", "Vampire Mode"]],
+    ["Premium Activities", ["actVamp", "Vampire Mode", "actLuxury", "Luxury"]],
     ["Relationships & Family", ["love", "adoption", "fertility", "pets"]],
     ["Health & Wellness", ["doctor", "mindbody", "surgery", "rehab", "salon", "therapy"]],
-    ["Lifestyle & Identity", ["accessories", "identity", "shopping", "social", "Luxury"]],
+    ["Lifestyle & Identity", ["accessories", "identity", "shopping", "social"]],
     ["Entertainment & Recreation", ["movies", "nightlife", "hunting", "zoo", "flZooTrip", "Zoo Trip", "Outdoor", "Explore Your City"]],
-    ["Travel & Immigration", ["vacation", "visitcountry", "emigrate"]],
+    ["Travel & Immigration", ["vacation", "visitcountry", "emigrate", "[data-ecs-move]"]],
     ["Money & Finance", ["currency", "loan"]],
     ["Gambling & Betting", ["gamble", "fight", "horse", "lottery", "sweepstakes"]],
     ["Fame & Creativity", ["fame_acts", "writebook", "Movie Director"]],
     ["Legal & Government", ["lawsuit", "Lawyers", "flLicRow", "will"]],
-    ["Crime & Underground", ["crime", "Black Market"]],
-    ["Weapons & Firearms", ["actArms", "Gun Dealers"]],
+    ["Crime & Underground", ["crime", "Black Market", "actArms", "Gun Dealers"]],
     ["Special Activities", ["timemachine", "pray", "Royalty"]],
   ];
+
+  function activityRank(element, keys) {
+    const label = element.querySelector(":scope > .t > b")?.textContent.trim();
+    return keys.findIndex(key => key === element.dataset.act || key === element.id ||
+      (key.startsWith("[") ? element.matches(key) : menuLabel(key) === label));
+  }
 
   function organizeActivities() {
     if (!list.querySelector(":scope > #actSurrender") || !list.querySelector(":scope > [data-act]")) return;
@@ -46,10 +51,7 @@
         continue;
       }
       if (child.id === "actSurrender" || child.dataset.act === "licenses") continue;
-      const label = child.querySelector(":scope > .t > b")?.textContent.trim();
-      const index = activitySections.findIndex(([, keys]) => keys.some(key =>
-        key === child.dataset.act || key === child.id || menuLabel(key) === label
-      ));
+      const index = activitySections.findIndex(([, keys]) => activityRank(child, keys) >= 0);
       if (index >= 0) {
         groups[index].push(child);
       } else {
@@ -68,11 +70,7 @@
         header.dataset.evlActivitySection = name;
         header.textContent = menuLabel(name);
       }
-      groups[index].sort((a, b) => {
-        const rank = element => keys.findIndex(key => key === element.dataset.act ||
-          key === element.id || menuLabel(key) === element.querySelector(":scope > .t > b")?.textContent.trim());
-        return rank(a) - rank(b);
-      });
+      groups[index].sort((a, b) => activityRank(a, keys) - activityRank(b, keys));
       ordered.push(header, ...groups[index]);
     });
     ordered.push(...extras);
@@ -120,10 +118,13 @@
     back.setAttribute("aria-label", menuLabel(isClose ? "Close" : "Back"));
 
     organizeActivities();
+    const footer = list.querySelector(":scope > [data-evl-main-footer]");
+    if (footer && footer !== list.lastElementChild) list.append(footer);
     const children = [...list.children];
-    const separateInterface = screen.matches(".blk, .mkt, .lb, .ft-over") ||
+    const occupationHub = list.querySelector(":scope > .evl-occ-toolbar");
+    const separateInterface = !occupationHub && (screen.matches(".blk, .mkt, .lb, .ft-over") ||
       list.matches(".sl-run, [data-evl-keep-list]") ||
-      Boolean(list.querySelector(formContent));
+      Boolean(list.querySelector(formContent)));
     const cards = separateInterface ? [] : children.filter(child =>
       child.matches(".row") && child.querySelector(":scope > .t") && !child.querySelector(nativeAction)
     );
@@ -134,6 +135,11 @@
 
     if (!cards.length) {
       delete screen.dataset.evlLayout;
+      active = undefined;
+      return;
+    }
+    if (occupationHub) {
+      screen.dataset.evlLayout = "cards";
       active = undefined;
       return;
     }

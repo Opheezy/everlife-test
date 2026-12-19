@@ -54,7 +54,7 @@
     l = (e) => `bball/j${e}.png`,
     c = (e) => `bball/r${e}.png`,
     u = () => state.bball,
-    d = () => !!(state.job && state.job.athlete && u()),
+    d = () => !!(state.job && state.job.athlete && !state.job.nba && !state.job.nfl && u()),
     h = (e) => (e >= 1e6 ? `${cur()}${(e / 1e6).toFixed(1).replace(/\.0$/, "")}M` : usd(e)),
     p = (e) => e + (e % 100 >= 11 && e % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][e % 10] || "th"),
     m = () => state.birthYear + state.age,
@@ -93,6 +93,7 @@
     surprise: u,
     tight: d,
     sound: h,
+    award,
   }) {
     if (state.dead) return;
     h ? $(h) : u && !evWrap.classList.contains("open") && play("scenario");
@@ -122,6 +123,7 @@
           play("dismiss"), m();
         }),
       evWrap.classList.add("open"),
+      award && window.EverLifeAwards?.renderCard(ev.firstElementChild, award),
       d)
     ) {
       const e = ev.querySelector(".jcw");
@@ -137,7 +139,7 @@
     T = (e) => {
       const t = state.school,
         a = t && t.club;
-      if (!Y(a)) return;
+      if (!Y(a) || window.EVL_Athletics?.member(a.id)) return;
       // [body] height, weight and wingspan decide how fast the performance bar moves
       a.perf ??= clamp(rint(0, 8) + (window.FL_BODY ? Math.round(FL_BODY.edge("basketball") / 5) : 0));
       const s = sList.querySelector(`[data-${e}="myclub"] .t`);
@@ -184,6 +186,7 @@
     });
   }
   window.myClubCard = function () {
+    if (window.EVL_Athletics?.replaces(state.school?.club?.id)) return EVL_Athletics.enterClub(state.school.club.id);
     const e = state.school,
       t = e && e.club;
     if (!Y(t)) return P.apply(this, arguments);
@@ -368,7 +371,7 @@
       if (!e.target.closest || !e.target.closest("#ageBtn") || state.dead) return;
       const t = state.school,
         a = t && t.club;
-      if (!f(a)) return;
+      if (!f(a) || window.EVL_Athletics?.replaces(a.id)) return;
       const s = {
         perf: a.perf ?? 0,
         years: a.years,
@@ -385,7 +388,7 @@
     ageBtnEl.addEventListener("click", () => {
       const e = state.school,
         t = e && e.club;
-      if (state.dead || !Y(t)) return;
+      if (state.dead || !Y(t) || window.EVL_Athletics?.replaces(t.id)) return;
       const a = clubBy(t.id);
       if (
         ((t.perf ??= rint(0, 8)),
@@ -466,6 +469,8 @@
   }
   const nbaOn = () => !!(state.nba && state.nba.active && !state.nba.retired); // nba.js runs its own draft card
   window.graduationCard = function () {
+    if (window.EVL_Athletics?.graduating()) return;
+    if (window.EVL_Athletics?.replaces("basketball")) return L.apply(this, arguments);
     const e = state.bbHS;
     if (e && !e.done && !state.uni && !state.dead && !state.prison) {
       e.done = !0;
@@ -485,7 +490,7 @@
     return (
       !(f(t) && "uni" === e.prog && state.school !== e && t.years >= 3) ||
         (u() && u().drafted) ||
-        nbaOn() ||
+        nbaOn() || window.EVL_Athletics?.replaces("basketball") ||
         ((state.bbUni = { perf: t.perf ?? 0, years: t.years, captain: !!t.captain, school: e.name }),
         setTimeout(() => whenClear(() => queuePopup(() => O(!1))), 900)),
       a
@@ -526,6 +531,7 @@
     );
   }
   function O(a) {
+    if (!d() && window.EVL_Athletics?.replaces("basketball")) return EVL_Athletics.enterClub("basketball");
     const s = x();
     v({
       iconSrc: i("ball"),
@@ -674,7 +680,7 @@
         c: "Pro Sports",
         emp: a.name,
         pay: o.banUntil > state.age ? 0 : s.per,
-        icon: i("ball"),
+        icon: l(a.i),
         athlete: !0,
         perf: o.greatness,
         yrs: 0,
@@ -836,22 +842,38 @@
     "Rookie of the Year": "nba-05-rookie-of-the-year",
     "Most Improved Player": "nba-09-all-defensive-team",
   };
+  function basketballAward(name, year, team) {
+    const championship = name === "Championship";
+    const titles = {
+      Championship: year >= 1984 ? "Larry O’Brien Championship Trophy" : "League Championship",
+      "Most Valuable Player": "NBA Most Valuable Player",
+      "Championship MVP": year >= 2009 ? "Bill Russell NBA Finals MVP" : "Finals MVP",
+      "Defensive Player of the Year": "NBA Defensive Player of the Year",
+      "Sixth Man of the Year": "NBA Sixth Man of the Year",
+      "Rookie of the Year": "NBA Rookie of the Year",
+      "Most Improved Player": "NBA Most Improved Player",
+    };
+    const artwork = championship ? "nba-01-larry-obrien" : NBA_ART[name];
+    const major = championship || name === "Most Valuable Player" || name === "Championship MVP";
+    return { group: "Sports", title: titles[name] || name, year, work: team, major, championship,
+      art: artwork ? `trophies/${artwork}.png` : i("medal") };
+  }
+
+  function awardRecords() {
+    return (u()?.seasons || []).flatMap(season => [
+      ...(season.place === 1 ? [basketballAward("Championship", season.y, season.team)] : []),
+      ...(season.awards || []).map(name => basketballAward(name, season.y, season.team)),
+    ]);
+  }
+
   function cabinetScreen() {
-    const e = u();
     (sTitle.textContent = "TROPHY CASE"), (sSub.style.display = "none"), (sBack.innerHTML = BACK_ICON), (sBack.onclick = () => V());
-    const titles = (e.seasons || []).filter((s) => 1 === s.place);
-    const awards = [];
-    (e.seasons || []).forEach((s) => (s.awards || []).forEach((a) => awards.push([a, s.y, s.team])));
-    const row = (img, t, sub) =>
-      `<div class="row dis"><img src="trophies/${img}.png" style="object-fit:contain"><div class="t"><b>${t}</b><span>${sub}</span></div></div>`;
-    sList.innerHTML =
-      (titles.length
-        ? `<div class="sec">Championships · ${titles.length}</div>` + titles.map((s) => row("nba-01-larry-obrien", `${s.y} Champions`, s.team)).join("")
-        : "") +
-        (awards.length
-          ? `<div class="sec">Awards · ${awards.length}</div>` +
-            awards.sort((a, b) => String(b[1]).localeCompare(String(a[1]))).map(([n, y, team]) => row(NBA_ART[n] || "nba-08-all-star-mvp", n, `${y} · ${team}`)).join("")
-          : "") ||
+    const records = awardRecords().sort((a, b) => b.year - a.year);
+    const section = (label, entries) => entries.length
+      ? `<div class="sec">${label} · ${entries.length}</div>` + entries.map(entry =>
+          `<div class="row dis"><img src="${entry.art}" style="object-fit:contain"><div class="t"><b>${entry.title}</b><span>${entry.year} · ${entry.work}</span></div></div>`).join("")
+      : "";
+    sList.innerHTML = section("Championships", records.filter(award => award.championship)) + section("Awards", records.filter(award => !award.championship)) ||
       '<div class="row dis"><img src="trophies/nba-01-larry-obrien.png" style="object-fit:contain"><div class="t"><b>Nothing yet</b><span>Win a title or an award and it goes here</span></div></div>';
     (sList.scrollTop = 0), screen.classList.add("open");
   }
@@ -1176,6 +1198,7 @@
   }
   let Q = null;
   function X(e) {
+    if (!d() && window.EVL_Athletics?.replaces("basketball")) return EVL_Athletics.enterClub("basketball");
     e && (Q = e);
     const t = b();
     syncProfile(),
@@ -1481,24 +1504,25 @@
   function ne(e, a, s) {
     const o = u();
     if (
-      (s.forEach((e) =>
-        queuePopup(() =>
-          v({
-            iconSrc: i("medal"),
-            title: e,
-            sound: "bb-award",
-            lead: `You were named the ${t}'s ${e} for the ${m()} season!`,
-            bars: [["Greatness", o.greatness]],
-            buttons: [["OK", () => {}, "green"]],
-          }),
-        ),
-      ),
+      (s.forEach((name) => {
+        const visual = basketballAward(name, m(), e.name);
+        queuePopup(() => v({
+          iconSrc: visual.art,
+          title: visual.title,
+          sound: "bb-award",
+          award: { entries: [visual], reveal: true, sound: false },
+          lead: `You were named the ${t}'s ${name} for the ${m()} season!`,
+          bars: [["Greatness", o.greatness]],
+          buttons: [["OK", () => {}, "green"]],
+        }));
+      }),
       1 === e.place &&
         queuePopup(() =>
           v({
             iconSrc: c(e.i),
-            title: "Championship",
+            title: basketballAward("Championship", m(), e.name).title,
             sound: "bb-champion",
+            award: { entries: [basketballAward("Championship", m(), e.name)], reveal: true, sound: false },
             lead: `You helped guide the ${e.name} to a ${t} championship!<br><br>You have been awarded with a championship ring!`,
             rows: [["Career Championships", o.champs]],
             bars: [["Your Contribution", clamp(Math.round(0.9 * a * (1 - o.missed / ae) + rint(-8, 8)))]],
@@ -3068,6 +3092,7 @@
     return (s.last = o), o;
   }
   window.BBALL = {
+    awardRecords,
     gameMoment: Re,
     matchup: xe,
     runPlay: He,

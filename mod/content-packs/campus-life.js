@@ -210,6 +210,7 @@
 
   function tryVarsity(sport, stat) {
     const c = campus();
+    if(window.EVL_Athletics){const id=sport==="Track"?"track":"soccer";if(EVL_Athletics.replaces(id)){delete c.varsity;return EVL_Athletics.enterClub(id);}}
     if (c.varsity && c.varsity.year === state.age) return typeof notice === "function" && notice("Already on a team", `You already tried out for a varsity team this year.`, null, true);
     const odds = cl(0.25 + ((state.stats[stat] || 0) / 200), 0.15, 0.9);
     if (ch(odds)) {
@@ -272,7 +273,7 @@
       }
     }
     if (c.club) effects({ Happiness: 1 }, `I kept going to ${c.club.name}.`);
-    if (c.varsity) effects({ Health: 1, Happiness: 1 }, `I stayed on the varsity ${c.varsity.sport.toLowerCase()} team.`);
+    if (c.varsity && !window.EVL_Athletics?.replaces(c.varsity.sport==="Track"?"track":"soccer")) effects({ Health: 1, Happiness: 1 }, `I stayed on the varsity ${c.varsity.sport.toLowerCase()} team.`);
   }
 
   function hookSchool() {

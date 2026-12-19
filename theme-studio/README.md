@@ -32,3 +32,29 @@ Open Mid-Century and preview 1963 to see the starter pack. Four replaceable PNGs
 | Timeline foreground | 1600 × 400 or smaller individual objects | Use transparency and keep detail near the bottom edge. Check the phone preview for room around the first and last timeline entries. |
 
 Upload PNG or WebP images up to 12 MB and 4096 pixels per side. Digital Revolution includes a sample frame and foreground PNG that can be reused in any theme. Mid-Century and Digital Revolution use simple placeholder banner PNGs. The other three themes use the game's existing artwork.
+
+## Birth intro artwork
+
+Select an era, then open **Birth Intro**. Upload or reuse artwork in any of the four slots. **Clear** restores the built-in image for that slot. Assignments belong to the selected theme.
+
+| Slot | Suggested artwork | How it appears |
+| --- | --- | --- |
+| Backdrop | 1920 × 1080 or a design with room around the center | Fills the screen behind the moving map. Edges may crop on phones. |
+| World map | 2048 × 1024 PNG or WebP | Moves and zooms with the camera. To keep city markers aligned, use a full-world equirectangular map with the equator and prime meridian at the center. A transparent map lets the backdrop show through. |
+| Birth announcement paper | 900 × 600 PNG or WebP | Sits behind the name, location, and year. Leave the middle clear so the live text remains readable. |
+| Stamp or seal | 256 × 256 transparent PNG or WebP | Replaces the decorative symbol on the birth announcement. |
+
+Use **Screen** for a phone or desktop size, or set a custom width and height for landscape. **Play birth intro** runs the actual animation in the existing preview using a sample character and the preview year. **Follow calendar** uses the theme scheduled for that year. Leave it unchecked to preview the currently selected draft. The preview is live and can be replayed or skipped.
+
+Use **Save draft** to retain the uploads in the browser. **Export themes folder** includes the new art and writes its assignments to eras.json. **Download JSON** downloads the assignments alone. Published intro art is selected by birth year when a new life starts.
+
+## Job rooms artwork
+
+Open **Job Rooms**, then **Open job rooms**. Pick a room and an era (before 1900, 1900 to 1979, or 1980 and later). These eras apply by game year, whichever theme is selected.
+
+| Slot | Size | Tips |
+| --- | --- | --- |
+| Employment Office background and front | 1840 × 1120 | The background sits behind the recruiter. The front holds the counter and needs transparency above it. |
+| Workplace background and front | 1840 × 1720 | The background holds the wall, door, clock, shelves and boss's office. The front holds the desks, with the rest transparent. |
+
+**Download PNG template** and **SVG** save the built-in drawing for that slot. **Save all templates to a folder** saves all of them at once, plus a guide for each room that shows where people sit and where players tap. **Clear** brings back the built-in drawing. Use **Save draft** and **Export themes folder** as with other artwork.

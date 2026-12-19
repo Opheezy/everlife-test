@@ -619,13 +619,8 @@ que el usuario diga "es mio" no cuenta.
   // =========================================================================
   // Unlike Emigrate, a visit never changes state.country or state.city: the
   // player keeps their residence, job and relationships at home.
-  const visitCountryName = (code) =>
-    typeof COUNTRIES !== "undefined" && COUNTRIES[code] ? COUNTRIES[code][0] : code;
-  const visitCities = (code) => {
-    if (typeof CITIES !== "undefined" && Array.isArray(CITIES[code]) && CITIES[code].length) return CITIES[code];
-    const c = typeof COUNTRIES !== "undefined" && COUNTRIES[code] ? COUNTRIES[code] : null;
-    return c && c[1] ? [c[1]] : ["Capital"];
-  };
+  const visitLocation = (country, city, worldRegion) => EverLifeWorld.location({country, city, worldRegion}, gameYear());
+  const visitCountryName = (code, city) => visitLocation(code, city || (code === state.country ? state.city : null), code === state.country ? state.worldRegion : null)?.name || COUNTRIES[code]?.[0] || code;
 
   window.FL_VISIT_COUNTRY = {
     current() {
@@ -681,46 +676,32 @@ que el usuario diga "es mio" no cuenta.
         });
       }
 
-      const here = state.country;
-      const codes = Object.keys(COUNTRIES)
-        .filter((c) => c !== here)
-        .sort((a, b) => COUNTRIES[a][0].localeCompare(COUNTRIES[b][0]));
+      const here = EverLifeWorld.location(state);
+      const destinations = EverLifeWorld.countries(gameYear()).filter(place => place.id !== here?.id);
       sTitle.textContent = "VISIT A COUNTRY";
       if (typeof sSub !== "undefined" && sSub && sSub.style) sSub.style.display = "none";
       sBack.innerHTML = typeof BACK_ICON !== "undefined" ? BACK_ICON : "&larr;";
-      sBack.onclick = () => (typeof openActivities === "function" ? openActivities() : screen.classList.remove("open"));
-      sList.innerHTML =
-        `<div class="sec">Home</div><div class="row dis"><img src="flags/${here}.png" alt=""><div class="t"><b>${visitCountryName(
-          here
-        )}</b><span>You live here. Visits never change your residence.</span></div></div>` +
-        `<div class="sec">Destinations</div>` +
-        codes
-          .map(
-            (c) =>
-              `<div class="row" data-visit="${c}"><img src="flags/${c}.png" alt=""><div class="t"><b>${visitCountryName(
-                c
-              )}</b><span>Trip from ${usd(this.cost(c, 1))} · you stay a resident of ${visitCountryName(
-                here
-              )}</span></div>${typeof DOTS !== "undefined" ? DOTS : ""}</div>`
-          )
-          .join("");
-      sList.querySelectorAll("[data-visit]").forEach((el) => {
-        el.onclick = () => this.pickCity(el.dataset.visit);
-      });
+      sBack.onclick = () => openActivities();
+      sList.innerHTML = `<div class="sec">Home</div><div class="row dis"><img src="${here.flag}" alt=""><div class="t"><b>${EverLifeWorld.escape(here.name)}</b><span>Your residence stays here during a visit.</span></div></div><div class="sec">Destinations in ${gameYear()}</div>` +
+        destinations.map((place, index) => `<div class="row" data-visit="${index}"><img src="${place.flag}" alt=""><div class="t"><b>${EverLifeWorld.escape(place.name)}</b><span>Trip from ${usd(this.cost(place.country, 1))}</span></div>${typeof DOTS !== "undefined" ? DOTS : ""}</div>`).join("");
+      sList.querySelectorAll("[data-visit]").forEach(el => el.onclick = () => this.pickCity(destinations[+el.dataset.visit]));
       sList.scrollTop = 0;
       screen.classList.add("open");
     },
-    pickCity(code) {
-      const cities = visitCities(code).slice(0, 8);
-      jCard({
-        tag: "Travel",
-        iconSrc: `flags/${code}.png`,
-        title: `Where in ${visitCountryName(code)}?`,
-        lead: "Pick the city you want to stay in:",
-        choices: cities.map((city) => [city, () => this.pickDuration(code, city)]),
-      });
+    pickCity(place) {
+      if (typeof place === "string") place = EverLifeWorld.countries(gameYear()).find(item => item.id === place);
+      if (!place) return;
+      const show = area => {
+        const choices = area ? area.cities.map(city => [EverLifeWorld.escape(city.label), () => this.pickDuration(area.country, city.city, area.id)]) :
+          place.regions.map(region => [EverLifeWorld.escape(region.name), () => show(region)]);
+        jCard({ tag: "Travel", iconSrc: EverLifeWorld.localFlag(place, area, null, gameYear()), title: area ? EverLifeWorld.escape(area.name) : `Where in ${EverLifeWorld.escape(place.name)}?`,
+          lead: area ? "Pick the city you want to stay in." : "Pick a region for your visit.",
+          choices, close: area && place.regions.length > 1 ? () => show(null) : true });
+      };
+      show(place.regions.length === 1 ? place.regions[0] : null);
     },
-    pickDuration(code, city) {
+    pickDuration(code, city, worldRegion) {
+      const destination = visitLocation(code, city, worldRegion);
       const leave = this.leaveWeeks();
       if (state.job && leave < 1) {
         return notice(
@@ -735,17 +716,15 @@ que el usuario diga "es mio" no cuenta.
         if (weeks > leave) break;
         options.push([
           `${weeks} week${weeks === 1 ? "" : "s"} — ${usd(this.cost(code, weeks))}`,
-          () => this.travel(code, city, weeks),
+          () => this.travel(code, city, weeks, worldRegion),
         ]);
       }
-      if (!options.length) options.push([`${leave} week${leave === 1 ? "" : "s"} — ${usd(this.cost(code, leave))}`, () => this.travel(code, city, leave)]);
+      if (!options.length) options.push([`${leave} week${leave === 1 ? "" : "s"} — ${usd(this.cost(code, leave))}`, () => this.travel(code, city, leave, worldRegion)]);
       jCard({
         tag: "Travel",
-        iconSrc: `flags/${code}.png`,
-        title: `Trip to ${city}`,
-        lead: `How long will you stay in <b>${city}, ${visitCountryName(
-          code
-        )}</b>?<br><br>${
+        iconSrc: destination.flag,
+        title: `Trip to ${EverLifeWorld.escape(destination.city)}`,
+        lead: `How long will you stay in <b>${EverLifeWorld.escape(EverLifeWorld.locationText(destination))}</b>?<br><br>${
           state.job
             ? `Your job approved <b>${leave} week${leave === 1 ? "" : "s"}</b> of leave, so that is the longest you can be away.`
             : `You don't have a job, so nobody is holding your calendar.`
@@ -753,7 +732,7 @@ que el usuario diga "es mio" no cuenta.
         choices: options,
       });
     },
-    travel(code, city, weeks) {
+    travel(code, city, weeks, worldRegion) {
       if (typeof state === "undefined" || state.dead || !COUNTRIES[code]) return;
       if (state.prison) return notice("Not now", "You can't travel while you're in prison.", null, true);
       if (this.current()) return notice("Already abroad", "Finish your current trip before booking another one.", null, true);
@@ -772,9 +751,11 @@ que el usuario diga "es mio" no cuenta.
       if ((Number(state.money) || 0) < price)
         return notice("Can't afford it", `You need ${usd(price)} for this trip.`, null, true);
       state.money = Math.max(0, (Number(state.money) || 0) - price);
+      const destination = visitLocation(code, city, worldRegion);
       state.visit = {
         code,
         city,
+        worldRegion,
         from: state.country,
         startAge: state.age,
         endAge: state.age + 1,
@@ -783,15 +764,13 @@ que el usuario diga "es mio" no cuenta.
       state.stats.Happiness = Math.min(100, (Number(state.stats.Happiness) || 60) + 8);
       renderStats();
       say(
-        `I flew to ${city}, ${visitCountryName(code)} for a temporary stay. My home is still ${visitCountryName(
+        `I traveled to ${EverLifeWorld.escape(EverLifeWorld.locationText(destination))} for a temporary stay. My home is still ${visitCountryName(
           state.visit.from
         )}.`
       );
       notice(
         "Trip booked",
-        `You are now visiting <b>${city}, ${visitCountryName(
-          code
-        )}</b>.<br><br>You keep your home, job and residence in ${visitCountryName(
+        `You are now visiting <b>${EverLifeWorld.escape(EverLifeWorld.locationText(destination))}</b>.<br><br>You keep your home, job and residence in ${visitCountryName(
           state.visit.from
         )}. You'll return automatically after ${weeks} week${weeks === 1 ? "" : "s"}.`,
         null,
@@ -808,7 +787,7 @@ que el usuario diga "es mio" no cuenta.
       say(
         early
           ? `I cut my trip to ${visitCountryName(v.code)} short and went back home to ${home}.`
-          : `My trip to ${v.city}, ${visitCountryName(v.code)} ended, and I returned home to ${home}.`
+          : `My trip to ${EverLifeWorld.escape(EverLifeWorld.locationText(visitLocation(v.code, v.city, v.worldRegion)))} ended, and I returned home to ${home}.`
       );
       notice(
         "Back home",

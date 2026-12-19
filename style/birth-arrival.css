@@ -1,0 +1,67 @@
+#evlBirthArrival { --sea:#142e33; --land:#dcc99e; --ink:#f9e7bd; --line:#af9d6f; --paper:#f8eacf; --letter:#352c21; --long:0%; --lat:0%;
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; box-sizing:border-box; margin:0; border:0; padding:0; overflow:hidden; background:var(--sea); color:var(--ink); text-align:center; font:600 16px Georgia,serif; isolation:isolate; }
+#evlBirthArrival:not([open]){display:none}
+#evlBirthArrival::backdrop{background:transparent}
+#evlBirthArrival.ba-post{--sea:#213b46;--land:#b6bda2;--line:#d29b75;--paper:#f5e8d1;--letter:#382c25}
+#evlBirthArrival.ba-night{--sea:#101424;--land:#72649b;--line:#c49aea;--ink:#efe9ff;--paper:#211a34;--letter:#f5eaff}
+#evlBirthArrival .ba-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at center,transparent 15%,#0005 100%),var(--sea)}
+#evlBirthArrival .ba-map{position:absolute;left:50%;top:50%;width:max(98vw,82vh);aspect-ratio:2;transform:translate(-50%,-50%);background-image:linear-gradient(90deg,transparent 99%,color-mix(in srgb,var(--line) 23%,transparent) 99%),linear-gradient(0deg,transparent 99%,color-mix(in srgb,var(--line) 23%,transparent) 99%);background-size:8.333% 16.667%}
+#evlBirthArrival .ba-map i{display:block;width:100%;height:100%;background:var(--land);mask:url("../unsorted/birth-atlas/coast.svg") center/100% 100% no-repeat}
+#evlBirthArrival.ba-flying .ba-map{animation:ba-land 3.4s cubic-bezier(.25,.6,.15,1) both}
+@keyframes ba-land{0%{transform:translate(-50%,-50%) scale(.95)}100%{transform:translate(-50%,-50%) scale(3.8) translate(var(--long),var(--lat))}}
+#evlBirthArrival .ba-pin{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:var(--sea);border:2px solid var(--ink);box-shadow:0 0 0 6px #0002;opacity:0}
+#evlBirthArrival.ba-exact .ba-pin{animation:ba-show .35s 2.65s forwards}
+#evlBirthArrival header,#evlBirthArrival .ba-destination,#evlBirthArrival article,#evlBirthArrival button{position:absolute;z-index:1}
+#evlBirthArrival header{top:max(8%,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;text-shadow:0 1px 5px #000}
+#evlBirthArrival header b{font:500 clamp(24px,4vw,42px) Georgia,serif;letter-spacing:.12em}
+#evlBirthArrival .ba-rule{width:min(12vw,88px);height:1px;background:var(--line)}
+#evlBirthArrival .ba-destination{inset:auto 0 11%;display:grid;justify-items:center;gap:6px;padding:40px 12px 18px;background:linear-gradient(transparent,color-mix(in srgb,var(--sea) 91%,transparent) 55%,transparent)}
+#evlBirthArrival .ba-destination img{width:38px;height:25px;object-fit:contain}
+#evlBirthArrival .ba-destination strong{font-size:clamp(22px,4vw,40px);line-height:1.1}
+#evlBirthArrival .ba-destination small{font:600 14px system-ui}
+#evlBirthArrival article{left:50%;top:50%;transform:translate(-50%,-50%);width:min(76%,430px);box-sizing:border-box;padding:clamp(20px,5vh,44px) 20px;background:var(--paper);color:var(--letter);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px;box-shadow:0 16px 65px #0006;opacity:0}
+#evlBirthArrival.ba-post article{border-top:5px solid #a05342;transform:translate(-50%,-50%) rotate(-1deg)}
+#evlBirthArrival.ba-night article{border-radius:14px;outline:0}
+#evlBirthArrival article h2{font:500 clamp(25px,5vw,46px)/1.08 Georgia,serif;margin:13px 0 8px;color:inherit;overflow-wrap:anywhere}
+#evlBirthArrival article p{margin:0 0 14px;font:16px/1.4 Georgia,serif;color:inherit}
+#evlBirthArrival .ba-caption,#evlBirthArrival time{font:600 11px/1.3 system-ui;letter-spacing:.15em;text-transform:uppercase}
+#evlBirthArrival.ba-flying article{animation:ba-show .55s 3.05s both}
+#evlBirthArrival.ba-still article{opacity:1}
+#evlBirthArrival button{right:max(16px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:var(--sea);color:var(--ink);font:600 14px system-ui;cursor:pointer}
+#evlBirthArrival button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#evlBirthArrival.ba-flying{animation:ba-exit .45s 4.9s forwards}
+@keyframes ba-show{from{opacity:0}to{opacity:1}}
+@keyframes ba-exit{to{opacity:0}}
+@media(max-height:460px){#evlBirthArrival header{top:4%}#evlBirthArrival .ba-destination{bottom:1%;padding:12px}}
+@media(prefers-reduced-motion:reduce){#evlBirthArrival *,#evlBirthArrival{animation:none!important}#evlBirthArrival article{opacity:1}}
+#evlBirthArrival{height:100dvh;overscroll-behavior:contain}
+.ba-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 26%,#0005 100%)}
+.ba-pin::after{content:"";position:absolute;inset:-9px;border:1px solid var(--ink);border-radius:100%;animation:ba-beacon 1.4s ease-out infinite}
+@keyframes ba-beacon{from{transform:scale(.45);opacity:.9}to{transform:scale(1.8);opacity:0}}
+#evlBirthArrival.ba-flying article{animation:ba-deliver .65s 3.05s cubic-bezier(.2,.75,.25,1) both}
+@keyframes ba-deliver{from{opacity:0;translate:0 22px;rotate:-2deg}to{opacity:1;translate:0 0;rotate:0deg}}
+.ba-stamp{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:3px double currentColor;color:#8a3431;margin-bottom:9px;font-style:normal}
+.ba-atlas .ba-stamp{background:#883830;color:#f4d28d;box-shadow:1px 2px 3px #40211266}
+.ba-post .ba-stamp{border-radius:3px;transform:rotate(-9deg);color:#416b70;border-style:dashed}
+.ba-night .ba-stamp{color:#d9b2ff;box-shadow:0 0 20px #b579ff40}
+#evlBirthArrival.ba-flying .ba-destination small{animation:ba-show .55s 1.45s both}
+@media(max-width:600px){#evlBirthArrival .ba-map{width:146vw}#evlBirthArrival article{width:min(86vw,370px)}#evlBirthArrival .ba-destination{bottom:max(13%,70px);padding-inline:18px}#evlBirthArrival header{top:max(9%,env(safe-area-inset-top))}}
+@media(max-height:460px){#evlBirthArrival .ba-destination{bottom:0;padding:4px}.ba-stamp{display:none}#evlBirthArrival article{padding:16px 20px}#evlBirthArrival.ba-flying .ba-destination{animation:ba-exit .4s 3s both}}
+@media(prefers-reduced-motion:reduce){#evlBirthArrival .ba-pin::after{animation:none}}
+.ba-compass{position:absolute;top:12%;right:7%;width:52px;height:52px;display:grid;place-items:center;color:var(--ink);border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--sea) 80%,transparent);box-shadow:inset 0 0 0 4px var(--sea),inset 0 0 0 5px var(--line)}
+.ba-compass b{position:absolute;top:-16px;font:600 10px Georgia,serif}
+.ba-compass i{width:9px;height:29px;background:linear-gradient(var(--ink) 50%,var(--line) 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:rotate(var(--bearing,0deg))}
+.ba-flying .ba-compass i{animation:ba-north 3s both}
+@keyframes ba-north{from{rotate:-48deg}65%{rotate:10deg}87%{rotate:-3deg}to{rotate:0deg}}
+.ba-atlas .ba-scene::after{background:repeating-linear-gradient(17deg,transparent 0 3px,#c69f7910 4px),radial-gradient(ellipse,transparent 25%,#24190f99)}
+.ba-post .ba-scene::after{background:radial-gradient(ellipse at 75% 26%,#f8e9ce28,transparent 32%),radial-gradient(ellipse at 23% 70%,#f5edd92a,transparent 25%),radial-gradient(ellipse,transparent 38%,#061b2580)}
+.ba-night .ba-map i{background:repeating-linear-gradient(0deg,#8470ab 0 2px,#79689b 3px)}
+@media(max-width:600px){.ba-compass{width:38px;height:38px;right:6%;top:12%}.ba-compass i{height:22px}}
+@media(max-height:460px){.ba-compass{top:8%;width:32px;height:32px}}
+
+/* Theme Studio artwork sits under the live labels and shares the original camera. */
+#evlBirthArrival.ba-custom-backdrop .ba-scene{background:linear-gradient(#0003,#0007),var(--ba-backdrop) center/cover no-repeat var(--sea)}
+#evlBirthArrival.ba-custom-map .ba-map i{mask:none;background:var(--ba-map) center/100% 100% no-repeat}
+#evlBirthArrival.ba-custom-announcement article{background:linear-gradient(color-mix(in srgb,var(--paper) 63%,transparent),color-mix(in srgb,var(--paper) 63%,transparent)),var(--ba-announcement) center/cover no-repeat var(--paper)}
+#evlBirthArrival.ba-custom-stamp .ba-stamp{background:var(--ba-stamp) center/contain no-repeat;border:0;box-shadow:none;color:transparent}
+#evlBirthArrival .ba-destination img[hidden]{display:none}

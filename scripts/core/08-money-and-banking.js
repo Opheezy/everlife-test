@@ -896,6 +896,7 @@
       }
       const BANK_FATE = { "Washington Mutual": ["Chase", 2008], Wachovia: ["Wells Fargo", 2008] };
       state.bankOpen = "custodial";
+      if (isOldEra() && PICK?.birthClass === "high") state.money += OLD_CLASS_MONEY.rich();
       const bankOpen = () => !!state.bankOpen,
         bankEmail = () => {
           const e = state.emails || [];

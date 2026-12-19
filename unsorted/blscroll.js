@@ -20,11 +20,19 @@ function blScroll(e, t = "") {
       const c = e.classList.contains("famous") || !!e.querySelector(":scope > .rt-fame-card");
       s.classList.contains("gold") !== c && "light" === t && s.classList.toggle("gold", c);
     };
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      n();
+    });
+  };
   return (
     e.addEventListener(
       "scroll",
       () => {
-        n(),
+        schedule(),
           s.classList.add("on"),
           clearTimeout(s._t),
           (s._t = setTimeout(() => s.classList.remove("on"), 900));
@@ -52,9 +60,9 @@ function blScroll(e, t = "") {
       const o = s.getBoundingClientRect();
       e.scrollTop = ((t.clientY - o.top) / o.height) * (e.scrollHeight - e.clientHeight);
     }),
-    new ResizeObserver(n).observe(e),
-    new MutationObserver(() => setTimeout(n, 0)).observe(e, { childList: !0, subtree: !0 }),
-    window.addEventListener("resize", n),
+    new ResizeObserver(schedule).observe(e),
+    new MutationObserver(schedule).observe(e, { childList: !0, subtree: !0 }),
+    window.addEventListener("resize", schedule),
     n
   );
 }

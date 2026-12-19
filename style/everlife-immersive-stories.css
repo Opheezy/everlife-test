@@ -1,0 +1,35 @@
+/* Motion is scoped to authored life-story cards. The core card and buttons keep their original styles. */
+#ev .jcw[data-evl-story] {
+  --evl-story-light: #bb9de0;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--evl-story-light) 62%, transparent), 0 12px 30px #0005;
+}
+#ev .jcw[data-evl-story="School"] { --evl-story-light: #80cdb8; }
+#ev .jcw[data-evl-story="Work"] { --evl-story-light: #a9b8de; }
+#ev .jcw[data-evl-story="Family"] { --evl-story-light: #dfa6b1; }
+#ev .jcw[data-evl-story="Money"] { --evl-story-light: #cdbb83; }
+html.era1800:not(.everlife-modern) #ev .jcw[data-evl-story] {
+  --evl-story-light: color-mix(in srgb, var(--evl-era-edge, #af855d) 72%, #f8d7a8);
+}
+#ev .jcw[data-evl-story] h4 {
+  padding-bottom: 8px;
+  background: linear-gradient(90deg, transparent, var(--evl-story-light), transparent) bottom center / 100% 1px no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ev .jcw[data-evl-story]:not(.jcw-out) h4 {
+    animation: evl-story-heading 280ms cubic-bezier(.2,.72,.2,1) both;
+  }
+  #ev .jcw[data-evl-story]:not(.jcw-out) .lead {
+    animation: evl-story-copy 240ms 65ms ease-out both;
+  }
+  #ev .jcw[data-evl-story="result"]:not(.jcw-out) .lead {
+    animation-delay: 0ms;
+  }
+  @keyframes evl-story-heading {
+    from { opacity: .5; translate: 0 5px; background-size: 22% 1px; }
+    to { opacity: 1; translate: none; background-size: 100% 1px; }
+  }
+  @keyframes evl-story-copy {
+    from { opacity: .55; translate: 0 4px; }
+    to { opacity: 1; translate: none; }
+  }
+}

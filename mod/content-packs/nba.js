@@ -413,10 +413,11 @@
 
   // ------------------------------------------------------------------ start
   function startCareer() {
+    if (window.EVL_Athletics && !EVL_Athletics.canStart("nba")) return;
     const n = N();
     if (n.active && !n.retired) return openNba();
     if (state.prison) return note("NBA Career", "You cannot start from prison.");
-    if (state.age < 14) return note("NBA Career", "You need to be 14 or older to join a team.");
+    if (state.age < (window.EVL_Athletics ? 6 : 14)) return note("NBA Career", "You need to be 14 or older to join a team.");
     if (state.age > 28) return note("NBA Career", "It is too late to start a playing career.");
     if (window.FL_CAREERS && !window.FL_CAREERS.canStart("Pro Athlete")) return;
     if (state.job && state.job.athlete && !state.job.nba) return note("NBA Career", "You are already a pro athlete.");
@@ -424,7 +425,7 @@
     if (window.FL_TRACK && window.FL_TRACK.on && window.FL_TRACK.on()) return note("NBA Career", "You are already building a track and field career. One sport at a time.");
     card({
       iconSrc: ICON,
-      title: "NBA Career",
+      title: window.EVL_Athletics ? "Basketball · Choose position" : "NBA Career",
       lead: bodyOf()
         ? `Pick your position. At ${bodyOf().h} cm (wingspan ${bodyOf().s} cm) your body fits ${POS[bestPosFor()].n} best. Height matters a lot in this game: playing out of position costs you.`
         : "Pick your position. From here it is high school, college, the draft and, if you are good enough, the league.",
@@ -445,6 +446,7 @@
     SK.forEach(([k]) => (n.sk[k] = cl(Math.round(base + gauss() * 5), 20, 85)));
     n.fit = cl(55 + hl * 35);
     n.hypeStart = 0;
+    if (window.EVL_Athletics) return EVL_Athletics.begin("nba", n);
     if (state.age >= 18) {
       n.stage = state.age <= 21 ? "college" : "undrafted";
       n.collegeYr = state.age - 17;
@@ -546,6 +548,7 @@
 
   // ------------------------------------------------------------------ draft
   function runDraft(n, wasHs) {
+    if (window.EVL_Athletics && state.school?.club?.id === "basketball") state.school.club = null;
     const o = ovr(n);
     const score = o + (n.pot - o) * 0.35 + n.hype * 0.25 + (n.fame - 10) * 0.1 + gauss() * 3;
     const cls = Array.from({ length: 80 }, () => 38 + Math.abs(gauss()) * 17 + rnd() * 12);
@@ -585,7 +588,7 @@
     stat("Happiness", 8);
     card({
       iconSrc: t.logo,
-      title: `Pick #${pickNo}`,
+      award: {entries:[{group:"Sports",title:"Draft selection · Pick #"+pickNo,year:yr(),work:t.name,major:true,art:t.logo}],reveal:true,sound:true}, title: `Pick #${pickNo}`,
       lead: `With the ${ord(pickNo)} pick in the NBA draft, the ${t.name} select you. Your name is on the screen and your family is losing it.`,
       rows: [["Team", t.name], ["Coach", t.coach], ["Contract", `${n.contract.yrs} yr · ${money(sal)}/yr`]],
       ok: () => openNba(),
@@ -614,7 +617,8 @@
     const n = N();
     if (n.last === state.age) return;
     n.last = state.age;
-    n.trainLeft = 4;
+    if (window.EVL_Athletics?.season("nba", n)) return;
+    n.trainLeft = window.EVL_Athletics ? 5 : 4;
     n.intLeft = 2;
     const steps = [];
     if (n.rehab && n.rehab.season === state.age && !n.rehab.done) {
@@ -843,7 +847,7 @@
         runDraft(n, false);
       };
       if (yrc >= 4) return go();
-      if (state.age >= 19 && state.age >= 18 + yrc - 1) {
+      if (state.age >= (window.EVL_Athletics ? 18 : 19) && state.age >= 18 + yrc - 1) {
         const o = ovr(n);
         const proj = o + (n.pot - o) * 0.35 + n.hype * 0.25;
         return card({
@@ -1632,6 +1636,7 @@
   }
   const potLabel = (n) => (n.pot >= 85 ? "Extraordinary" : n.pot >= 72 ? "High" : "Solid");
   function openNba() {
+    if (window.EVL_Athletics?.showPath("nba")) return;
     const n = N();
     if (!n.active || n.retired) return openHub0();
     snd("choice");
@@ -1656,10 +1661,12 @@
     h += row("records", "emoji/1f3c6.png", "Records", "Compare your career totals with the legends");
     h += row("retire", "emoji/1f6aa.png", "Retire", "Hang it up");
     sList.innerHTML = h;
+    window.EVL_Athletics?.proRows("nba");
     wire({ train: openTrain, interview: openInterview, skills: openSkills, stats: openStats, highlights: openHighlights, style: openStyle, roster: openRoster, table: openTable, deal: openDeal, awards: openAwards, records: openRecords, retire: () => retireCard(n, false) });
   }
   const stageLabel = (n) => (n.stage === "hs" ? `High school · age ${state.age}` : n.stage === "college" ? n.school : "Undrafted");
   function openHub0() {
+    if (window.EVL_Athletics && !N().retired) return startCareer();
     const n = N();
     if (!openScreen("NBA CAREER", () => (typeof openSpecialCareers === "function" ? openSpecialCareers() : screen.classList.remove("open")))) return;
     let h = `<div class="sec">NBA</div>`;
@@ -1822,7 +1829,7 @@
             prev.apply(this, arguments);
             if (sList.querySelector('[data-n="nba"]')) return;
             const n = N();
-            sList.insertAdjacentHTML("beforeend", row("nba", ICON, "NBA Career", on() ? `${stageName(n)} · ${POS[n.pos].n}` : "High school to the league, the draft and the Hall of Fame"));
+            sList.insertAdjacentHTML("beforeend", row("nba", ICON, window.EVL_Athletics?.leagueLabel("nba") || "NBA Career", on() ? `${stageName(n)} · ${POS[n.pos].n}` : "High school to the league, the draft and the Hall of Fame"));
             const el = sList.querySelector('[data-n="nba"]');
             el.onclick = () => (snd("choice"), openNba());
           };
@@ -1858,6 +1865,8 @@
   };
   const api = { card, note, N, ovr: (n) => ovr(n || N()), tm, TEAM, ri, ch, cl, pick, stat, sayIt, addMoney, render, esc, yr, money, snd, gauss, rnd, norm, on, syncJob, clearJob, endCareer, signDeal, POS, SK, STYLES, LEGENDS, ICON, TROPHY, row, wire, openScreen, openNba, ifx, ord };
   window.FL_NBA = {
+    programs: () => COLLEGES.slice(),
+    schoolDraft: n => runDraft(n, !n.school),
     open: () => openNba(),
     start: startCareer,
     state: () => N(),

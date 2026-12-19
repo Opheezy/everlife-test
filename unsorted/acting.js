@@ -1145,11 +1145,12 @@
         char: e.char,
         kind: e.kind,
       };
+    const visual = window.EverLifeAwards?.actingAward(n) || { title: o.name, category: n.cat };
     if (
       (i.awards.push(n),
       (e.award = `${n.cat} (${o.name})`),
       B("statue" === o.k ? 12 : 5),
-      say(`I won the ${o.name} for ${n.cat} for '${e.title}'.`),
+      say(`I won ${visual.title} for ${visual.category} in '${e.title}'.`),
       i.awards.length >= 8 && w() >= 80 && !i.awards.some((e) => "laurel" === e.k))
     ) {
       const e = {
@@ -1165,18 +1166,20 @@
     return n;
   }
   function J(e, t) {
+    const visual = window.EverLifeAwards?.actingAward(e) || { title: e.name, art: e.img, category: e.cat };
     A("a16_sndBugleSuccess.wav"),
       jCard({
         tag: "TV" === e.kind ? "Television" : "Movie",
-        iconSrc: e.img,
-        title: e.name,
+        iconSrc: visual.art,
+        title: visual.title,
+        award: { entries: [visual], reveal: true, sound: false },
         lead:
           "laurel" === e.k
-            ? "The Hall of Fame honored you with the Lifetime Laurel for an extraordinary career."
-            : `You won the ${e.name} for ${e.cat} for your portrayal of ${e.char} in '${e.film}'!<div style="text-align:center;margin-top:10px"><img src="${e.img}" alt="" style="width:110px;height:110px;object-fit:contain"></div>`,
+            ? `You received the ${visual.title} for an extraordinary career.`
+            : `You won ${visual.category} for playing ${e.char} in “${e.film}”!`,
         rows: t
           ? [
-              ["Award", e.cat],
+              ["Category", visual.category],
               ["TV" === t.kind ? "TV Show" : "Movie", `${t.title} (${t.genre})`],
               ["Your Role", `${t.char} (${t.tier})`],
               ["Director", t.director],
@@ -1184,6 +1187,7 @@
             ]
           : [],
         bars: t ? [["Your Performance", t.perf]] : [],
+        choices: window.EverLifeAwards ? [["View Awards", () => window.EverLifeAwards.open()]] : [],
         ok: () => {},
       });
   }
@@ -1246,6 +1250,61 @@
           }),
       );
   }
+  function actingAwardCard(e, t) {
+    const visual = window.EverLifeAwards?.actingAward(e) || { title: e.name, art: e.img, category: e.cat };
+    const a = X(e),
+      o =
+        {
+          guild: "Collectors will pay a nice price for it.",
+          reel: "Film collectors would pay good money for it.",
+          crystal: "This one is worth a lot to the right collector.",
+          statue:
+            "This is the most valuable award in show business. Collectors would pay a fortune.",
+          laurel: "There are only a handful of these in the world. It's priceless... almost.",
+        }[e.k] || "";
+    jCard({
+      tag: "Awards",
+      iconSrc: visual.art,
+      title: visual.title,
+      award: { entries: [visual] },
+      close: t,
+      lead: `You won this for ${visual.category}${"Career" !== e.film ? ` in '${e.film}'` : ""} when you were ${e.age}. ${o}`,
+      rows: [
+        ["Category", visual.category],
+        ["Estimated Value", usd(a)],
+      ],
+      choices: [
+        [
+          "Sell it to a collector",
+          () =>
+            iosConfirm(
+              "Sell Award",
+              `Sell your ${visual.title} for ${usd(a)}? You can't get it back.`,
+              () => {
+                const o = g(),
+                  i = o.awards.indexOf(e);
+                i >= 0 && o.awards.splice(i, 1),
+                  (state.money += a),
+                  renderStats(),
+                  "function" == typeof chaChing && chaChing(),
+                  say(`I sold my ${visual.title} for ${visual.category} to a collector for ${usd(a)}.`),
+                  state.art &&
+                    state.art.fameOn &&
+                    "statue" === e.k &&
+                    (state.art.fame = Math.max(0, state.art.fame - rint(1, 4))),
+                  notice(
+                    "Sold",
+                    `A collector bought your ${visual.title} for ${usd(a)}.${"statue" === e.k ? "<br><br>Some fans think it's tacky that you sold it." : ""}`,
+                    t,
+                    !0,
+                  );
+              },
+            ),
+        ],
+        ["Keep it on the shelf", () => t()],
+      ],
+    });
+  }
   function Q(e) {
     const t = g();
     (sTitle.textContent = "AWARDS"),
@@ -1256,8 +1315,10 @@
     (sList.innerHTML = a.length
       ? a
           .map(
-            (e, t) =>
-              `<div class="row" data-aw="${t}"><img src="${e.img}" style="object-fit:contain"><div class="t"><b>${e.name}</b><span>${e.cat}${"Career" !== e.film ? ` · '${e.film}'` : ""} · age ${e.age}</span></div>${DOTS}</div>`,
+            (e, t) => {
+              const visual = window.EverLifeAwards?.actingAward(e) || { title: e.name, art: e.img, category: e.cat };
+              return `<div class="row" data-aw="${t}"><img src="${visual.art}" style="object-fit:contain"><div class="t"><b>${visual.title}</b><span>${visual.category}${"Career" !== e.film ? ` · '${e.film}'` : ""} · age ${e.age}</span></div>${DOTS}</div>`;
+            },
           )
           .join("")
       : '<div class="row dis"><div class="t"><b>No awards</b><span>Your trophy shelf is empty.</span></div></div>'),
@@ -1267,60 +1328,7 @@
         (t) =>
           (t.onclick = () => {
             play("choice"),
-              (function (e, t) {
-                const a = X(e),
-                  o =
-                    {
-                      guild: "Collectors will pay a nice price for it.",
-                      reel: "Film collectors would pay good money for it.",
-                      crystal: "This one is worth a lot to the right collector.",
-                      statue:
-                        "This is the most valuable award in show business. Collectors would pay a fortune.",
-                      laurel: "There are only a handful of these in the world. It's priceless... almost.",
-                    }[e.k] || "";
-                jCard({
-                  tag: "Awards",
-                  iconSrc: e.img,
-                  title: e.name,
-                  close: t,
-                  lead: `You won this for ${e.cat}${"Career" !== e.film ? ` in '${e.film}'` : ""} when you were ${e.age}.<div style="text-align:center;margin-top:10px"><img src="${e.img}" alt="" style="width:110px;height:110px;object-fit:contain"></div>${o}`,
-                  rows: [
-                    ["Award", e.name],
-                    ["Category", e.cat],
-                    ["Estimated Value", usd(a)],
-                  ],
-                  choices: [
-                    [
-                      "Sell it to a collector",
-                      () =>
-                        iosConfirm(
-                          "Sell Award",
-                          `Sell your ${e.name} for ${usd(a)}? You can't get it back.`,
-                          () => {
-                            const o = g(),
-                              i = o.awards.indexOf(e);
-                            i >= 0 && o.awards.splice(i, 1),
-                              (state.money += a),
-                              renderStats(),
-                              "function" == typeof chaChing && chaChing(),
-                              say(`I sold my ${e.name} for ${e.cat} to a collector for ${usd(a)}.`),
-                              state.art &&
-                                state.art.fameOn &&
-                                "statue" === e.k &&
-                                (state.art.fame = Math.max(0, state.art.fame - rint(1, 4))),
-                              notice(
-                                "Sold",
-                                `A collector bought your ${e.name} for ${usd(a)}.${"statue" === e.k ? "<br><br>Some fans think it's tacky that you sold it." : ""}`,
-                                t,
-                                !0,
-                              );
-                          },
-                        ),
-                    ],
-                    ["Keep it on the shelf", () => t()],
-                  ],
-                });
-              })(a[+t.dataset.aw], () => Q(e));
+              actingAwardCard(a[+t.dataset.aw], () => Q(e));
           }),
       );
   }
@@ -1449,32 +1457,18 @@
   }
   const ae = window.openAssets;
   window.openAssets = function () {
-    const t = ae.apply(this, arguments);
-    if ("ASSETS" !== sTitle.textContent || !state.acting) return t;
-    const a = state.acting,
-      o =
-        (a.films.length
-          ? `<div class="row" id="acFilmo"><img src="${e("1f37f")}"><div class="t"><b>Filmography</b><span>${a.films.length} movie${1 === a.films.length ? "" : "s"} and shows</span></div>${CHEV}</div>`
-          : "") +
-        (a.awards.length
-          ? `<div class="row" id="acAwards"><img src="acting/award3.png" style="object-fit:contain"><div class="t"><b>Awards</b><span>${a.awards.length} trophies on your shelf</span></div>${CHEV}</div>`
-          : "");
-    if (!o) return t;
-    const i = document.getElementById("invRow");
-    i ? i.insertAdjacentHTML("afterend", o) : sList.insertAdjacentHTML("afterbegin", o);
-    const n = document.getElementById("acFilmo");
-    n &&
-      (n.onclick = () => {
-        play("choice"), U(window.openAssets);
-      });
-    const s = document.getElementById("acAwards");
-    return (
-      s &&
-        (s.onclick = () => {
-          play("choice"), Q(window.openAssets);
-        }),
-      t
-    );
+    const result = ae.apply(this, arguments);
+    if (sTitle.textContent !== "ASSETS" || !state.acting?.films.length) return result;
+    const count = state.acting.films.length;
+    const filmography = `<div class="row" id="acFilmo"><img src="${e("1f37f")}"><div class="t"><b>Filmography</b><span>${count} movie${count === 1 ? "" : "s"} and shows</span></div>${CHEV}</div>`;
+    const investments = document.getElementById("invRow");
+    if (investments) investments.insertAdjacentHTML("afterend", filmography);
+    else sList.insertAdjacentHTML("afterbegin", filmography);
+    sList.querySelector("#acFilmo").onclick = () => {
+      play("choice");
+      U(window.openAssets);
+    };
+    return result;
   };
   const oe = {
       Nickelodeon: ["1f4a6", "#f57c00"],
@@ -3470,5 +3464,5 @@
           })();
       }, 0),
     ),
-    (window.ACTING = { open: N, state: g, schoolFame: Je });
+    (window.ACTING = { open: N, state: g, schoolFame: Je, showAward: actingAwardCard });
 })();

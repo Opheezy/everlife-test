@@ -1224,6 +1224,7 @@
         })();
       const _renderAvatar = renderAvatar;
       function renderJobLine() {
+        window.EVL_Athletics?.refreshJobIcon();
         const e = state.age,
           t = (e) => `emoji/${e}.png`,
           [a, o] = state.prison
@@ -1438,7 +1439,7 @@
         const a = (state.family || []).filter((e) => "child" === e.kind && !e.dead && relAge(e) < 17).length,
           o = t.calculate({
             country: state.country,
-            usState: t.stateFor(state.city),
+            usState: window.EverLifeWorld.location(state)?.usState || state.usState || t.stateFor(state.city),
             kids: a,
             jobs: [{ title: e.t, annualSalary: e.pay }],
             pretax: "us" === state.country && e.pay > 2e4 ? t.PROFILES.us.healthPremium : 0,
@@ -1483,6 +1484,7 @@
           a = {
             country: state.country,
             city: state.city,
+            usState: window.EverLifeWorld.location(state)?.usState || state.usState || undefined,
             age: state.age,
             money: state.money,
             jobs: e,
@@ -1516,7 +1518,7 @@
           state.partJob && (state.partJob.payYears = (state.partJob.payYears || 0) + 1),
           "1800s" !== state.era &&
             [state.job, state.partJob].forEach((j) => {
-              j && j.pay > 0 && (j.pay = Math.round(j.pay * 1.03 * 100) / 100);
+              j && j.pay > 0 && !window.FL_CAREER?.manages(j) && (j.pay = Math.round(j.pay * 1.03 * 100) / 100);
             });
       }
       document.getElementById("ageBtn").addEventListener("click", () => {

@@ -1,6 +1,10 @@
 /*! Copyright (c) 2026 Free Life. All rights reserved. Unauthorized copying, re-hosting or redistribution of this code is prohibited. */
 window.JOB_DATA = {
   fulltime: [
+    { t: "Junior Researcher", researchPosition: true, e: "1f52c", c: "Laboratory", pay: 42000, edu: "High School", s: "man-scientist" },
+    { t: "Research Scientist", researchPosition: true, e: "1f52c", c: "Laboratory", pay: 68000, edu: "High School", s: "man-scientist" },
+    { t: "Senior Research Scientist", researchPosition: true, e: "1f52c", c: "Laboratory", pay: 94000, edu: "High School", s: "man-scientist" },
+    { t: "Research Director", researchPosition: true, e: "1f52c", c: "Laboratory", pay: 135000, edu: "High School", s: "man-scientist" },
     { t: "Accountant", e: "1f4b5", c: "Corporate", pay: 62321, edu: "University", s: "dollar-bill" },
     { t: "Actor", e: "1f3ad", c: "Television", pay: 63262, edu: "None", s: "actor-film1" },
     { t: "Advanced Clinician", e: "1f489", c: "Hospital", pay: 30823, edu: "Nursing School", s: "hospital" },

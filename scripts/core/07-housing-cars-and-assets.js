@@ -271,37 +271,91 @@
         document.getElementById("ageBtn").addEventListener("click", () => {
           state.dead || (state.listings = newListings());
         }),
-        document.getElementById("ageBtn").addEventListener("click", () => {
-          const e = state.birthYear + state.age;
-          if (state.dead || !isOldEra() || e < 1900 || state.newCentury) return;
+        document.getElementById("ageBtn").addEventListener("click", announceCalendarEra);
+      const calendarEraAnnouncements = {
+        1950: {
+          tag: "A New Era · Mid-Century",
+          iconSrc: "freelife/apple/1f4fa.png",
+          title: "1950 — A World Rebuilt",
+          lead: "The war years are giving way to a new chapter. Television sets are finding their way into living rooms, families are rebuilding, and new music and fashions are taking hold. Welcome to the mid-century era!",
+          rows: [
+            ["On the horizon", "The Space Race and a new age of science"],
+            ["Everyday life", "Diners, record players and the growth of the suburbs"],
+            ["Culture", "Rock and roll, cinema and television"]
+          ],
+          journal: "I entered the mid-century era. The world is rebuilding, and a new generation is reshaping everyday life.",
+          button: "Here's to a brighter future!"
+        },
+        1980: {
+          tag: "A New Era · Digital Revolution",
+          iconSrc: "freelife/apple/1f4bb.png",
+          title: "1980 — Welcome to the Digital Age",
+          lead: "The streets are lighting up with neon signs. Arcades are buzzing, cassette tapes are everywhere, and personal computers are beginning to change how people live and work. An exciting new era has arrived!",
+          rows: [
+            ["On the horizon", "A connected world and faster communications"],
+            ["Everyday life", "Home computers, video games and portable music"],
+            ["Culture", "Music videos, pop icons and blockbuster entertainment"]
+          ],
+          journal: "I entered the Digital Revolution. Technology, music and new possibilities are transforming the world around me.",
+          button: "Hello, digital age!"
+        },
+        2000: {
+          tag: "A New Era · Modern Times",
+          iconSrc: "freelife/apple/1f310.png",
+          title: "2000 — A New Millennium",
+          lead: "The calendar rolls into the 2000s. A new century stretches out before you as the internet connects more of the world. Over the coming decades, pocket-sized technology, new industries and an increasingly connected culture will reshape everyday life.",
+          rows: [
+            ["On the horizon", "A mobile, globally connected world"],
+            ["Everyday life", "The web, digital entertainment and new ways to communicate"],
+            ["Opportunities", "New industries, online communities and global careers"]
+          ],
+          journal: "I welcomed the new millennium. The modern era has begun, and the world is more connected than ever.",
+          button: "Bring on the future!"
+        }
+      };
+      function announceCalendarEra() {
+        const year = state.birthYear + state.age;
+        if (state.dead || state.birthYear >= year) return;
+        if (year === 1900) {
+          if (state.newCentury) return;
           state.newCentury = !0;
-          const t = (t) => usd(eraCash(t * homeIndex(e) * Math.pow(1.006, e - 1860))),
-            a = (state.props || []).filter((e) => e.old && !e.royal);
-          say("The twentieth century has arrived. Smokestacks and electric lights are changing the world."),
-            queuePopup(() =>
-              jCard({
-                tag: "A New Century",
-                iconSrc: "freelife/apple/1f3d9-fe0f.png",
-                title: `${e}`,
-                lead: "The twentieth century has arrived. Smokestacks crowd the skyline, streetcars rattle down the avenues and the first motorcars sputter past the horses. Land and houses cost more than ever.",
-                rows: [
-                  ["Cottage", t(1500)],
-                  ["Town House", t(4e3)],
-                  ["Brick House", t(15e3)],
-                  ["Mansion", t(4e4)],
-                  ...(a.length
-                    ? [
-                        [
-                          "Your Home" + (a.length > 1 ? "s" : ""),
-                          `worth ${usd(cents(a.reduce((e, t) => e + t.price, 0)))}`,
-                        ],
-                      ]
-                    : []),
-                ],
-                ok: () => {},
-              }),
-            );
-        });
+          const oldRules = isOldEra();
+          const homes = (state.props || []).filter(home => home.old && !home.royal);
+          const value = amount => usd(eraCash(amount * homeIndex(year) * Math.pow(1.006, year - 1860)));
+          say("The twentieth century has arrived. Smokestacks and electric lights are changing the world.");
+          queuePopup(() => jCard({
+            tag: "A New Century",
+            iconSrc: "freelife/apple/1f3d9-fe0f.png",
+            title: String(year),
+            lead: "The twentieth century has arrived. Smokestacks crowd the skyline, streetcars rattle down the avenues and the first motorcars sputter past the horses. Land and houses cost more than ever.",
+            rows: oldRules ? [
+              ["Cottage", value(1500)],
+              ["Town House", value(4e3)],
+              ["Brick House", value(15e3)],
+              ["Mansion", value(4e4)],
+              ...(homes.length ? [["Your Home" + (homes.length > 1 ? "s" : ""), `worth ${usd(cents(homes.reduce((sum, home) => sum + home.price, 0)))}`]] : [])
+            ] : [],
+            ok: () => {}
+          }));
+          return;
+        }
+
+        const announcement = calendarEraAnnouncements[year];
+        if (!announcement) return;
+        const seen = state.eraAnnouncements ||= {};
+        if (seen[year]) return;
+        seen[year] = true;
+        say(announcement.journal);
+        queuePopup(() => jCard({
+          tag: announcement.tag,
+          iconSrc: announcement.iconSrc,
+          title: announcement.title,
+          lead: announcement.lead,
+          rows: announcement.rows,
+          eraAnnouncement: year,
+          choices: [[announcement.button, () => {}, "gold"]]
+        }));
+      }
       const BROKERS = [
           ["Budget Homes Realty", "1f3e0", (e) => (e.tier ?? e.price) < 15e4],
           ["Sunbeam Realtors", "1f3e1", (e) => (e.tier ?? e.price) >= 15e4 && (e.tier ?? e.price) < 1e6],
@@ -395,6 +449,7 @@
               }),
           ),
           screen.classList.add("open");
+        window.EverLifeAwards?.addAssetEntry();
       }
       function openAssets() {
         if (document.querySelector(".phone").classList.contains("y2018")) return openAssets2018();
@@ -604,6 +659,7 @@
           ];
         for (const [e, t, a] of l)
           state.age < t && !a && document.getElementById(e) && lockAssetRow(document.getElementById(e));
+        window.EverLifeAwards?.addAssetEntry();
         screen.classList.add("open");
       }
       function lockAssetRow(e) {
@@ -1255,7 +1311,7 @@
           "an Uber driver",
           "a real estate agent",
         ],
-        carValue = (e) => Math.round(e.base * 0.86 ** e.age * (0.5 + e.cond / 200));
+        carValue = (e) => Math.round((e.base + (e.luxeValue || 0)) * 0.86 ** e.age * (0.5 + e.cond / 200));
       function removeCar(e) {
         const t = state.cars.indexOf(e);
         t >= 0 && state.cars.splice(t, 1);

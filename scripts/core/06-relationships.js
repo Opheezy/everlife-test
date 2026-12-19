@@ -230,16 +230,8 @@
           a = "m" === t.g ? "him" : "her",
           o = relLabel(t),
           n = relAge(t),
-          s = /stepsibling$/.test(t.kind),
-          r = state.age >= 18 && n >= 18,
-          i = s
-            ? [
-                ["cut", "love/exes.png", "Cut Ties", `Stop having anything to do with ${a}`],
-                ...(state.age >= 12 && canDate(n)
-                  ? [["askout", "occ/cw-askout.png", "Ask Out", `Ask ${a} out`]]
-                  : []),
-                ...(r ? [["hookup", "occ/cw-hookup.png", "Hook Up", `Hook up with ${a}`]] : []),
-              ]
+          i = /stepsibling$/.test(t.kind)
+            ? [["cut", "love/exes.png", "Cut Ties", `Stop having anything to do with ${a}`]]
             : [];
         (sTitle.textContent = relTitle(t).toUpperCase()),
           (sBack.innerHTML = BACK_ICON),
@@ -250,46 +242,9 @@
           fillFamilyFaces(),
           (sList.querySelector("[data-prof]").onclick = () =>
             profileCard(t, n, relName(t, t.last), relTitle(t)));
-        const l = `${t.first} ${t.last}`,
-          c = "f" === t.g ? "she" : "he";
+        const l = `${t.first} ${t.last}`;
         bindRelActs(t, { role: relTitle(t), name: l, g: t.g, age: n }, () => openRelative(e), {
           edit: () => godEdit(t, { role: relTitle(t), age: n, g: t.g }, () => openRelative(e)),
-          hookup: () => hookUpWith(t, l, o, n),
-          askout: () => {
-            t.sexuality ??= chance(0.85) ? "Straight" : pickR(["Gay", "Bisexual"]);
-            const e = "Straight" === t.sexuality ? t.g !== PG() : "Gay" !== t.sexuality || t.g === PG();
-            if (
-              (screen.classList.remove("open"),
-              e && t.rel >= 40 && chance(romanceOdds(t, { base: 0.45, rel: t.rel })))
-            ) {
-              const e = makeLover({ g: t.g, ages: [n, n] });
-              Object.assign(e, {
-                first: t.first,
-                last: t.last,
-                look: t.look,
-                ageOffset: n - state.age,
-                rel: Math.max(60, t.rel),
-                sexuality: t.sexuality,
-              }),
-                state.family.splice(state.family.indexOf(t), 1);
-              const a = addLover(e);
-              return (
-                (state.stats.Happiness = clamp(state.stats.Happiness + rint(5, 10))),
-                renderStats(),
-                say(`I asked out my ${o}, ${l}, and ${c} said yes!`),
-                notice(
-                  "Love is in the air",
-                  `You asked out your ${o}, ${l}, and ${c} said yes! You are now dating.${a}`,
-                  null,
-                  !0,
-                )
-              );
-            }
-            (t.rel = clamp(t.rel - rint(6, 14))),
-              renderStats(),
-              say(`I asked out my ${o}, ${l}, but ${c} said no.`),
-              notice("Awkward", `${l} said no. Family dinners are going to be weird for a while.`, null, !0);
-          },
           cut: () =>
             iosConfirm("Confirm", `Are you sure you want to cut ties with ${t.first}?`, () => {
               state.family.splice(state.family.indexOf(t), 1),
@@ -430,12 +385,13 @@
           a = "m" === t.g ? "him" : "her";
         t.g;
         (sTitle.textContent = "FRIEND"), (sBack.innerHTML = BACK_ICON), (sBack.onclick = openRelationships);
-        const o = state.age >= 18 && friendAge(t) >= 18;
+        const romanceAllowed = !isStepRelative(t);
+        const o = romanceAllowed && state.age >= 18 && friendAge(t) >= 18;
         (sList.innerHTML =
           `<div class="row sm" data-prof="1"><i class="ffc" data-ff="${e}"></i><div class="t"><b>${t.first} ${t.last} <em>(Age ${friendAge(t)})</em></b>${relBar(t.rel)}</div>${DOTS}</div>\n       <div class="row sm" data-a="edit"><img src="rel/edit.png"><div class="t"><b>Edit</b><span>Edit ${a}</span></div>${GOD_SEAL}</div>\n       <div class="sec">Activities</div>` +
           relActRows(a, [
             ["end", "love/exes.png", "End Friendship", `Stop being friends with ${a}`],
-            ...(state.age >= 12 && canDate(friendAge(t))
+            ...(romanceAllowed && state.age >= 12 && canDate(friendAge(t))
               ? [["askout", "occ/cw-askout.png", "Ask Out", `Ask ${a} out`]]
               : []),
             ...(o ? [["hookup", "occ/cw-hookup.png", "Hook Up", `Hook up with ${a}`]] : []),
@@ -461,7 +417,12 @@
           );
         window.FL_FEMBOY && window.FL_FEMBOY.decorate(t, e, () => openFriend(e));
       }
+      function isStepRelative(person, label) {
+        const stepRole = /^(?:ex[- ]?)?step[- ]?(?:parent|father|mother|sibling|brother|sister|child|son|daughter)$/i;
+        return [person?.kind, person?.rl, person?.role, label].some(role => role && stepRole.test(role));
+      }
       function hookUpWith(e, t, a, o, n) {
+        if (isStepRelative(e, a)) return notice("Family", "Romance is unavailable with step-family.", null, !0);
         e.sexuality ??= chance(0.85) ? "Straight" : pickR(["Gay", "Bisexual"]);
         const s = "Straight" === e.sexuality ? e.g !== PG() : "Gay" !== e.sexuality || e.g === PG(),
           r = "f" === e.g ? "she" : "he";
@@ -491,6 +452,7 @@
         );
       }
       function askOutFriend(e) {
+        if (isStepRelative(e)) return notice("Family", "Romance is unavailable with step-family.", null, !0);
         const t = `${e.first} ${e.last}`,
           a = friendAge(e),
           o = "f" === e.g ? "she" : "he",
